@@ -1,0 +1,13 @@
+# Godot
+.godot/
+/android/
+*.tmp
+# Exports
+/build/
+/export/
+# OS / editor
+.DS_Store
+*.swp
+.vscode/
+# Local test output
+/tests/_output/
