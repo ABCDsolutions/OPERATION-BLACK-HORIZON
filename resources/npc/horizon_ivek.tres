@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NpcIdentity" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/npc_identity.gd" id="1_id"]
+[ext_resource type="Resource" path="res://resources/weapons/dmr30_halcon.tres" id="2_w"]
+
+[resource]
+script = ExtResource("1_id")
+id = "horizon_ivek"
+weapon = ExtResource("2_w")
+display_name = "Sgto. Mara Ivek"
+callsign = "Halcón"
+faction = 0
+role = 4
+magazines = 5
+aggression = 0.5
+caution = 0.55
+discipline = 0.9
+loyalty = 0.8
+experience = 0.8
+relationships = {"horizon_ferreira": 0.6, "horizon_okafor": 0.7}

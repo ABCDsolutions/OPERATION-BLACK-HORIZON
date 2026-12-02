@@ -198,8 +198,9 @@ func _fire_one() -> void:
 	for h: Dictionary in hits:
 		var col: Object = h.collider
 		if col is HitZone:
-			(col as HitZone).apply_hit(h.damage, h.position, dir)
+			(col as HitZone).apply_hit(h.damage, h.position, dir, _player)
 		elif col and col.has_method("on_bullet_hit"):
+			h["source"] = _player
 			col.on_bullet_hit(h)
 		ImpactEffects.spawn(scene, h.position, h.normal, h.material)
 

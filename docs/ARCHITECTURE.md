@@ -27,11 +27,11 @@ tools/               Generadores, scripts de pruebas y benchmark
 docs/                Diseño, arquitectura, ADR
 ```
 
-## 3. Sistemas implementados (M1–M2)
+## 3. Sistemas implementados (M1–M3)
 
 ### 3.1 Jugador
 ```
-Player (CharacterBody3D, PlayerController)        capa 2, máscara 1
+Player (CharacterBody3D, PlayerController)        capa 2, máscara 1|4 (mundo y NPC)
 ├── CollisionShape3D (CapsuleShape3D, altura variable por postura; origen del cuerpo = pies)
 ├── Head (Node3D, altura de ojos; pitch)
 │   └── LeanPivot (Node3D; desplazamiento/rol de inclinación)
@@ -70,6 +70,17 @@ Orden por frame de física: `PlayerController` (intención → posturas → movi
 
 Señales nuevas para la IA: `PlayerEquipment.gunshot(posición, ruido)` (junto a `PlayerController.footstep`).
 
+### 3.2b NPC (M3, ADR-0011)
+```
+Npc (CharacterBody3D, NpcAgent)          capa 4, máscara 1|2|4; construido en _ready desde NpcIdentity
+├── CollisionShape3D (cápsula)
+├── HealthComponent                      señal attacked(source, pos, dir) → Stimulus DAMAGE
+├── HumanoidBody (Node3D)                HitZone por parte del cuerpo (capa 3), se agacha
+└── Label3D de depuración (F4)
+```
+Lógica pura (RefCounted): `Factions`, `Stimulus`, `NpcMemory`, `EmotionalState`, `UtilityBrain`, `NpcBehavior` y conductas.
+`CoverFinder` hace consultas de rayos. Detalle en NPC_AI_DESIGN.md §0.
+
 ### 3.3 Configuración y entrada
 - `GameSettings` (autoload): presets Baja/Media/Alta/Ultra (MSAA, FXAA, escala 3D con FSR 1, atlas de sombras, LOD), FOV,
   sensibilidad, invertir Y, pantalla completa, vsync, balanceo de cámara; persistencia en `user://settings.cfg`.
@@ -82,7 +93,7 @@ Señales nuevas para la IA: `PlayerEquipment.gunshot(posición, ruido)` (junto a
 `SettingsPanel` (compartido por menú y pausa), menú principal. UI construida por código con `UiStyle` (sin assets de tema).
 
 ### 3.5 Herramientas de desarrollo
-- `DevAutomation` (nodo en mapas): `--benchmark`, `--screenshot`, `--view`, `--weapon`, `--aim`, `--preset`, `--duration`.
+- `DevAutomation` (nodo en mapas): `--benchmark`, `--screenshot`, `--view`, `--weapon`, `--aim`, `--ai-debug`, `--preset`, `--duration`.
 - `tools/generate_sfx.py`: genera los efectos de sonido provisionales (síntesis determinista, numpy).
 - `tools/generate_test_range.gd`: genera el mapa de pruebas de forma determinista.
 - `tests/run_tests.gd` + `tools/run_tests.sh`: runner propio (ADR-0006).
@@ -92,14 +103,13 @@ Señales nuevas para la IA: `PlayerEquipment.gunshot(posición, ruido)` (junto a
 |---|---|
 | 1 | Mundo estático |
 | 2 | Jugador |
-| 3 | Zonas de impacto (`HitZone`: dianas, NPC en M3) |
-| 4 | Reservada (proyectiles físicos si algún día hacen falta) |
+| 3 | Zonas de impacto (`HitZone`: dianas y NPC). Las balas consultan 1\|2\|3 |
+| 4 | Cuerpos de NPC (cápsula de movimiento; las balas no la consultan) |
 | 5 | Interactuables (puertas, cajas, armeros) |
 | 6 | Oclusión de visión de IA (M4, si hace falta separar) |
 
 ## 5. Arquitectura prevista (diseño, no implementado)
-- **NPC (M3–M5)**: ver NPC_AI_DESIGN.md: `NpcAgent` (CharacterBody3D) compuesto por componentes (`Perception`, `Memory`,
-  `Brain` Utility+HFSM, `Locomotion` con `NavigationAgent3D`, `Comms`), reutilizando `MovementConfig`.
+- **NPC (M4–M5)**: sensores de vista/oído que generan `Stimulus`, `NavigationAgent3D` en la locomoción, escuadrón y órdenes.
 - **Misiones (M6)**: ver MISSION_SYSTEM.md: `MissionManager` independiente del mapa; misiones como `Resource`.
 - **Persistencia (M10)**: `SaveService` con `ConfigFile`/JSON versionado en `user://saves/`.
 - **Eventos globales**: sólo si aparecen ≥3 sistemas que necesitan escucharse sin conocerse (ADR-0004).

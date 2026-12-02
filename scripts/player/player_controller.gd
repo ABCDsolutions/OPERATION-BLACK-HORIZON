@@ -86,6 +86,21 @@ func consume_look_delta() -> Vector2:
 	return d
 
 
+## A bullet hit the player's capsule: pick the zone from the hit height.
+func on_bullet_hit(hit: Dictionary) -> void:
+	if equipment == null or equipment.health == null:
+		return
+	var h: float = (hit.position as Vector3).y - global_position.y
+	var zone := HealthComponent.Zone.TORSO
+	if h > current_height - 0.25:
+		zone = HealthComponent.Zone.HEAD
+	elif h < current_height * 0.45:
+		zone = HealthComponent.Zone.LEGS
+	var src: Node = hit.get("source")
+	equipment.health.attacked.emit(src, hit.position, Vector3.ZERO)
+	equipment.health.apply_damage(hit.damage, zone, hit.position)
+
+
 ## Rotates the view. [param delta_deg]: x = yaw right, y = pitch down.
 func look(delta_deg: Vector2) -> void:
 	rotate_y(deg_to_rad(-delta_deg.x))

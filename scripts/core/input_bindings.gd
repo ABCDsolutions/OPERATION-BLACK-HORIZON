@@ -30,6 +30,7 @@ const DEFAULT_BINDINGS := {
 	"bandage": [[KEY, KEY_H]],
 	"pause": [[KEY, KEY_ESCAPE]],
 	"toggle_debug": [[KEY, KEY_F3]],
+	"toggle_ai_debug": [[KEY, KEY_F4]],
 	"toggle_fullscreen": [[KEY, KEY_F11]],
 }
 

@@ -11,6 +11,7 @@ extends Node
 ##   --view=x,y,z,yaw,pitch   place the player before the screenshot
 ##   --weapon=<id>            equip resources/weapons/<id>*.tres (screenshot)
 ##   --aim                    aim down sights (screenshot)
+##   --ai-debug               show NPC debug labels (screenshot)
 
 const PRESET_NAMES := {"low": 0, "medium": 1, "high": 2, "ultra": 3}
 const WARMUP_SEC := 3.0
@@ -176,6 +177,7 @@ func _take_screenshot(path: String) -> void:
 				if f.begins_with(_args["weapon"]) and f.ends_with(".tres"):
 					player.equipment.give_weapon(load("res://resources/weapons/" + f), 4)
 		player.intent.aim = _args.has("aim")
+	NpcAgent.debug_visible = _args.has("ai-debug")
 	for i in 120:
 		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()

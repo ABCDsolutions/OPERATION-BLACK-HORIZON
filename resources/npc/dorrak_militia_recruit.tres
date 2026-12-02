@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NpcIdentity" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/npc_identity.gd" id="1_id"]
+[ext_resource type="Resource" path="res://resources/weapons/cx11_lince.tres" id="2_w"]
+
+[resource]
+script = ExtResource("1_id")
+id = "dorrak_militia_recruit"
+weapon = ExtResource("2_w")
+display_name = "Teo Marsk"
+faction = 1
+magazines = 3
+aggression = 0.35
+caution = 0.7
+discipline = 0.2
+loyalty = 0.45
+experience = 0.1

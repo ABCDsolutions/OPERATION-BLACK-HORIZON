@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.3.0-m3] — 2026-12-02
+### Añadido
+- **NPC** (`NpcAgent`): cuerpo humanoide con zonas de impacto, salud por zonas, arma con la misma balística que el
+  jugador, locomoción directa con detección de atasco, agacharse tras cobertura, recarga, muerte.
+- **Identidad y personalidad** (`NpcIdentity`): facción, rol, agresividad, cautela, disciplina, lealtad, experiencia
+  (→ tiempo de reacción y puntería) y relaciones. 7 identidades: 4 milicianos Dorrak y 3 compañeros Horizon (para M5).
+- **Facciones** ficticias Horizon, Dorrak, Sable y civiles con tabla hostil/neutral/aliado.
+- **Estímulos y memoria**: los NPC sólo saben lo que reciben (daño, radio de aliados a ≤45 m, aliado caído); los
+  contactos pierden certeza con el tiempo y se olvidan.
+- **Estado emocional**: estrés y moral que afectan a puntería y decisiones.
+- **Cerebro Utility AI** con histéresis y conductas por fases: patrullar, vigilar, investigar, cubrirse, atacar, huir.
+- **Búsqueda de cobertura** por muestreo con comprobación de línea de fuego.
+- **El jugador recibe impactos por zonas** (cabeza/torso/piernas según altura).
+- **Mapa**: puesto enemigo con 4 NPC y 2 rutas de patrulla. **F4** / `--ai-debug`: depuración de IA sobre cada NPC.
+- ADR-0011 (estructura del NPC). 18 pruebas nuevas (113 en total).
+
+### Cambiado
+- Las dianas usan el mismo `HumanoidBody` que los NPC. Capa de colisión 4 = cuerpos de NPC.
+
 ## [0.2.0-m2] — 2026-12-02
 ### Añadido
 - **Armas**: AR-K7 Kestrel (fusil de asalto), CX-11 Lince (carabina, ráfaga de 3) y DMR-30 Halcón (tirador designado

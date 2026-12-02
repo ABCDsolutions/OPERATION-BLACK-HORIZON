@@ -3,8 +3,8 @@
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
 - **Última actualización**: 2026-12-02
-- **Versión**: 0.2.0-m2
-- **Hito actual**: M2 completo en código y pruebas automáticas · **siguiente: M3 (arquitectura base de NPC)**
+- **Versión**: 0.3.0-m3
+- **Hito actual**: M3 completo en código y pruebas automáticas · **siguiente: M4 (percepción y navegación)**
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
 
@@ -22,7 +22,10 @@
 | Salud por zonas, sangrado, vendaje, lesiones, caída, muerte | 8 unitarias + integración |
 | Interacción (puertas, armeros, munición), inventario con peso | Unitarias + integración |
 | Arma en primera persona, mira, HUD de combate | Capturas revisadas (render por software) |
-| Suite completa | `tools/run_tests.sh` → **95 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
+| NPC: identidad, facciones, memoria, emociones, cerebro Utility AI | 7 pruebas unitarias |
+| NPC: patrulla, no omnisciencia, aviso por radio, ataque, cobertura, huida, moral, recarga | 11 escenarios de integración física |
+| Puesto enemigo y depuración F4 | Capturas revisadas (render por software); prueba de estructura del mapa |
+| Suite completa | `tools/run_tests.sh` → **113 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
 
 ## Qué NO está verificado (pendiente en la máquina objetivo)
 1. Rendimiento real en GTX 1650 → `tools/benchmark.sh` (decide ADR-0002).
@@ -30,21 +33,23 @@
 3. Menús con ratón real, pantalla completa, vsync, F11.
 4. Audio: hay sonidos provisionales sintetizados, **nunca escuchados** (el contenedor no tiene salida de audio).
 5. Sensación de disparo (retroceso, peso, zoom) y si disparar es divertido → TEST_PLAN.md §4.
+6. Combate contra los NPC: dificultad, credibilidad, rendimiento con 4 NPC → TEST_PLAN.md §5.
 
 ## Cómo continuar (nueva sesión)
-1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M2").
+1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M4").
 2. Instalar Godot 4.5.1 si no está (`godot --version`). En la nube sin GPU: también `xvfb-run` para capturas.
-3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 95/95.
-4. Empezar M3 por el ADR de estructura del NPC (ver `docs/NPC_AI_DESIGN.md` y `docs/TASKS.md`).
+3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 113/113.
+4. Empezar M4 por el ADR de percepción. Los sensores sólo deben producir `Stimulus` y llamar a `NpcAgent.receive_stimulus`
+   (ADR-0011); el cerebro y las conductas no deberían cambiar.
 
 ## Puntos de extensión ya preparados
-- `PlayerController.footstep(pos, loudness)` → percepción auditiva (M4).
-- `PlayerEquipment.gunshot(pos, loudness)` → percepción auditiva (M4).
-- `WeaponData`/`WeaponState`/`Ballistics`/`HealthComponent`/`HitZone` → reutilizables por los NPC (M3).
+- `PlayerController.footstep(pos, loudness)` y `PlayerEquipment.gunshot(pos, loudness)` → percepción auditiva (M4).
+- `NpcAgent.receive_stimulus(Stimulus)` con `Stimulus.Kind.SIGHT/SOUND` ya definidos → sensores (M4).
+- `NpcAgent.move_to(point, pace)` → sustituir el interior por `NavigationAgent3D` (M4).
+- Identidades Horizon (`resources/npc/horizon_*.tres`) con relaciones → escuadrón (M5).
 - Interfaz `prompt(user)`/`interact(user)` → objetos de misión (M6).
 - `Compass.bearing()` → marcadores de objetivos (M6).
-- `PlayerIntent` → reutilizable por NPC (M3).
-- Capas de colisión reservadas en ARCHITECTURE.md §4.
+- Capas de colisión en ARCHITECTURE.md §4 (capa 4 = cuerpos de NPC).
 
 ## Problemas conocidos
 Ver "Deuda técnica conocida" en `docs/TASKS.md` (colisión tumbado simplificada, escaleras con rampa, física 60 Hz sin

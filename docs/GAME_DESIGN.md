@@ -89,6 +89,12 @@ Fuera de alcance inicial: vehículos, multijugador, mundo abierto extenso.
 F con mensaje contextual a ≤2.2 m: puertas con bisagra (se abren alejándose de ti, las balas las atraviesan),
 cajas de munición, armeros. Base `prompt()/interact()` lista para objetos de misión (M6).
 
+### 3.7 Enemigos (base) [implementado — M3; percepción en M4]
+Puesto enemigo de la facción Dorrak en el campo de pruebas (4 NPC: veterano, fusilero, recluta, tirador; dos patrullan).
+Al recibir disparos estiman de dónde vienen (con error), avisan por radio a aliados a ≤45 m, buscan cobertura, disparan
+asomándose, recargan y huyen si la moral se rompe. La experiencia mejora reacción y puntería. Todavía **no ven ni oyen**:
+si no disparas, no saben que estás ahí (M4). El ajuste de dificultad y si el combate es divertido: prueba manual pendiente.
+
 ## 4. Escuadrón y órdenes [diseño, no implementado — M5]
 Menú radial (mantener tecla): seguir, mantener posición, moverse a, cubrir sector, formación (columna, cuña, línea),
 reglas de enfrentamiento (fuego libre / fuego a discreción / no disparar), reagrupar, curar. Detalle en NPC_AI_DESIGN.md.

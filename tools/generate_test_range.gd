@@ -8,6 +8,7 @@ extends SceneTree
 const OUT := "res://scenes/maps/test_range.tscn"
 const GRID := preload("res://assets/materials/prototype_grid.gdshader")
 const DUMMY := preload("res://scenes/props/target_dummy.tscn")
+const NPC := preload("res://scenes/npc/npc.tscn")
 const WEAPONS := [
 	"res://resources/weapons/ar_k7_kestrel.tres",
 	"res://resources/weapons/cx11_lince.tres",
@@ -34,6 +35,7 @@ func _initialize() -> void:
 	_props_field()
 	_armory()
 	_shooting_gallery()
+	_enemy_post()
 	_spawn_and_ui()
 	_benchmark_path()
 
@@ -446,6 +448,43 @@ func _shooting_gallery() -> void:
 	label3d("MADERA 5 cm", Vector3(-6, 2.4, -15), g, 40)
 	label3d("HORMIGÓN 25 cm", Vector3(6, 2.4, -15), g, 40)
 	label3d("GALERÍA DE TIRO", Vector3(0, 3.2, 1), g)
+
+
+func _enemy_post() -> void:
+	# Dorrak militia guarding the container yard. M3 NPCs have no senses yet:
+	# they react when shot at and alert each other by radio.
+	var g := group("EnemyPost", Vector3(35, 0, -45))
+	var routes := {
+		"RouteA": [Vector3(-12, 0, -8), Vector3(12, 0, -8), Vector3(12, 0, 10), Vector3(-12, 0, 10)],
+		"RouteB": [Vector3(-14, 0, 2), Vector3(-14, 0, 14), Vector3(4, 0, 14)],
+	}
+	for rname: String in routes:
+		var r := Node3D.new()
+		r.name = rname
+		_own(r, g)
+		var i := 0
+		for p: Vector3 in routes[rname]:
+			var m := Marker3D.new()
+			m.name = "WP%d" % i
+			m.position = p
+			_own(m, r)
+			i += 1
+	var squad := [
+		["Veteran", "dorrak_militia_veteran", Vector3(-12, 0, -8), "RouteA"],
+		["Rifleman", "dorrak_militia_rifleman", Vector3(-14, 0, 2), "RouteB"],
+		["Recruit", "dorrak_militia_recruit", Vector3(9, 0, 4), ""],
+		["Marksman", "dorrak_militia_marksman", Vector3(-4, 0, -6), ""],
+	]
+	for s: Array in squad:
+		var npc: Node3D = NPC.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+		npc.name = s[0]
+		npc.position = s[2] + Vector3(0, 0.05, 0)
+		g.add_child(npc)
+		npc.owner = scene_root
+		npc.set("identity", load("res://resources/npc/%s.tres" % s[1]))
+		if s[3] != "":
+			npc.set("patrol_route", g.get_node(s[3]))
+	label3d("PUESTO ENEMIGO (F4: depurar IA)", Vector3(0, 7.5, 0), g, 48)
 
 
 func _spawn_and_ui() -> void:

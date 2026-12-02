@@ -25,20 +25,29 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [Art] Sonidos provisionales sintetizados (disparos, mecánica, pasos, impactos, puerta, vendaje) (M2)
 - [x] [QA] 47 pruebas nuevas de combate, salud, inventario y balística (M2)
 
+- [x] [Architect] ADR-0011 estructura del NPC (M3)
+- [x] [AI] `NpcAgent` con salud por zonas, arma (misma balística), locomoción directa, agacharse, recarga, muerte (M3)
+- [x] [AI] `NpcIdentity` + personalidad, facciones y relaciones; 7 identidades en `resources/npc/` (M3)
+- [x] [AI] Memoria con certeza que decae, estado emocional (estrés/moral), Utility AI con histéresis (M3)
+- [x] [AI] Conductas: patrullar, vigilar, investigar, cubrirse, atacar, huir; radio entre aliados; aliado caído (M3)
+- [x] [AI] Overlay de depuración (F4, `--ai-debug`) (M3)
+- [x] [Art] Humanoide placeholder con zonas compartido por dianas y NPC (`HumanoidBody`) (M3)
+- [x] [Gameplay] El jugador recibe impactos por zonas según altura (M3)
+- [x] [Level] Puesto enemigo con 4 NPC y 2 rutas de patrulla (M3)
+- [x] [QA] 18 pruebas nuevas de IA (7 unitarias + 11 escenarios de integración) (M3)
+
 ## Pendiente inmediato (necesita al usuario, en la máquina objetivo)
 - [ ] [Performance] Ejecutar `tools/benchmark.sh` en la GTX 1650 y registrar resultados en PROJECT_STATE.md → confirmar o cambiar ADR-0002
-- [ ] [QA] Prueba manual de movimiento (TEST_PLAN §3) y de combate (TEST_PLAN §4); ajustar `.tres`
+- [ ] [QA] Prueba manual de movimiento (TEST_PLAN §3), combate (§4) y NPC (§5); ajustar `.tres`
 
-## Siguiente: M3 — Arquitectura base de NPC
-- [ ] [Architect] ADR de estructura del NPC (componentes concretos, ticks escalonados, depuración)
-- [ ] [AI] `NpcAgent` (CharacterBody3D) reutilizando `MovementConfig`, `HealthComponent`, `HitZone`, `WeaponData/WeaponState`
-- [ ] [AI] `NpcIdentity` + personalidad (Resource), facciones y relaciones
-- [ ] [AI] Cerebro Utility AI + HFSM por conducta (patrullar, investigar, cubrirse, atacar, huir) con estímulos simulados
-- [ ] [AI] Estado físico (heridas → conducta) y emocional (estrés/supresión, moral)
-- [ ] [AI] Overlay de depuración: utilidades, conducta activa, memoria
-- [ ] [Art] Modelo humanoide placeholder con zonas de impacto
-- [ ] [QA] Escenarios headless con semilla para decisiones
-- [ ] [Gameplay] Disparo de NPC con la misma balística; el jugador recibe impactos por zonas (hoy sólo cápsula = torso)
+## Siguiente: M4 — Percepción y navegación
+- [ ] [Architect] ADR de percepción (presupuesto de rayos, ticks escalonados, bus de ruido local del mapa)
+- [ ] [AI] `VisionSensor`: cono por postura, distancia, oclusión, detección gradual (sospecha → confirmado) → `Stimulus.SIGHT`
+- [ ] [AI] `HearingSensor`: `footstep`/`gunshot` atenuados por distancia y oclusión → `Stimulus.SOUND`
+- [ ] [AI] `NavigationAgent3D` + NavMesh del campo de pruebas; sustituir la locomoción directa
+- [ ] [AI] Búsqueda en la última posición conocida; puntos de cobertura pre-marcados
+- [ ] [Level] Escenario de sigilo en el campo de pruebas
+- [ ] [QA] Escenarios: no detecta tras un muro, oye carrera a 20 m pero no paso lento, busca en la última posición
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
@@ -46,7 +55,9 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [ ] Física a 60 Hz sin interpolación: posible micro-tirón en monitores >60 Hz → evaluar `physics_interpolation` (M12)
 - [ ] Aviso interno de Jolt "job system exceeded the maximum number of jobs" aparece una vez por ejecución de la suite headless (4 núcleos, no en el juego normal) — no afecta a resultados; vigilar
 - [ ] UI construida por código; migrar a escenas/tema cuando haya diseño visual definitivo (M11)
-- [ ] El jugador sólo tiene una cápsula: cualquier impacto recibido cuenta como torso (zonas propias en M3)
+- [ ] Zonas del jugador por altura del impacto (sin brazos); suficiente hasta tener modelo de cuerpo (M11)
+- [ ] NPC sin navegación: locomoción directa, pueden atascarse en geometría compleja (M4)
+- [ ] Los NPC no ven ni oyen (M4); sin voces/callouts (M5); caen con una animación simple sin ragdoll
 - [ ] Modelos de armas greybox y sin manos; animación procedural sin esqueleto (M11)
 - [ ] Mira telescópica como superposición 2D (sin imagen ampliada real con paralaje)
 - [ ] Sonidos sintetizados provisionales; sin oclusión ni reverberación de entorno (M11)

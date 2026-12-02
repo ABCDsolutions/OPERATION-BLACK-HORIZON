@@ -1,7 +1,23 @@
 # Diseño de IA de NPC
 
-> **Estado: diseño, no implementado.** Se construye en M3 (arquitectura base), M4 (percepción y navegación) y
-> M5 (escuadrón y órdenes). Decisión de arquitectura: ADR-0007.
+> **Estado:** la arquitectura base (M3) está **implementada** (ver §0 y ADR-0011). Percepción y navegación (M4),
+> escuadrón y órdenes (M5), civiles y el resto de §4–§7: **(diseño, no implementado)**. Arquitectura: ADR-0007.
+
+## 0. Implementado en M3
+| Pieza | Archivo | Qué hace hoy |
+|---|---|---|
+| `NpcAgent` | `scripts/ai/npc_agent.gd` | Cuerpo, salud por zonas, arma con la misma balística que el jugador, locomoción directa, agacharse, recarga, muerte |
+| `NpcIdentity` | `scripts/ai/npc_identity.gd`, `resources/npc/*.tres` | Nombre, indicativo, facción, rol, agresividad, cautela, disciplina, lealtad, experiencia (→ reacción y puntería), relaciones |
+| `Factions` | `scripts/ai/factions.gd` | Horizon (jugador), Dorrak, Sable, civiles; tabla simétrica hostil/neutral/aliado |
+| `Stimulus` | `scripts/ai/stimulus.gd` | Vista/sonido/daño/radio/aliado caído. **Única vía de conocimiento** |
+| `NpcMemory` | `scripts/ai/npc_memory.gd` | Contactos con última posición, certeza que decae y se olvida |
+| `EmotionalState` | `scripts/ai/emotional_state.gd` | Estrés (sube con daño y amenazas, baja con el tiempo) y moral (baja con heridas y aliados caídos) |
+| `UtilityBrain` | `scripts/ai/utility_brain.gd` | Elige la conducta de mayor utilidad con histéresis 0.12, cada 0.3 s desfasado |
+| Conductas | `scripts/ai/behaviors/` | Patrullar, Vigilar, Investigar, Cubrirse, Atacar (apuntar/disparar/pausa/recargar), Huir |
+| `CoverFinder` | `scripts/ai/cover_finder.gd` | Muestreo en anillos 3–13 m; cubierto = rayo bloqueado desde altura agachado hacia la amenaza |
+| Depuración | F4 en juego, `--ai-debug` en capturas | Etiqueta sobre cada NPC: conducta, fase, utilidades, estrés/moral, contactos |
+
+Sin sensores aún: un NPC sólo reacciona a recibir disparos, a la radio de aliados en 45 m o a la muerte de un aliado.
 
 ## 1. Objetivos
 - NPC creíbles y **no omniscientes**: sólo saben lo que han percibido, recordado o les han comunicado.

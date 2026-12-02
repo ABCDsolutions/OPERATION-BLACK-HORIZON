@@ -176,6 +176,8 @@ func _make_label(size: int, color: Color) -> Label:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_debug"):
 		_debug_visible = not _debug_visible
+	elif event.is_action_pressed("toggle_ai_debug"):
+		NpcAgent.debug_visible = not NpcAgent.debug_visible
 
 
 const VIGNETTE_SHADER := """

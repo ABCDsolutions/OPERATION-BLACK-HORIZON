@@ -42,6 +42,16 @@ func test_range_layout() -> void:
 	assert_gt(scene.get_node("BenchmarkPath").get_child_count(), 2)
 	assert_eq(tree.get_nodes_in_group("target").size(), 18, "6 cover-lane + 10 gallery + 2 penetration dummies")
 	assert_eq(tree.get_nodes_in_group("player").size(), 1)
+	var npcs := tree.get_nodes_in_group("npc")
+	assert_eq(npcs.size(), 4, "enemy post: 4 NPCs")
+	var patrolling := 0
+	for n in npcs:
+		var agent := n as NpcAgent
+		assert_true(agent.identity != null, "NPC has an identity")
+		assert_true(Factions.is_hostile(agent.identity.faction, Factions.PLAYER_FACTION), "enemy post is hostile")
+		if agent.patrol_route != null:
+			patrolling += 1
+	assert_eq(patrolling, 2, "two NPCs patrol")
 	var player := scene.get_node("Player") as PlayerController
 	await physics_frames(30)
 	assert_true(player.is_on_floor(), "player lands on range ground")

@@ -7,6 +7,8 @@ signal damaged(amount: float, zone: int)
 signal bleeding_changed(rate: float)
 signal died
 signal healed
+## Emitted before damage from a known hit: who (may be null), where, direction.
+signal attacked(source: Node, hit_position: Vector3, direction: Vector3)
 
 enum Zone { HEAD, TORSO, ARMS, LEGS }
 
