@@ -14,5 +14,6 @@
 | [0010](0010-combate.md) | Combate: balística por segmentos, armas como datos, salud por zonas | Aceptado |
 | [0011](0011-estructura-npc.md) | Estructura del NPC: agente autoconstruido, estímulos como única fuente de conocimiento | Aceptado |
 | [0012](0012-percepcion-y-navegacion.md) | Percepción (vista gradual, oído por escena) y navegación con malla horneada | Aceptado |
+| [0013](0013-escuadron-y-ordenes.md) | Escuadrón del jugador: órdenes como conductas puntuadas, disciplina de fuego | Aceptado |
 
 Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.

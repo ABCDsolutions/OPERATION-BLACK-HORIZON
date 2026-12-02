@@ -100,9 +100,13 @@ Puesto enemigo amurallado (muros de 2,4 m con entradas al sur, oeste y norte) co
 - Al recibir disparos estiman de dónde vienen, se cubren, disparan asomándose, recargan y huyen si se rompe la moral.
 - Ajuste de dificultad y si el sigilo es divertido: **prueba manual pendiente**.
 
-## 4. Escuadrón y órdenes [diseño, no implementado — M5]
-Menú radial (mantener tecla): seguir, mantener posición, moverse a, cubrir sector, formación (columna, cuña, línea),
-reglas de enfrentamiento (fuego libre / fuego a discreción / no disparar), reagrupar, curar. Detalle en NPC_AI_DESIGN.md.
+## 4. Escuadrón y órdenes [implementado — M5]
+Equipo Horizon: Sgto. Mara Ivek "Halcón" (jefa de equipo, DMR), Cabo Tomás Ferreira "Brasa" (ametrallador) y Sdo. Lena
+Okafor "Remedio" (sanitaria). Menú radial (mantener **V**, mover el ratón, soltar): seguir, mantener posición, mover a
+(donde miras), reagrupar, cambiar formación (columna, cuña, línea), reglas de enfrentamiento (fuego libre, devolver
+fuego, no disparar) y "sanitario: cúrame" (venda y +25 PV). Arriba a la derecha se ven la orden activa y el estado de
+cada uno; sus avisos salen como mensajes. Obedecen, pero no a ciegas: bajo fuego se cubren primero.
+Si se sienten útiles o estorban: **prueba manual pendiente**.
 
 ## 5. Misiones [diseño, no implementado — M6]
 Ver MISSION_SYSTEM.md. Diez tipos (reconocimiento, rescate, defensa, patrulla, escolta, recuperación, evacuación,

@@ -81,6 +81,9 @@ Npc (CharacterBody3D, NpcAgent)          capa 4, máscara 1|2|4; construido en _
 Lógica pura (RefCounted): `Factions`, `Stimulus`, `NpcMemory`, `EmotionalState`, `UtilityBrain`, `NpcBehavior` y conductas.
 `CoverFinder` hace consultas de rayos. Detalle en NPC_AI_DESIGN.md §0.
 
+Escuadrón (M5, ADR-0013): `Squad` (nodo hijo del jugador) + conductas `FollowBehavior`, `HoldPositionBehavior`,
+`HealLeaderBehavior` que se añaden al cerebro de los miembros; `BandageBehavior` común. `OrderWheel` (HUD) da las órdenes.
+
 Percepción (M4, ADR-0012): `VisionSensor` (por NPC, rayos de línea de visión) y `NoiseEvents` (estático: el jugador y los
 NPC lo llaman al dar pasos, disparar o pasar una bala cerca). Afinación en `PerceptionConfig`. Navegación con
 `NavigationAgent3D` sobre la `NavigationRegion3D` "Navigation" que hornea el generador del mapa.
@@ -113,7 +116,6 @@ NPC lo llaman al dar pasos, disparar o pasar una bala cerca). Afinación en `Per
 | 6 | Oclusión de visión de IA (M4, si hace falta separar) |
 
 ## 5. Arquitectura prevista (diseño, no implementado)
-- **NPC (M5)**: escuadrón aliado, comunicaciones con voz y órdenes.
 - **Misiones (M6)**: ver MISSION_SYSTEM.md: `MissionManager` independiente del mapa; misiones como `Resource`.
 - **Persistencia (M10)**: `SaveService` con `ConfigFile`/JSON versionado en `user://saves/`.
 - **Eventos globales**: sólo si aparecen ≥3 sistemas que necesitan escucharse sin conocerse (ADR-0004).

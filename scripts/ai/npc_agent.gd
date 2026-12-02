@@ -30,10 +30,13 @@ static var debug_visible := false
 @export var think_interval := 0.3
 ## Seed for this NPC's random choices (0 = derive from identity id + name).
 @export var rng_seed := 0
+## Joins the player's squad (if of the player's faction) when the level starts.
+@export var squad_member := false
 
 var movement: MovementConfig = DEFAULT_MOVEMENT
 var perception: PerceptionConfig = DEFAULT_PERCEPTION
 var vision: VisionSensor
+var squad: Squad
 var health: HealthComponent
 var body: HumanoidBody
 var memory := NpcMemory.new()
@@ -126,6 +129,7 @@ func _ready() -> void:
 	brain.add(TakeCoverBehavior.new())
 	brain.add(AttackBehavior.new())
 	brain.add(FleeBehavior.new())
+	brain.add(BandageBehavior.new())
 	# Stagger thinking so NPCs do not all decide on the same frame.
 	_think_left = rng.randf_range(0.0, think_interval)
 
@@ -190,7 +194,37 @@ func broadcast(kind: Stimulus.Kind, pos: Vector3, certainty: float, src: Node = 
 
 func on_target_confirmed(target: Node) -> void:
 	# Callout: allies in radio range learn where the enemy is.
-	broadcast(Stimulus.Kind.RADIO, (target as Node3D).global_position, 0.7, target)
+	var pos := (target as Node3D).global_position
+	broadcast(Stimulus.Kind.RADIO, pos, 0.7, target)
+	if squad:
+		squad.say(self, "¡Contacto, rumbo %03d, %d metros!" % [roundi(Compass.bearing(global_position, pos)) % 360, roundi(global_position.distance_to(pos))])
+
+
+## Called by [Squad] when this NPC joins the player's team.
+func join_squad(sq: Squad) -> void:
+	squad = sq
+	patrol_points.clear()
+	brain.add(FollowBehavior.new())
+	brain.add(HoldPositionBehavior.new())
+	brain.add(HealLeaderBehavior.new())
+
+
+## True if a non-hostile actor stands close to the line of fire.
+func friendly_in_line(aim_point: Vector3) -> bool:
+	var from := muzzle_origin()
+	var actors: Array[Node] = get_tree().get_nodes_in_group("player")
+	actors.append_array(get_tree().get_nodes_in_group("npc"))
+	for n: Node in actors:
+		if n == self or (n is NpcAgent and (n as NpcAgent).is_dead):
+			continue
+		if Factions.is_hostile(identity.faction, Factions.of(n)):
+			continue
+		var chest := (n as Node3D).global_position + Vector3.UP * 1.1
+		if chest.distance_to(from) > from.distance_to(aim_point) + 1.0:
+			continue
+		if Geometry3D.get_closest_point_to_segment(chest, from, aim_point).distance_to(chest) < 0.9:
+			return true
+	return false
 
 
 ## Called by [NoiseEvents] for every sound in this NPC's world.
@@ -462,7 +496,10 @@ func can_fight() -> bool:
 
 
 func start_reload() -> bool:
-	return weapon_state.start_reload(inventory)
+	var ok := weapon_state.start_reload(inventory)
+	if ok and squad:
+		squad.say(self, "¡Recargando!")
+	return ok
 
 
 func recently_damaged(seconds: float) -> bool:
@@ -520,6 +557,11 @@ func _on_attacked(source: Node, hit_position: Vector3, direction: Vector3) -> vo
 	_last_damage = clock
 	var guess: Vector3
 	var certainty := 0.75
+	if squad and source:
+		if Factions.is_hostile(identity.faction, Factions.of(source)):
+			squad.note_attacked()
+		else:
+			squad.say(self, "¡Alto el fuego, que soy yo!")
 	if source is Node3D:
 		_last_attacker = weakref(source)
 		var real := (source as Node3D).global_position
@@ -535,6 +577,8 @@ func _on_attacked(source: Node, hit_position: Vector3, direction: Vector3) -> vo
 
 func _on_damaged(amount: float, _zone: int) -> void:
 	emotion.on_damaged(amount, identity)
+	if squad and not health.is_dead:
+		squad.say(self, "¡Me han dado!")
 
 
 func _on_died() -> void:
@@ -544,6 +588,10 @@ func _on_died() -> void:
 	collision_layer = 0
 	var killer: Node = _last_attacker.get_ref() if _last_attacker else null
 	broadcast(Stimulus.Kind.ALLY_DOWN, global_position, 0.0, null)
+	if squad:
+		for m in squad.alive_members():
+			squad.say(m, "¡%s ha caído!" % (identity.callsign if identity.callsign != "" else identity.display_name))
+			break
 	if killer:
 		broadcast(Stimulus.Kind.RADIO, (killer as Node3D).global_position, 0.5, killer)
 	var tw := create_tween()

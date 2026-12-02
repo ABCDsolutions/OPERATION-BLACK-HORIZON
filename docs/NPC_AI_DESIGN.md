@@ -1,7 +1,7 @@
 # Diseño de IA de NPC
 
-> **Estado:** arquitectura base (M3) y percepción/navegación (M4) **implementadas** (ver §0, §4, ADR-0011 y ADR-0012).
-> Escuadrón y órdenes (M5), civiles y el resto de §5–§7: **(diseño, no implementado)**. Arquitectura: ADR-0007.
+> **Estado:** arquitectura base (M3), percepción/navegación (M4) y escuadrón/órdenes (M5) **implementados** (§0, §4, §5;
+> ADR-0011, 0012 y 0013). Civiles y §6–§7: **(diseño, no implementado)**. Arquitectura: ADR-0007.
 
 ## 0. Implementado en M3
 | Pieza | Archivo | Qué hace hoy |
@@ -67,10 +67,12 @@ alto peso**, no sustituyen el cerebro: un compañero bajo fuego directo puede re
 - Búsqueda: van a la última posición conocida y revisan 3 puntos cercanos antes de olvidar.
 - **(diseño, no implementado)**: luz/noche y clima (M9), vegetación que oculta, ruido de NPC aliados del jugador (M5).
 
-## 5. Escuadrón aliado (M5)
-- Conductas: seguir en formación, cubrir sectores automáticamente, avisar contactos (voz + marcador opcional),
-  devolver fuego, reposicionarse, revivir/curar, pedir munición.
-- Órdenes vía **menú radial**: seguir, mantener, mover a, cubrir sector, formación, ROE, reagrupar, curar a.
+## 5. Escuadrón aliado [implementado — M5, ADR-0013]
+- Implementado: seguir en formación (columna/cuña/línea) vigilando cada uno su sector, mantener, mover a (punto de mira),
+  reagrupar, reglas de enfrentamiento (fuego libre / devolver fuego / no disparar), sanitario que cura al jugador,
+  vendarse, avisos de contacto con rumbo y distancia, recargando, herido, baja y fuego amigo; nunca disparan a través
+  de un aliado. Menú radial con V.
+- **(diseño, no implementado)**: voz (M11), marcadores de contacto, revivir, pedir munición, cubrir sector explícito.
 - Identidad persistente: experiencia (mejora reacción/puntería), relaciones (confianza con el jugador y entre ellos,
   afecta frases y disposición a cumplir órdenes arriesgadas), heridas que pasan entre misiones.
 

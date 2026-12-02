@@ -19,6 +19,9 @@ var _status_label: Label
 var _vignette: ColorRect
 var _death_label: Label
 var _scope: Control
+var _squad_label: Label
+var _wheel: OrderWheel
+var squad: Squad
 var _message_time := 0.0
 var _hurt := 0.0
 var _last_health := 100.0
@@ -130,6 +133,25 @@ func _build() -> void:
 	_death_label.visible = false
 	root.add_child(_death_label)
 
+	_squad_label = _make_label(15, Color(0.75, 0.9, 1.0, 0.85))
+	_squad_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_squad_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_squad_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_squad_label.position = Vector2(-24, 20)
+	root.add_child(_squad_label)
+
+	_wheel = OrderWheel.new()
+	_wheel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wheel.visible = false
+	root.add_child(_wheel)
+
+	if player:
+		squad = player.get_node_or_null("Squad") as Squad
+	if squad:
+		squad.callout.connect(func(who: String, text: String) -> void: show_message("%s: %s" % [who, text]))
+		squad.changed.connect(func() -> void: show_message("Escuadra: " + squad.summary()))
+
 	if player and player.equipment:
 		player.equipment.message.connect(show_message)
 		player.equipment.player_died.connect(func() -> void: _death_label.visible = true)
@@ -178,6 +200,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_debug_visible = not _debug_visible
 	elif event.is_action_pressed("toggle_ai_debug"):
 		NpcAgent.debug_visible = not NpcAgent.debug_visible
+	elif squad and event.is_action_pressed("orders") and not squad.alive_members().is_empty():
+		_wheel.open()
+	elif _wheel.visible and event.is_action_released("orders"):
+		var choice := _wheel.close()
+		if choice >= 0:
+			squad.order_from_wheel(choice)
+	elif _wheel.visible and event is InputEventMouseMotion:
+		# The wheel takes the mouse: no looking around while choosing.
+		_wheel.move_pointer((event as InputEventMouseMotion).relative)
+		get_viewport().set_input_as_handled()
 
 
 const VIGNETTE_SHADER := """
@@ -212,6 +244,7 @@ func _process(delta: float) -> void:
 		text += " · PASO"
 	_stance_label.text = text
 	_crosshair.queue_redraw()
+	_update_squad_label()
 
 	_debug_label.visible = _debug_visible
 	if _debug_visible:
@@ -228,6 +261,20 @@ func _process(delta: float) -> void:
 			player.config.load_kg,
 			player.equipment.current_spread() if player.equipment and player.equipment.weapon else 0.0,
 		]
+
+
+func _update_squad_label() -> void:
+	if squad == null or squad.members.is_empty():
+		_squad_label.visible = false
+		return
+	_squad_label.visible = true
+	var lines: PackedStringArray = [squad.summary() + "  [V] órdenes"]
+	for m in squad.members:
+		if not is_instance_valid(m):
+			continue
+		var state := "BAJA" if m.is_dead else ("herido" if m.health.ratio() < 0.6 or m.health.is_bleeding() else "ok")
+		lines.append("%s · %s · %s" % [m.identity.callsign, state, m.brain.current_name()])
+	_squad_label.text = "\n".join(lines)
 
 
 func _update_combat_hud(delta: float) -> void:

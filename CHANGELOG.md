@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.5.0-m5] — 2026-12-02
+### Añadido
+- **Escuadra Horizon** (Ivek "Halcón", Ferreira "Brasa", Okafor "Remedio") que sigue al jugador en formación vigilando
+  cada uno su sector.
+- **Menú radial de órdenes** (V): seguir, mantener posición, mover a (donde miras), reagrupar, formación (columna, cuña,
+  línea), reglas de enfrentamiento (fuego libre, devolver fuego, no disparar) y pedir sanitario.
+- **Avisos por radio** en pantalla: contacto con rumbo y distancia, recargando, herido, baja, vendándose, fuego amigo.
+- Los NPC se vendan solos cuando sangran y están a salvo; la sanitaria cura al jugador.
+- Panel de escuadra en el HUD. ADR-0013. 14 pruebas nuevas (143 en total).
+
+### Cambiado
+- Ningún NPC dispara si un aliado está en la línea de tiro.
+
 ## [0.4.0-m4] — 2026-12-02
 ### Añadido
 - **Vista de NPC**: detección gradual con línea de visión (los muros la bloquean), cono de visión con periferia, alcance

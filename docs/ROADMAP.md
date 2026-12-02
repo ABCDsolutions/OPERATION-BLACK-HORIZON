@@ -9,7 +9,7 @@ Cada hito termina con un **build ejecutable**, pruebas en verde y documentación
 | **M2** | Armamento (3 armas ficticias por datos), balística con caída y penetración, retroceso, recarga, interacción, salud y heridas, inventario/peso, sonido espacial provisional | Galería de tiro con dianas que reciben daño | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
 | M3 | Arquitectura base de NPC: agente, identidad, personalidad, estado físico/emocional, Utility+HFSM, facciones | NPC que patrullan y reaccionan a estímulos simulados | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
 | M4 | Percepción (vista/oído/memoria) y navegación (NavMesh, coberturas) | Escenario de sigilo: NPC que te detectan de forma creíble | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
-| M5 | Escuadrón aliado, comunicaciones, menú radial de órdenes | Tiroteo con 3 compañeros autónomos | Pendiente |
+| M5 | Escuadrón aliado, comunicaciones, menú radial de órdenes | Tiroteo con 3 compañeros autónomos | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
 | M6 | MissionManager, misiones como recursos, semillas, informe | Misión corta de prueba en el campo | Pendiente |
 | M7 | Primera operación completa (vertical slice: mapa 400×400 m, 3 compañeros, 12 enemigos, 5 civiles) | **Vertical slice jugable** | Pendiente |
 | M8 | Base de operaciones (briefing, equipamiento, estado del escuadrón) | Bucle base → misión → base | Pendiente |

@@ -11,7 +11,7 @@
 | **Rendimiento** | `--benchmark` / `tools/benchmark.sh` | **Sólo en la máquina objetivo** |
 | **Manual** | Sensaciones, diversión, legibilidad | Usuario, checklist §3 |
 
-## 2. Cobertura automatizada actual (M4) — 129 pruebas
+## 2. Cobertura automatizada actual (M5) — 143 pruebas
 - `test_movement_math` (5): aceleración gradual, alcanzar objetivo, frenado, inversión, conservar velocidad vertical.
 - `test_movement_config` (7): orden de velocidades, carrera sólo de pie, multiplicadores direccionales, penalización por carga, altura de ojos, ruido de pasos, recurso por defecto.
 - `test_stamina` (7): gasto, agotamiento y recuperación (tiempo esperado), retardo, regeneración por postura y movimiento, coste de salto, multiplicador.
@@ -30,6 +30,8 @@
 - `test_perception_model` (2): factores de la ganancia de detección (distancia, postura, movimiento, periferia, espalda, alcance, alerta, experiencia), modelo de oído.
 - `test_ai_core` incluye además: la memoria conserva un avistamiento reciente frente a una pista vaga.
 - `test_scenes` incluye además: el puesto no detecta al jugador en el spawn en 12 s y sus NPC usan la malla de navegación.
+- `test_squad` (10, física): adopción de miembros, seguir al jefe en formación, mantener posición, mover a un punto (y agacharse), cubrirse aunque la orden sea seguir, reglas de enfrentamiento (no disparar / devolver fuego sólo tras ser atacados / avisan el contacto), nunca disparan a través del jefe, la sanitaria cura al jugador, un miembro se venda solo, aviso de baja.
+- `test_squad_logic` (4): huecos de cuña, columna y línea; rotación al marco del jefe; selección del menú radial.
 - `test_npc` (11, física): el NPC se construye solo, patrulla su ruta, no es omnisciente (ignora al jugador sin estímulos), recibir un disparo revela al tirador y avisa a aliados cercanos pero no lejanos, ataca y hiere al jugador, se cubre tras un muro, huye con la moral rota, la muerte de un aliado baja la moral, recarga al vaciar, una fuente neutral no es amenaza, zonas del jugador por altura.
 
 ## 3. Pruebas manuales pendientes (M1) — requieren al usuario
@@ -81,9 +83,20 @@
 | M4-05 | Patrullas y búsquedas | Rodean contenedores y muros sin atascarse |
 | M4-06 | ¿Es justo el sigilo? | Opinión del usuario: detección demasiado rápida o lenta, qué se siente injusto |
 
-## 7. Regresión
+## 7. Pruebas manuales pendientes (M5) — requieren al usuario
+| # | Prueba | Criterio |
+|---|---|---|
+| M5-01 | Moverse por el mapa con la escuadra en cuña, columna y línea | Te siguen sin estorbar ni bloquear puertas/pasillos |
+| M5-02 | Menú radial (V) | Se abre, la cámara no se mueve, la opción elegida se entiende |
+| M5-03 | "Mover a" hacia un punto y "Mantener" | Van y se quedan agachados vigilando |
+| M5-04 | Asalto al puesto enemigo con la escuadra | Avisan contactos, devuelven fuego, se cubren; no te disparan a ti |
+| M5-05 | Reglas "No disparar" durante una aproximación sigilosa | No delatan la posición |
+| M5-06 | Pedir sanitario herido | Okafor llega y cura; el tiempo de espera se siente razonable |
+| M5-07 | ¿Ayudan o estorban? | Opinión del usuario |
+
+## 8. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.
 
-## 8. Capturas de referencia (render por software)
-`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg` y `m4_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
+## 9. Capturas de referencia (render por software)
+`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg` y `m5_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
 composición/HUD, **no** representan la calidad ni el rendimiento en GPU real.

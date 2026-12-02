@@ -566,6 +566,17 @@ func _spawn_and_ui() -> void:
 	player.position = spawn.position
 	scene_root.add_child(player)
 	player.owner = scene_root
+	# Fire team Horizon: follows the player (squad orders with V).
+	var team := [["Ivek", "horizon_ivek", Vector3(-3, 0.05, 53)], ["Ferreira", "horizon_ferreira", Vector3(3, 0.05, 53)],
+		["Okafor", "horizon_okafor", Vector3(0, 0.05, 56)]]
+	for t: Array in team:
+		var npc: Node3D = NPC.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+		npc.name = t[0]
+		npc.position = t[2]
+		scene_root.add_child(npc)
+		npc.owner = scene_root
+		npc.set("identity", load("res://resources/npc/%s.tres" % t[1]))
+		npc.set("squad_member", true)
 	for p in ["res://scenes/ui/hud.tscn", "res://scenes/ui/pause_menu.tscn"]:
 		var n: Node = load(p).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 		scene_root.add_child(n)

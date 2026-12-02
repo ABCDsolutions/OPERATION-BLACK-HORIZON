@@ -21,7 +21,8 @@ func _init() -> void:
 
 func score(npc: NpcAgent, now: float) -> float:
 	var t := npc.threat(now)
-	if t == null:
+	if t == null or npc.squad:
+		# Squad members stay with the team; the leader decides where to look.
 		return 0.0
 	if t.certainty < 0.55 or t.age(now) > 4.0 or not npc.has_clear_shot(t.position + Vector3.UP * t.aim_height):
 		return 0.5 + 0.1 * npc.identity.aggression - 0.15 * npc.emotion.stress * npc.identity.caution

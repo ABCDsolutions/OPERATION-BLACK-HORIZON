@@ -3,8 +3,8 @@
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
 - **Última actualización**: 2026-12-02
-- **Versión**: 0.4.0-m4
-- **Hito actual**: M4 completo en código y pruebas automáticas · **siguiente: M5 (escuadrón aliado y órdenes)**
+- **Versión**: 0.5.0-m5
+- **Hito actual**: M5 completo en código y pruebas automáticas · **siguiente: M6 (sistema de misiones)**
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
 
@@ -27,7 +27,8 @@
 | Puesto enemigo y depuración F4 | Capturas revisadas (render por software); prueba de estructura del mapa |
 | NPC: vista gradual, oído, supresión, búsqueda, navegación | 12 escenarios de percepción en escena + 3 unitarias |
 | Puesto amurallado: no detecta al jugador en el spawn | Prueba de integración sobre el mapa real (12 s) |
-| Suite completa | `tools/run_tests.sh` → **129 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
+| Escuadra: formación, órdenes, ROE, avisos, disciplina de fuego, sanitaria | 10 escenarios en escena + 4 unitarias |
+| Suite completa | `tools/run_tests.sh` → **143 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
 
 ## Qué NO está verificado (pendiente en la máquina objetivo)
 1. Rendimiento real en GTX 1650 → `tools/benchmark.sh` (decide ADR-0002).
@@ -37,18 +38,18 @@
 5. Sensación de disparo (retroceso, peso, zoom) y si disparar es divertido → TEST_PLAN.md §4.
 6. Combate contra los NPC: dificultad, credibilidad, rendimiento con 4 NPC → TEST_PLAN.md §5.
 7. Sigilo: si la detección se siente justa → TEST_PLAN.md §6.
+8. Escuadra y menú radial → TEST_PLAN.md §7.
 
 ## Cómo continuar (nueva sesión)
-1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M5").
+1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M6").
 2. Instalar Godot 4.5.1 si no está (`godot --version`). En la nube sin GPU: también `xvfb-run` para capturas.
-3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 129/129.
-4. Empezar M5 por el ADR de escuadrón y órdenes: las órdenes son consideraciones de utilidad (NPC_AI_DESIGN §2), no
-   sustituyen el cerebro. Los compañeros Horizon ya tienen identidad en `resources/npc/horizon_*.tres`.
+3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 143/143.
+4. Empezar M6 por el ADR del sistema de misiones (concreta ADR-0008 y MISSION_SYSTEM.md).
 
 ## Puntos de extensión ya preparados
 - `PlayerController.footstep(pos, loudness)` y `PlayerEquipment.gunshot(pos, loudness)` → percepción auditiva (M4).
-- `VisionSensor` ya considera hostiles a cualquier facción enemiga: compañeros Horizon verán a Dorrak sin cambios (M5).
-- `NpcAgent.broadcast()` (radio a 45 m) → base de los callouts del escuadrón (M5).
+- `NpcAgent.died`, `HealthComponent.died`, `Squad.alive_members()` → condiciones de objetivos y de fracaso (M6).
+- `Interactable.prompt/interact` → objetos de misión (M6).
 - Identidades Horizon (`resources/npc/horizon_*.tres`) con relaciones → escuadrón (M5).
 - Interfaz `prompt(user)`/`interact(user)` → objetos de misión (M6).
 - `Compass.bearing()` → marcadores de objetivos (M6).

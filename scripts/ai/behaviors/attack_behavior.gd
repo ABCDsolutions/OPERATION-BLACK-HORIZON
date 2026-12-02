@@ -17,6 +17,8 @@ func score(npc: NpcAgent, now: float) -> float:
 	var t := npc.threat(now)
 	if t == null or t.certainty < 0.5 or t.age(now) > 4.0 or not npc.can_fight():
 		return 0.0
+	if npc.squad and not npc.squad.may_engage():
+		return 0.0
 	# Nothing to shoot at from here (e.g. a radio report behind a wall):
 	# better go and look, unless being shot at right now.
 	if not npc.recently_damaged(3.0) and not npc.has_clear_shot(t.position + Vector3.UP * t.aim_height):
@@ -56,7 +58,8 @@ func tick(npc: NpcAgent, delta: float) -> void:
 				if npc.start_reload():
 					set_phase(RELOAD)
 				return
-			var shots := npc.pull_trigger(delta, true, aim_point)
+			# Never fire through a friend: wait for a clear line.
+			var shots := npc.pull_trigger(delta, not npc.friendly_in_line(aim_point), aim_point)
 			_burst_left -= shots
 			if _burst_left <= 0:
 				npc.pull_trigger(delta, false, aim_point)

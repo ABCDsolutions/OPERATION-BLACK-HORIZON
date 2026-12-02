@@ -38,7 +38,7 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 
 ## Pendiente inmediato (necesita al usuario, en la máquina objetivo)
 - [ ] [Performance] Ejecutar `tools/benchmark.sh` en la GTX 1650 y registrar resultados en PROJECT_STATE.md → confirmar o cambiar ADR-0002
-- [ ] [QA] Prueba manual de movimiento (TEST_PLAN §3), combate (§4), NPC (§5) y sigilo (§6); ajustar `.tres`
+- [ ] [QA] Prueba manual de movimiento (TEST_PLAN §3), combate (§4), NPC (§5), sigilo (§6) y escuadra (§7); ajustar `.tres`
 
 ## Hecho (M4)
 - [x] [Architect] ADR-0012 percepción y navegación
@@ -50,12 +50,22 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [Level] Puesto enemigo amurallado (escenario de sigilo) y sacos terreros
 - [x] [QA] 16 pruebas nuevas (12 de percepción en escena, 2 de modelo, 1 de memoria, 1 del mapa)
 
-## Siguiente: M5 — Escuadrón aliado, comunicaciones y órdenes
-- [ ] [Architect] ADR de órdenes y escuadrón (órdenes como consideraciones de utilidad, no sustituyen el cerebro)
-- [ ] [AI] Compañeros Horizon (Ivek, Ferreira, Okafor) siguiendo en formación; cubrir sectores; devolver fuego
-- [ ] [AI] Callouts tipados (contacto, recargando, herido) con texto en HUD
-- [ ] [UI] Menú radial de órdenes: seguir, mantener, mover a, cubrir sector, formación, ROE, reagrupar
-- [ ] [QA] Escenarios: el compañero se cubre aunque tenga orden de seguir; mantener posición; ROE no disparar
+## Hecho (M5)
+- [x] [Architect] ADR-0013 escuadrón y órdenes
+- [x] [AI] `Squad`: seguir en formación (columna/cuña/línea) con sectores, mantener, mover a, reagrupar, ROE
+- [x] [AI] Sanitaria cura al jugador; todos los NPC se vendan; nunca disparan a través de un aliado
+- [x] [AI] Avisos: contacto (rumbo y distancia), recargando, herido, baja, fuego amigo
+- [x] [UI] Menú radial (V) y panel de escuadra en el HUD
+- [x] [Level] Ivek, Ferreira y Okafor junto al spawn del campo de pruebas
+- [x] [QA] 14 pruebas nuevas (4 unitarias + 10 de escuadrón en escena)
+
+## Siguiente: M6 — Sistema de misiones
+- [ ] [Architect] ADR del sistema de misiones (concreta ADR-0008)
+- [ ] [Gameplay] `MissionData` (Resource) con objetivos tipados, briefing, condiciones de éxito/fracaso, extracción
+- [ ] [Gameplay] `MissionManager` independiente del mapa; objetivos: ir a zona, eliminar grupo, recuperar objeto, defender, sobrevivir, escoltar
+- [ ] [UI] Briefing, objetivo activo + marcador en la brújula, informe final
+- [ ] [Level] Misión de prueba en el campo de pruebas
+- [ ] [QA] Pruebas de objetivos y de la secuencia completa
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4

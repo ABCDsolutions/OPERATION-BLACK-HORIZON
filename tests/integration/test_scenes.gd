@@ -58,15 +58,20 @@ func test_range_layout() -> void:
 	assert_eq(tree.get_nodes_in_group("target").size(), 18, "6 cover-lane + 10 gallery + 2 penetration dummies")
 	assert_eq(tree.get_nodes_in_group("player").size(), 1)
 	var npcs := tree.get_nodes_in_group("npc")
-	assert_eq(npcs.size(), 4, "enemy post: 4 NPCs")
+	assert_eq(npcs.size(), 7, "enemy post: 4 NPCs + 3 squad members")
 	var patrolling := 0
+	var hostile := 0
 	for n in npcs:
 		var agent := n as NpcAgent
 		assert_true(agent.identity != null, "NPC has an identity")
-		assert_true(Factions.is_hostile(agent.identity.faction, Factions.PLAYER_FACTION), "enemy post is hostile")
+		if Factions.is_hostile(agent.identity.faction, Factions.PLAYER_FACTION):
+			hostile += 1
 		if agent.patrol_route != null:
 			patrolling += 1
 	assert_eq(patrolling, 2, "two NPCs patrol")
+	assert_eq(hostile, 4, "4 hostiles at the post")
+	var squad := scene.get_node("Player/Squad") as Squad
+	assert_eq(squad.members.size(), 3, "the squad adopted Ivek, Ferreira and Okafor")
 	var nav := scene.get_node("Navigation") as NavigationRegion3D
 	assert_gt(nav.navigation_mesh.get_polygon_count(), 100, "baked navmesh")
 	var player := scene.get_node("Player") as PlayerController
