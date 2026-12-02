@@ -40,6 +40,7 @@ godot --path . -- --mission=<id> [--seed=N]                               # juga
 godot --path . --fixed-fps 60 -- --screenshot=/ruta/captura.png --view=x,y,z,rumbo,pitch # captura (fixed-fps: con render lento la simulación no se adelanta)
 godot --path . --rendering-method forward_plus -- --benchmark --preset=high
 tools/benchmark.sh                                                        # matriz completa (máquina objetivo)
+tools/export_linux.sh                                                     # build Linux en build/linux + prueba de humo
 ```
 En entornos sin GPU: `xvfb-run -a -s "-screen 0 1920x1080x24" godot ...` (renderiza por software con llvmpipe/lavapipe; útil para capturas, **no** para medir rendimiento).
 

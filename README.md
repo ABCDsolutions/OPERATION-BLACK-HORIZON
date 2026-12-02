@@ -60,6 +60,7 @@ La CI de GitHub Actions ejecuta lo mismo en cada push y PR.
 
 ```bash
 tools/benchmark.sh                                     # matriz renderer × preset (en la máquina objetivo)
+tools/export_linux.sh                                  # exportar el build Linux (build/linux) y probarlo
 godot --path . --rendering-method forward_plus -- --benchmark --preset=high
 ```
 

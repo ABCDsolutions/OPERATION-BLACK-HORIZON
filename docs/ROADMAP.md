@@ -16,7 +16,7 @@ Cada hito termina con un **build ejecutable**, pruebas en verde y documentación
 | M9 | Eventos dinámicos, clima, ciclo día/noche, variaciones procedurales | Operación rejugable con variaciones | Hecho en código (sin prueba manual) |
 | M10 | Campaña, progresión persistente, guardado/carga | Campaña corta con guardado | Hecho en código (sin prueba manual) |
 | M11 | Dirección artística y sonido (assets, audio espacial, animaciones) | Build "bonito" | Parcial: texturas y audio propios generados (sin CC0 externos ni animaciones) |
-| M12 | Optimización y exportación (Linux primero) | Build distribuible | Pendiente |
+| M12 | Optimización y exportación (Linux primero) | Build distribuible | Hecho en código: exportación Linux probada en la nube; rendimiento real sin medir |
 
 ## Riesgos principales
 1. **IA** (pilar #2) es el mayor riesgo de calidad → prototipar percepción pronto (M4) con escenarios de prueba.

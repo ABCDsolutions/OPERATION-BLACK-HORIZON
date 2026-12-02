@@ -3,8 +3,8 @@
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
 - **Última actualización**: 2026-12-02
-- **Versión**: 0.11.0-m11
-- **Hito actual**: M11 (arte y sonido, con assets propios generados) en código y pruebas automáticas · **siguiente: M12 (optimización y exportación Linux)**
+- **Versión**: 0.12.0-m12
+- **Hito actual**: M12 (exportación Linux y optimización) en código y pruebas automáticas · **M0–M12 hechos en código; siguiente: pruebas manuales y benchmark en la GTX 1650**
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
 
@@ -35,7 +35,9 @@
 | Hora y clima por semilla, efecto en la percepción, linterna, variantes, eventos | 4 unitarias + 5 en escena; capturas de noche, niebla y lluvia (render por software) |
 | Campaña, guardado JSON con autoguardado, reservas | 7 unitarias + 5 de integración (incluye recarga desde disco) |
 | Texturas propias, audio espacial, ambiente, equipo de soldados | 5 unitarias + 1 en el mapa; capturas revisadas; **audio nunca escuchado** |
-| Suite completa | `tools/run_tests.sh` → **188 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
+| Exportación Linux (`tools/export_linux.sh`) | Exportado en la nube (binario 70 MB + PCK 5 MB); el ejecutable arranca y completa un benchmark corto en ambos mapas (render por software) |
+| Distancias por preset, vegetación por celdas, interpolación opcional | 2 pruebas (ajustes y mapa real) |
+| Suite completa | `tools/run_tests.sh` → **189 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
 
 ## Qué NO está verificado (pendiente en la máquina objetivo)
 1. Rendimiento real en GTX 1650 → `tools/benchmark.sh` (decide ADR-0002).
@@ -53,12 +55,14 @@
 12. Noche/niebla/lluvia: legibilidad y rendimiento (partículas de lluvia) en la GTX 1650 → TEST_PLAN.md §11.
 13. Campaña completa con cierre y "Continuar" → TEST_PLAN.md §12.
 14. Audio y texturas de M11 → TEST_PLAN.md §13. Los dominios CC0 (polyhaven, ambientcg, kenney) están bloqueados en la nube.
+15. Build exportado y benchmark real → TEST_PLAN.md §14. Coste de script de 20 NPC medido sólo en el contenedor (~0.7 ms/fotograma).
 
 ## Cómo continuar (nueva sesión)
-1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M12").
+1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (secciones "Pendiente").
 2. Instalar Godot 4.5.1 si no está (`godot --version`). En la nube sin GPU: también `xvfb-run` para capturas.
-3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 188/188.
-4. Empezar M12 por `export_presets.cfg` (Linux) y la plantilla de exportación de Godot 4.5.1.
+3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 189/189.
+4. Todos los hitos M0–M12 están en código. Lo siguiente lo deciden las pruebas manuales (TEST_PLAN §3–§14) y el benchmark en la GTX 1650.
+5. Exportar: plantillas 4.5.1 en `~/.local/share/godot/export_templates/4.5.1.stable/` y `tools/export_linux.sh`.
 
 ## Puntos de extensión ya preparados
 - `PlayerController.footstep(pos, loudness)` y `PlayerEquipment.gunshot(pos, loudness)` → percepción auditiva (M4).
@@ -70,8 +74,8 @@
 - Capas de colisión en ARCHITECTURE.md §4 (capa 4 = cuerpos de NPC).
 
 ## Problemas conocidos
-Ver "Deuda técnica conocida" en `docs/TASKS.md` (colisión tumbado simplificada, escaleras con rampa, física 60 Hz sin
-interpolación, aviso esporádico de Jolt en headless, UI por código).
+Ver "Deuda técnica conocida" en `docs/TASKS.md` (colisión tumbado simplificada, escaleras con rampa, física 60 Hz con
+interpolación opcional, aviso esporádico de Jolt en headless, UI por código).
 
 ## Entorno en el que se construyó esta versión
 Contenedor en la nube Ubuntu 24.04, 4 CPU, 16 GB, **sin GPU**. Godot 4.5.1 descargado de las releases oficiales de GitHub;

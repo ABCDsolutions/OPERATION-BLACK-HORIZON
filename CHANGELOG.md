@@ -2,7 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
-## [0.11.0-m11] — 2026-12-02
+## [0.12.0-m12] — 2026-12-02
+### Añadido
+- **Exportación Linux**: `export_presets.cfg` y `tools/export_linux.sh` (exporta y prueba el ejecutable en los dos mapas).
+- Distancia de vista y de vegetación por preset; la vegetación del valle se trocea en celdas de 64 m con fundido.
+- Opción "Interpolación de física" en ajustes (desactivada por defecto).
+- ADR-0020. 1 prueba nueva y 1 ampliada (189 en total).
+ — 2026-12-02
 ### Añadido
 - **Texturas propias** (suelo, enlucido, piedra, hormigón, madera, corteza, hojas) generadas por
   `tools/generate_textures.py`, con mapas de normales; el valle las usa con proyección triplanar.

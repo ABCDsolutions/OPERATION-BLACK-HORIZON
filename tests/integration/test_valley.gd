@@ -164,3 +164,22 @@ func test_houses_reverb_and_soldier_gear() -> void:
 	var civ := scene.get_node("Civilians/Halim") as NpcAgent
 	assert_gt(soldier.find_children("Helmet", "", true, false).size(), 0, "soldiers wear helmets")
 	assert_eq(civ.find_children("Helmet", "", true, false).size(), 0, "civilians do not")
+
+
+func test_vegetation_chunks_fade_by_preset() -> void:
+	await _load(8)
+	var small := tree.get_nodes_in_group("vegetation_small")
+	var big := tree.get_nodes_in_group("vegetation")
+	assert_gt(small.size(), 20, "bushes split into chunks (%d)" % small.size())
+	assert_gt(big.size(), 20, "trees split into chunks")
+	var saved: int = GameSettings.quality
+	for q in [GameSettings.Quality.LOW, GameSettings.Quality.ULTRA]:
+		GameSettings.set_quality(q)
+		GameSettings.apply()
+		await tree.process_frame
+		var p := GameSettings.get_preset()
+		assert_almost((small[0] as GeometryInstance3D).visibility_range_end, p["vegetation_distance"], 0.01)
+		assert_almost((big[0] as GeometryInstance3D).visibility_range_end, p["vegetation_distance"] * 2.0, 0.01)
+		assert_almost(player.camera.far, p["view_distance"], 0.01, "camera far by preset")
+	GameSettings.set_quality(saved)
+	GameSettings.apply()

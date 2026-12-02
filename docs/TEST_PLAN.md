@@ -155,9 +155,17 @@
 | M11-03 | Ambiente de día, de noche y con lluvia | Bucles sin cortes audibles; volumen razonable |
 | M11-04 | Texturas del valle en la GTX 1650 | Sin repetición molesta ni parpadeo a distancia |
 
-## 14. Regresión
+## 14. Pruebas manuales pendientes (M12) — requieren al usuario
+| # | Prueba | Criterio |
+|---|---|---|
+| M12-01 | `tools/export_linux.sh` y abrir `build/linux/OperationBlackHorizon.x86_64` | Arranca, menú, campaña y valle sin errores |
+| M12-02 | `tools/benchmark.sh` y `MAP=valley tools/benchmark.sh` en la GTX 1650 | ≥60 FPS de media en Alta en el valle (objetivo); decide ADR-0002 |
+| M12-03 | Cambiar de preset en el valle | La vegetación aparece con fundido, sin saltos molestos |
+| M12-04 | Activar "Interpolación de física" en un monitor >60 Hz | Cámara y armas más suaves, sin temblores |
+
+## 15. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.
 
-## 15. Capturas de referencia (render por software)
+## 16. Capturas de referencia (render por software)
 `docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg`, `m5_*.jpg`, `m6_*.jpg`, `m7_*.jpg`, `m8_*.jpg`, `m9_*.jpg`, `m10_*.jpg` y `m11_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
 composición/HUD, **no** representan la calidad ni el rendimiento en GPU real.

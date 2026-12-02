@@ -112,16 +112,23 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [ ] [AI] Voces habladas de los NPC
 - [ ] [QA] Escuchar el audio (nunca escuchado)
 
-## Siguiente: M12 — Optimización y exportación Linux
-- [ ] [Performance] Presupuesto de dibujado del valle; distancias de visibilidad y sombras por preset
-- [ ] [Performance] Interpolación de física para monitores >60 Hz
-- [ ] [Build] `export_presets.cfg` para Linux x86_64 y script de exportación; build de prueba en CI
-- [ ] [QA] Prueba de humo del ejecutable exportado
+## Hecho (M12)
+- [x] [Architect] ADR-0020 exportación y rendimiento
+- [x] [Performance] Distancia de vista y de vegetación por preset; vegetación del valle en celdas de 64 m
+- [x] [Performance] Interpolación de física opcional (ajustes)
+- [x] [Build] `export_presets.cfg` Linux x86_64 y `tools/export_linux.sh` con prueba de humo del ejecutable
+- [x] [Performance] Medido el coste de script de 20 NPC en el contenedor (~0.7 ms/fotograma): sin LOD de IA por ahora
+
+## Pendiente de M12 (manual o máquina objetivo)
+- [ ] [Performance] `tools/benchmark.sh` y `MAP=valley tools/benchmark.sh` en la GTX 1650 (decide ADR-0002)
+- [ ] [QA] Ejecutar el build exportado en el PC del usuario
+- [ ] [Build] Exportación en la CI (requiere cachear ~1 GB de plantillas)
+- [ ] [Performance] LOD de IA o de sombras sólo si el benchmark real lo pide
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
 - [ ] Escaleras con rampa de colisión invisible (no hay *step-up* en CharacterBody3D)
-- [ ] Física a 60 Hz sin interpolación: posible micro-tirón en monitores >60 Hz → evaluar `physics_interpolation` (M12)
+- [ ] Interpolación de física disponible pero desactivada por defecto: probar en monitores >60 Hz (M12)
 - [ ] Aviso interno de Jolt "job system exceeded the maximum number of jobs" aparece una vez por ejecución de la suite headless (4 núcleos, no en el juego normal) — no afecta a resultados; vigilar
 - [ ] UI construida por código; migrar a escenas/tema cuando haya diseño visual definitivo (M11)
 - [ ] Zonas del jugador por altura del impacto (sin brazos); suficiente hasta tener modelo de cuerpo (M11)

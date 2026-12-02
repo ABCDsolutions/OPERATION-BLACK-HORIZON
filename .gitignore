@@ -11,3 +11,4 @@
 .vscode/
 # Local test output
 /tests/_output/
+build/

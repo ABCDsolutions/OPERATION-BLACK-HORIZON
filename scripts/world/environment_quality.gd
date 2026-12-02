@@ -7,7 +7,8 @@ extends WorldEnvironment
 
 func _ready() -> void:
 	GameSettings.changed.connect(apply)
-	apply()
+	# Deferred: the camera and vegetation are siblings that may not be ready yet.
+	apply.call_deferred()
 
 
 func apply() -> void:
@@ -18,6 +19,14 @@ func apply() -> void:
 		environment.glow_enabled = p["glow"]
 		environment.volumetric_fog_enabled = p["volumetric_fog"]
 		environment.sdfgi_enabled = p["sdfgi"]
+	# Vegetation fades out by preset (M12): bushes at the distance, trees at twice it.
+	for n in get_tree().get_nodes_in_group("vegetation_small"):
+		(n as GeometryInstance3D).visibility_range_end = p["vegetation_distance"]
+	for n in get_tree().get_nodes_in_group("vegetation"):
+		(n as GeometryInstance3D).visibility_range_end = p["vegetation_distance"] * 2.0
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		cam.far = p["view_distance"]
 	if sun:
 		sun.directional_shadow_max_distance = p["shadow_distance"]
 		sun.directional_shadow_mode = (

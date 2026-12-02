@@ -260,9 +260,10 @@ func _woods() -> void:
 		bush_xf.append(Transform3D(Basis.from_scale(Vector3(s * 1.3, s, s * 1.3)), p + Vector3(0, 0.6 * s, 0)))
 		_collider(body, "Bush%d" % idx, Vector3(1.8 * s, 1.3 * s, 1.8 * s), p + Vector3(0, 0.65 * s, 0))
 		idx += 1
-	_multimesh(g, "Trunks", trunk_mesh, mats["bark"], trunk_xf)
-	_multimesh(g, "Canopies", canopy_mesh, mats["leaves"], canopy_xf)
-	_multimesh(g, "Bushes", bush_mesh, mats["leaves"], bush_xf)
+	# Fade distances per graphics preset (EnvironmentQuality, M12).
+	_multimesh(g, "Trunks", trunk_mesh, mats["bark"], trunk_xf, "vegetation")
+	_multimesh(g, "Canopies", canopy_mesh, mats["leaves"], canopy_xf, "vegetation")
+	_multimesh(g, "Bushes", bush_mesh, mats["leaves"], bush_xf, "vegetation_small")
 
 
 func _kept(points: Array[Vector3]) -> Array[Vector3]:
@@ -298,18 +299,43 @@ func _collider(body: StaticBody3D, name: String, size: Vector3, pos: Vector3) ->
 	nav_sources.append([cs, m])
 
 
-func _multimesh(parent: Node3D, name: String, mesh: Mesh, mat: Material, xforms: Array[Transform3D]) -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = xforms.size()
-	for i in xforms.size():
-		mm.set_instance_transform(i, xforms[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = name
-	mmi.multimesh = mm
-	mmi.material_override = mat
-	_own(mmi, parent)
+## Size (m) of the vegetation chunks: each is one MultiMeshInstance3D, so
+## frustum culling and the preset fade distance work per chunk (M12).
+const CHUNK := 64.0
+
+
+## Instances grouped by chunk under a node [param name]; every chunk joins
+## [param fade_group] (see EnvironmentQuality).
+func _multimesh(parent: Node3D, name: String, mesh: Mesh, mat: Material, xforms: Array[Transform3D], fade_group: String) -> void:
+	var holder := Node3D.new()
+	holder.name = name
+	_own(holder, parent)
+	var cells := {}
+	for xf in xforms:
+		var key := Vector2i(floori(xf.origin.x / CHUNK), floori(xf.origin.z / CHUNK))
+		if not cells.has(key):
+			cells[key] = [] as Array[Transform3D]
+		(cells[key] as Array[Transform3D]).append(xf)
+	var keys := cells.keys()
+	keys.sort()
+	for key: Vector2i in keys:
+		var list: Array[Transform3D] = cells[key]
+		var centre := Vector3((key.x + 0.5) * CHUNK, 0, (key.y + 0.5) * CHUNK)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = list.size()
+		for i in list.size():
+			mm.set_instance_transform(i, list[i].translated(-centre))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "%s_%d_%d" % [name, key.x, key.y]
+		mmi.position = centre
+		mmi.multimesh = mm
+		mmi.material_override = mat
+		mmi.visibility_range_end_margin = 10.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		_own(mmi, holder)
+		mmi.add_to_group(fade_group, true)
 
 
 # --- People ------------------------------------------------------------------------
