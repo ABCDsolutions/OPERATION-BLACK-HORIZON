@@ -3,8 +3,8 @@
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
 - **Última actualización**: 2026-12-02
-- **Versión**: 0.5.0-m5
-- **Hito actual**: M5 completo en código y pruebas automáticas · **siguiente: M6 (sistema de misiones)**
+- **Versión**: 0.6.0-m6
+- **Hito actual**: M6 completo en código y pruebas automáticas · **siguiente: M7 (vertical slice)**
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
 
@@ -28,7 +28,8 @@
 | NPC: vista gradual, oído, supresión, búsqueda, navegación | 12 escenarios de percepción en escena + 3 unitarias |
 | Puesto amurallado: no detecta al jugador en el spawn | Prueba de integración sobre el mapa real (12 s) |
 | Escuadra: formación, órdenes, ROE, avisos, disciplina de fuego, sanitaria | 10 escenarios en escena + 4 unitarias |
-| Suite completa | `tools/run_tests.sh` → **143 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
+| Misiones: objetivos, eventos, semillas, fallo, informe | 6 unitarias + 7 en el mapa real |
+| Suite completa | `tools/run_tests.sh` → **156 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
 
 ## Qué NO está verificado (pendiente en la máquina objetivo)
 1. Rendimiento real en GTX 1650 → `tools/benchmark.sh` (decide ADR-0002).
@@ -39,17 +40,18 @@
 6. Combate contra los NPC: dificultad, credibilidad, rendimiento con 4 NPC → TEST_PLAN.md §5.
 7. Sigilo: si la detección se siente justa → TEST_PLAN.md §6.
 8. Escuadra y menú radial → TEST_PLAN.md §7.
+9. Misión Ejercicio Cerrojo completa → TEST_PLAN.md §8.
 
 ## Cómo continuar (nueva sesión)
-1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M6").
+1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M7").
 2. Instalar Godot 4.5.1 si no está (`godot --version`). En la nube sin GPU: también `xvfb-run` para capturas.
-3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 143/143.
-4. Empezar M6 por el ADR del sistema de misiones (concreta ADR-0008 y MISSION_SYSTEM.md).
+3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 156/156.
+4. Empezar M7 por el generador del mapa de la vertical slice (patrón de `tools/generate_test_range.gd`, ADR-0009).
 
 ## Puntos de extensión ya preparados
 - `PlayerController.footstep(pos, loudness)` y `PlayerEquipment.gunshot(pos, loudness)` → percepción auditiva (M4).
-- `NpcAgent.died`, `HealthComponent.died`, `Squad.alive_members()` → condiciones de objetivos y de fracaso (M6).
-- `Interactable.prompt/interact` → objetos de misión (M6).
+- Nuevas misiones = nuevos `.tres` en `resources/missions/` sobre cualquier mapa con las anclas necesarias.
+- `Factions.Id.CIVILIAN` ya existe (neutral) → civiles de M7.
 - Identidades Horizon (`resources/npc/horizon_*.tres`) con relaciones → escuadrón (M5).
 - Interfaz `prompt(user)`/`interact(user)` → objetos de misión (M6).
 - `Compass.bearing()` → marcadores de objetivos (M6).

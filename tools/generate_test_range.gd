@@ -40,6 +40,7 @@ func _initialize() -> void:
 	_enemy_post()
 	_spawn_and_ui()
 	_benchmark_path()
+	_mission_anchors()
 	_navigation()
 
 	var packed := PackedScene.new()
@@ -511,6 +512,40 @@ func _enemy_post() -> void:
 		if s[3] != "":
 			npc.set("patrol_route", g.get_node(s[3]))
 	label3d("PUESTO ENEMIGO (F4: depurar IA)", Vector3(0, 7.5, 0), g, 48)
+
+
+## Named points missions refer to (ADR-0008). The range works without a
+## mission; MissionManager stays idle unless one was requested.
+func _mission_anchors() -> void:
+	var g := group("Anchors")
+	var points := {
+		"Overwatch": Vector3(18, 2.16, -24.9),
+		"IntelCase": Vector3(45, 0.8, -55),
+		"Extraction": Vector3(-45, 0, 45),
+		"ReinforcementRally": Vector3(35, 0, -50),
+	}
+	for n: String in points:
+		var m := Marker3D.new()
+		m.name = n
+		m.position = points[n]
+		_own(m, g)
+	var rs := Marker3D.new()
+	rs.name = "ReinforcementSpawn"
+	rs.position = Vector3(35, 0, -95)
+	_own(rs, g)
+	for i in 4:
+		var p := Marker3D.new()
+		p.name = "P%d" % i
+		p.position = Vector3(-6 + i * 4, 0, (i % 2) * 3)
+		_own(p, rs)
+	box("IntelTable", Vector3(1.4, 0.8, 0.8), Vector3(45, 0.4, -55), "wood")
+	box("LzPole", Vector3(0.15, 3.0, 0.15), Vector3(-45, 1.5, 45), "accent")
+	label3d("ZONA DE EXTRACCIÓN", Vector3(-45, 3.6, 45))
+	for n: String in ["MissionManager", "MissionScreens"]:
+		var node := (CanvasLayer.new() if n == "MissionScreens" else Node.new()) as Node
+		node.name = n
+		node.set_script(load("res://scripts/mission/mission_manager.gd" if n == "MissionManager" else "res://scripts/ui/mission_screens.gd"))
+		_own(node)
 
 
 ## Straight wall from [param a] to [param b] (both on the ground, axis-aligned).

@@ -12,6 +12,7 @@ extends Node
 ##   --weapon=<id>            equip resources/weapons/<id>*.tres (screenshot)
 ##   --aim                    aim down sights (screenshot)
 ##   --ai-debug               show NPC debug labels (screenshot)
+##   --mission=<id>           play resources/missions/<id>.tres (--seed=N to reproduce)
 
 const PRESET_NAMES := {"low": 0, "medium": 1, "high": 2, "ultra": 3}
 const WARMUP_SEC := 3.0
@@ -44,7 +45,21 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 
 static func wants_direct_launch() -> bool:
 	var a := parse_args(OS.get_cmdline_user_args())
-	return a.has("range") or a.has("benchmark") or a.has("screenshot")
+	return a.has("range") or a.has("benchmark") or a.has("screenshot") or a.has("mission")
+
+
+## Loads the mission named by --mission (and --seed) and requests it.
+## Returns the map to load, or "" if there is none.
+static func mission_from_args() -> String:
+	var a := parse_args(OS.get_cmdline_user_args())
+	if not a.has("mission"):
+		return ""
+	var m := load("res://resources/missions/%s.tres" % a["mission"]) as MissionData
+	if m == null:
+		push_error("Unknown mission: " + str(a["mission"]))
+		return ""
+	MissionManager.request(m, int(a.get("seed", "0")))
+	return m.map
 
 
 func _ready() -> void:

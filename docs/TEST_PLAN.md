@@ -11,7 +11,7 @@
 | **Rendimiento** | `--benchmark` / `tools/benchmark.sh` | **Sólo en la máquina objetivo** |
 | **Manual** | Sensaciones, diversión, legibilidad | Usuario, checklist §3 |
 
-## 2. Cobertura automatizada actual (M5) — 143 pruebas
+## 2. Cobertura automatizada actual (M6) — 156 pruebas
 - `test_movement_math` (5): aceleración gradual, alcanzar objetivo, frenado, inversión, conservar velocidad vertical.
 - `test_movement_config` (7): orden de velocidades, carrera sólo de pie, multiplicadores direccionales, penalización por carga, altura de ojos, ruido de pasos, recurso por defecto.
 - `test_stamina` (7): gasto, agotamiento y recuperación (tiempo esperado), retardo, regeneración por postura y movimiento, coste de salto, multiplicador.
@@ -32,6 +32,8 @@
 - `test_scenes` incluye además: el puesto no detecta al jugador en el spawn en 12 s y sus NPC usan la malla de navegación.
 - `test_squad` (10, física): adopción de miembros, seguir al jefe en formación, mantener posición, mover a un punto (y agacharse), cubrirse aunque la orden sea seguir, reglas de enfrentamiento (no disparar / devolver fuego sólo tras ser atacados / avisan el contacto), nunca disparan a través del jefe, la sanitaria cura al jugador, un miembro se venda solo, aviso de baja.
 - `test_squad_logic` (4): huecos de cuña, columna y línea; rotación al marco del jefe; selección del menú radial.
+- `test_mission_state` (6): dependencias, sigilo ligado a otro objetivo, fallo secundario/principal, objetivos ocultos e informe, anclas requeridas.
+- `test_mission` (7, mapa real): la misión arranca con todas las anclas, recorrido completo con éxito e informe, misma semilla → mismos refuerzos (otra semilla varía), la detección falla sólo el objetivo de sigilo, la muerte del jugador y las bajas fallan la misión, el campo libre no arranca misión.
 - `test_npc` (11, física): el NPC se construye solo, patrulla su ruta, no es omnisciente (ignora al jugador sin estímulos), recibir un disparo revela al tirador y avisa a aliados cercanos pero no lejanos, ataca y hiere al jugador, se cubre tras un muro, huye con la moral rota, la muerte de un aliado baja la moral, recarga al vaciar, una fuente neutral no es amenaza, zonas del jugador por altura.
 
 ## 3. Pruebas manuales pendientes (M1) — requieren al usuario
@@ -94,9 +96,18 @@
 | M5-06 | Pedir sanitario herido | Okafor llega y cura; el tiempo de espera se siente razonable |
 | M5-07 | ¿Ayudan o estorban? | Opinión del usuario |
 
-## 8. Regresión
+## 8. Pruebas manuales pendientes (M6) — requieren al usuario
+| # | Prueba | Criterio |
+|---|---|---|
+| M6-01 | Menú → "Misión: Ejercicio Cerrojo" | Briefing legible, Intro empieza, objetivos visibles arriba a la izquierda |
+| M6-02 | Seguir el marcador azul de la brújula | Lleva al objetivo activo |
+| M6-03 | Completar la misión | Mensajes de radio en los momentos correctos, llegan refuerzos, informe correcto |
+| M6-04 | "R" en el informe | Repite con la misma semilla (mismos refuerzos) |
+| M6-05 | ¿Tiene ritmo la misión? | Opinión del usuario |
+
+## 9. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.
 
-## 9. Capturas de referencia (render por software)
-`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg` y `m5_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
+## 10. Capturas de referencia (render por software)
+`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg`, `m5_*.jpg` y `m6_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
 composición/HUD, **no** representan la calidad ni el rendimiento en GPU real.

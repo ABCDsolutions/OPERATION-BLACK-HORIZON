@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.6.0-m6] — 2026-12-02
+### Añadido
+- **Sistema de misiones** por datos: objetivos (llegar, eliminar, interactuar, defender, sobrevivir, no ser detectado)
+  con dependencias, secundarios y ocultos; eventos (mensajes de radio, revelar objetivos, refuerzos); grupos de enemigos
+  que varían con la **semilla**; fallo por muerte, bajas o tiempo.
+- **Briefing**, objetivos en el HUD, **marcador del objetivo en la brújula** e **informe** final con "repetir con la
+  misma semilla".
+- Misión de ejemplo **Ejercicio Cerrojo** en el campo de pruebas. Menú principal con misiones; `--mission=` y `--seed=`.
+- ADR-0014. 13 pruebas nuevas (156 en total).
+
 ## [0.5.0-m5] — 2026-12-02
 ### Añadido
 - **Escuadra Horizon** (Ivek "Halcón", Ferreira "Brasa", Okafor "Remedio") que sigue al jugador en formación vigilando

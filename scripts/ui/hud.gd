@@ -22,6 +22,8 @@ var _scope: Control
 var _squad_label: Label
 var _wheel: OrderWheel
 var squad: Squad
+var mission: MissionManager
+var _objectives_label: Label
 var _message_time := 0.0
 var _hurt := 0.0
 var _last_health := 100.0
@@ -146,6 +148,11 @@ func _build() -> void:
 	_wheel.visible = false
 	root.add_child(_wheel)
 
+	_objectives_label = _make_label(16, Color(0.95, 0.9, 0.75, 0.9))
+	_objectives_label.position = Vector2(24, 150)
+	root.add_child(_objectives_label)
+	_connect_mission.call_deferred()
+
 	if player:
 		squad = player.get_node_or_null("Squad") as Squad
 	if squad:
@@ -229,6 +236,7 @@ func _process(delta: float) -> void:
 		return
 	_update_combat_hud(delta)
 	(_compass as CompassTape).heading = Compass.heading_of(player.camera)
+	(_compass as CompassTape).marker = mission.objective_heading() if mission else NAN
 	_compass.queue_redraw()
 
 	var r := player.stamina.ratio()
@@ -261,6 +269,32 @@ func _process(delta: float) -> void:
 			player.config.load_kg,
 			player.equipment.current_spread() if player.equipment and player.equipment.weapon else 0.0,
 		]
+
+
+func _connect_mission() -> void:
+	mission = get_tree().get_first_node_in_group("mission_manager") as MissionManager
+	if mission == null:
+		return
+	mission.objectives_changed.connect(_refresh_objectives)
+	mission.message.connect(func(text: String) -> void:
+		show_message(text)
+		_message_time = 4.5)
+	_refresh_objectives()
+
+
+func _refresh_objectives() -> void:
+	if mission == null or mission.state == null:
+		_objectives_label.text = ""
+		return
+	var lines: PackedStringArray = ["OBJETIVOS"]
+	for o in mission.state.visible_objectives():
+		var st: int = mission.state.status[o.id]
+		var mark := "✔" if st == MissionState.Status.DONE else ("✘" if st == MissionState.Status.FAILED else "▸")
+		var extra := ""
+		if o.kind == ObjectiveData.Kind.ELIMINATE and st == MissionState.Status.ACTIVE:
+			extra = " (%d)" % mission.remaining_targets(o)
+		lines.append("%s %s%s%s" % [mark, o.text, extra, "" if o.primary else " (sec.)"])
+	_objectives_label.text = "\n".join(lines)
 
 
 func _update_squad_label() -> void:
@@ -322,6 +356,8 @@ class CompassTape:
 	## Horizontal compass strip centred on the current heading.
 	var heading := 0.0
 	var visible_degrees := 120.0
+	## Bearing of the current objective (NAN = none).
+	var marker := NAN
 
 	func _draw() -> void:
 		var w := size.x
@@ -349,6 +385,11 @@ class CompassTape:
 			else:
 				draw_line(Vector2(x, 0), Vector2(x, 4), col * Color(1, 1, 1, 0.6), 1.0)
 			d += 5
+		if not is_nan(marker):
+			var off := wrapf(marker - heading, -180.0, 180.0)
+			var mx := clampf(cx + off * px_per_deg, 6.0, w - 6.0)
+			var mc := Color(0.4, 0.85, 1.0, 0.95)
+			draw_colored_polygon(PackedVector2Array([Vector2(mx - 6, size.y), Vector2(mx + 6, size.y), Vector2(mx, size.y - 9)]), mc)
 		draw_line(Vector2(cx, 0), Vector2(cx, 16), Color(0.95, 0.75, 0.3), 2.0)
 		var hs := "%03d" % (int(round(heading)) % 360)
 		var hw := font.get_string_size(hs, HORIZONTAL_ALIGNMENT_CENTER, -1, 12).x

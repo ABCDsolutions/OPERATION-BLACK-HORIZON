@@ -81,6 +81,10 @@ Npc (CharacterBody3D, NpcAgent)          capa 4, máscara 1|2|4; construido en _
 Lógica pura (RefCounted): `Factions`, `Stimulus`, `NpcMemory`, `EmotionalState`, `UtilityBrain`, `NpcBehavior` y conductas.
 `CoverFinder` hace consultas de rayos. Detalle en NPC_AI_DESIGN.md §0.
 
+Misiones (M6, ADR-0014): `scripts/mission/` — `MissionData`/`ObjectiveData`/`SpawnGroupData`/`MissionEventData`
+(Resources), `MissionState` y `MissionReport` (puros), `MissionManager` (nodo del mapa) y `MissionObject`. UI en
+`MissionScreens` y el HUD. Los mapas exponen anclas bajo un nodo `Anchors`.
+
 Escuadrón (M5, ADR-0013): `Squad` (nodo hijo del jugador) + conductas `FollowBehavior`, `HoldPositionBehavior`,
 `HealLeaderBehavior` que se añaden al cerebro de los miembros; `BandageBehavior` común. `OrderWheel` (HUD) da las órdenes.
 

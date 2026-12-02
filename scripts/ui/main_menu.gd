@@ -11,7 +11,8 @@ var _settings: SettingsPanel
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if DevAutomation.wants_direct_launch():
-		get_tree().change_scene_to_file.call_deferred(TEST_RANGE)
+		var map := DevAutomation.mission_from_args()
+		get_tree().change_scene_to_file.call_deferred(map if map != "" else TEST_RANGE)
 		return
 	_build()
 
@@ -46,7 +47,12 @@ func _build() -> void:
 
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 8)
-	_menu.add_child(UiStyle.button("Campo de pruebas", _play))
+	for f in DirAccess.get_files_at("res://resources/missions"):
+		if f.ends_with(".tres"):
+			var m := load("res://resources/missions/" + f) as MissionData
+			if m:
+				_menu.add_child(UiStyle.button("Misión: " + m.title, _play_mission.bind(m)))
+	_menu.add_child(UiStyle.button("Campo de pruebas (libre)", _play))
 	_menu.add_child(UiStyle.button("Benchmark (40 s)", _benchmark))
 	_menu.add_child(UiStyle.button("Configuración", _open_settings))
 	_menu.add_child(UiStyle.button("Salir", func() -> void: get_tree().quit()))
@@ -61,7 +67,13 @@ func _build() -> void:
 
 
 func _play() -> void:
+	MissionManager.clear_requests()
 	get_tree().change_scene_to_file(TEST_RANGE)
+
+
+func _play_mission(m: MissionData) -> void:
+	MissionManager.request(m)
+	get_tree().change_scene_to_file(m.map)
 
 
 func _benchmark() -> void:

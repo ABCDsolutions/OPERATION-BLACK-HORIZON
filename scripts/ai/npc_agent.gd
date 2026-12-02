@@ -12,6 +12,8 @@ extends CharacterBody3D
 signal died(npc: NpcAgent)
 signal behavior_changed(npc: NpcAgent, behavior_name: String)
 signal fired(origin: Vector3)
+## Vision confirmed a hostile (used by missions: "avoid detection").
+signal spotted(npc: NpcAgent, target: Node)
 
 enum Pace { WALK, JOG, SPRINT, CROUCH }
 
@@ -195,6 +197,7 @@ func broadcast(kind: Stimulus.Kind, pos: Vector3, certainty: float, src: Node = 
 func on_target_confirmed(target: Node) -> void:
 	# Callout: allies in radio range learn where the enemy is.
 	var pos := (target as Node3D).global_position
+	spotted.emit(self, target)
 	broadcast(Stimulus.Kind.RADIO, pos, 0.7, target)
 	if squad:
 		squad.say(self, "¡Contacto, rumbo %03d, %d metros!" % [roundi(Compass.bearing(global_position, pos)) % 360, roundi(global_position.distance_to(pos))])

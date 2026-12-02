@@ -34,6 +34,7 @@ godot --headless --path . --import                                        # impo
 tools/run_tests.sh [filtro]                                               # pruebas (falla con errores del motor)
 godot --headless --path . --script res://tools/generate_test_range.gd    # regenerar el campo de pruebas
 godot --path . -- --range                                                 # jugar el campo de pruebas
+godot --path . -- --mission=<id> [--seed=N]                               # jugar una misión de resources/missions/
 godot --path . --fixed-fps 60 -- --screenshot=/ruta/captura.png --view=x,y,z,rumbo,pitch # captura (fixed-fps: con render lento la simulación no se adelanta)
 godot --path . --rendering-method forward_plus -- --benchmark --preset=high
 tools/benchmark.sh                                                        # matriz completa (máquina objetivo)

@@ -3,7 +3,7 @@
 FPS táctico militar semirrealista para un jugador, completamente offline, hecho con **Godot 4.5 + GDScript**.
 Región ficticia, escuadrón de NPC autónomos, misiones rejugables con semillas reproducibles.
 
-> Estado: **M5 — Escuadrón aliado y órdenes** (build de desarrollo `0.5.0-m5`).
+> Estado: **M6 — Sistema de misiones** (build de desarrollo `0.6.0-m6`).
 > Lo que existe hoy y lo que falta está en [PROJECT_STATE.md](PROJECT_STATE.md).
 
 ## Requisitos
@@ -16,6 +16,7 @@ Región ficticia, escuadrón de NPC autónomos, misiones rejugables con semillas
 ```bash
 godot --path .                      # menú principal
 godot --path . -- --range           # directo al campo de pruebas
+godot --path . -- --mission=ejercicio_cerrojo --seed=42   # misión directa (semilla opcional)
 godot -e --path .                   # abrir en el editor
 ```
 

@@ -108,7 +108,11 @@ fuego, no disparar) y "sanitario: cúrame" (venda y +25 PV). Arriba a la derecha
 cada uno; sus avisos salen como mensajes. Obedecen, pero no a ciegas: bajo fuego se cubren primero.
 Si se sienten útiles o estorban: **prueba manual pendiente**.
 
-## 5. Misiones [diseño, no implementado — M6]
+## 5. Misiones [implementado — M6, base]
+Menú principal → "Misión: …" → briefing (semilla visible) → objetivos en pantalla y marcador azul en la brújula →
+informe con resultado, objetivos, bajas, disparos y semilla ("R" repite con la misma). Fallan si caes o si pierdes
+demasiados compañeros. Misión de ejemplo en el campo de pruebas: **Ejercicio Cerrojo** (observar sin ser visto,
+neutralizar el puesto, recuperar el maletín —llegan refuerzos variables según la semilla— y extraer).
 Ver MISSION_SYSTEM.md. Diez tipos (reconocimiento, rescate, defensa, patrulla, escolta, recuperación, evacuación,
 investigación, supervivencia, infiltración), briefing → despliegue → objetivos → extracción → informe.
 

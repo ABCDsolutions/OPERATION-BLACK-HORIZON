@@ -59,13 +59,21 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [Level] Ivek, Ferreira y Okafor junto al spawn del campo de pruebas
 - [x] [QA] 14 pruebas nuevas (4 unitarias + 10 de escuadrón en escena)
 
-## Siguiente: M6 — Sistema de misiones
-- [ ] [Architect] ADR del sistema de misiones (concreta ADR-0008)
-- [ ] [Gameplay] `MissionData` (Resource) con objetivos tipados, briefing, condiciones de éxito/fracaso, extracción
-- [ ] [Gameplay] `MissionManager` independiente del mapa; objetivos: ir a zona, eliminar grupo, recuperar objeto, defender, sobrevivir, escoltar
-- [ ] [UI] Briefing, objetivo activo + marcador en la brújula, informe final
-- [ ] [Level] Misión de prueba en el campo de pruebas
-- [ ] [QA] Pruebas de objetivos y de la secuencia completa
+## Hecho (M6)
+- [x] [Architect] ADR-0014 sistema de misiones
+- [x] [Gameplay] Datos de misión, objetivos (REACH, ELIMINATE, INTERACT, DEFEND_FOR, SURVIVE_FOR, AVOID_DETECTION), eventos, grupos con semilla
+- [x] [Gameplay] `MissionState` puro + `MissionManager` en el mapa; fallo por muerte, bajas o tiempo; informe
+- [x] [UI] Briefing, objetivos en HUD, marcador en la brújula, informe con repetir (misma semilla)
+- [x] [Level] Anclas en el campo de pruebas; misión "Ejercicio Cerrojo"; `--mission`/`--seed`
+- [x] [QA] 13 pruebas nuevas (6 unitarias + 7 de misión en el mapa real)
+
+## Siguiente: M7 — Primera operación completa (vertical slice)
+- [ ] [Level] Mapa semirrural ~400×400 m generado (aldea, granja, bosque/arbustos como coberturas, carretera, colinas suaves)
+- [ ] [Narrative] Operación con briefing propio y 5 civiles con rutinas básicas (pánico y refugio)
+- [ ] [AI] Civiles: facción neutral, huyen de disparos; matar civiles penaliza el informe
+- [ ] [Gameplay] 12 enemigos en varios grupos con patrullas y puestos, 3 compañeros, 1 misión completa
+- [ ] [Performance] Presupuesto de dibujado del mapa grande y benchmark propio
+- [ ] [QA] Pruebas del mapa (anclas, navegación) y de civiles
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
