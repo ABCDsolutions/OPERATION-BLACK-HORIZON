@@ -1,0 +1,396 @@
+extends SceneTree
+## Generates res://scenes/maps/test_range.tscn: a greybox movement range.
+## Run: godot --headless --path . --script res://tools/generate_test_range.gd
+##
+## The range is regenerated from code so its measurements stay exact and
+## reviewable. Hand edits to the .tscn are overwritten: change this file.
+
+const OUT := "res://scenes/maps/test_range.tscn"
+const GRID := preload("res://assets/materials/prototype_grid.gdshader")
+
+var scene_root: Node3D
+var mats := {}
+
+
+func _initialize() -> void:
+	scene_root = Node3D.new()
+	scene_root.name = "TestRange"
+	_materials()
+	_environment()
+	_ground()
+	_sprint_lane()
+	_ramps()
+	_stairs()
+	_stance_course()
+	_cover_lane()
+	_building()
+	_containers()
+	_props_field()
+	_spawn_and_ui()
+	_benchmark_path()
+
+	var packed := PackedScene.new()
+	var err := packed.pack(scene_root)
+	if err == OK:
+		err = ResourceSaver.save(packed, OUT)
+	print("generate_test_range: %s -> %s" % [OUT, error_string(err)])
+	scene_root.free()
+	quit(0 if err == OK else 1)
+
+
+func _own(node: Node, parent: Node = null) -> Node:
+	(parent if parent else scene_root).add_child(node)
+	node.owner = scene_root
+	for c in node.get_children():
+		_set_owner_recursive(c)
+	return node
+
+
+func _set_owner_recursive(n: Node) -> void:
+	n.owner = scene_root
+	for c in n.get_children():
+		_set_owner_recursive(c)
+
+
+func _grid_mat(base: Color, line: Color) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = GRID
+	m.set_shader_parameter("base_color", base)
+	m.set_shader_parameter("line_color", line)
+	return m
+
+
+func _materials() -> void:
+	mats["ground"] = _grid_mat(Color(0.36, 0.37, 0.31), Color(0.25, 0.26, 0.21))
+	mats["concrete"] = _grid_mat(Color(0.55, 0.54, 0.5), Color(0.4, 0.4, 0.37))
+	mats["wall"] = _grid_mat(Color(0.62, 0.58, 0.5), Color(0.48, 0.45, 0.39))
+	mats["accent"] = _grid_mat(Color(0.6, 0.45, 0.2), Color(0.45, 0.33, 0.15))
+	var container := StandardMaterial3D.new()
+	container.albedo_color = Color(0.29, 0.33, 0.26)
+	container.roughness = 0.6
+	container.metallic = 0.4
+	mats["container"] = container
+	var target := StandardMaterial3D.new()
+	target.albedo_color = Color(0.75, 0.72, 0.6)
+	target.roughness = 0.9
+	mats["target"] = target
+
+
+func _environment() -> void:
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.36, 0.45, 0.56)
+	sky_mat.sky_horizon_color = Color(0.68, 0.66, 0.62)
+	sky_mat.ground_horizon_color = Color(0.5, 0.48, 0.44)
+	sky_mat.ground_bottom_color = Color(0.2, 0.19, 0.17)
+	sky_mat.sun_angle_max = 20.0
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.9
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 6.0
+	env.ssao_enabled = true
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 1.6
+	env.glow_enabled = true
+	env.glow_intensity = 0.4
+	env.glow_bloom = 0.02
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.62, 0.64, 0.66)
+	env.fog_density = 0.0016
+	env.fog_aerial_perspective = 0.4
+	env.volumetric_fog_density = 0.004
+	env.volumetric_fog_albedo = Color(0.85, 0.85, 0.82)
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 0.9
+	env.adjustment_contrast = 1.05
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-38, -135, 0)
+	sun.light_color = Color(1.0, 0.94, 0.84)
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
+	sun.shadow_blur = 1.2
+	sun.directional_shadow_blend_splits = true
+	_own(sun)
+
+	var we := WorldEnvironment.new()
+	we.name = "WorldEnvironment"
+	we.environment = env
+	we.set_script(load("res://scripts/world/environment_quality.gd"))
+	_own(we)
+	we.set("sun", sun)
+
+
+## Static box with mesh + collision. [param pos] is the box centre.
+func box(name: String, size: Vector3, pos: Vector3, mat: String, parent: Node = null, rot_deg := Vector3.ZERO, collide := true, visible := true) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = name
+	body.position = pos
+	body.rotation_degrees = rot_deg
+	if visible:
+		var mi := MeshInstance3D.new()
+		mi.name = "Mesh"
+		var mesh := BoxMesh.new()
+		mesh.size = size
+		mi.mesh = mesh
+		mi.material_override = mats[mat]
+		body.add_child(mi)
+	if collide:
+		var cs := CollisionShape3D.new()
+		cs.name = "Collision"
+		var shape := BoxShape3D.new()
+		shape.size = size
+		cs.shape = shape
+		body.add_child(cs)
+	_own(body, parent)
+	return body
+
+
+## Right-triangle wedge rising towards -Z (north). [param base_center] is the
+## centre of its footprint on the ground. No lip at the low edge, and the high
+## edge is exactly [param rise] tall, so it meets platforms seamlessly.
+func wedge(name: String, width: float, rise: float, run: float, base_center: Vector3, mat: String, parent: Node = null, visible := true) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = name
+	body.position = base_center + Vector3(0, rise * 0.5, 0)
+	var mesh := PrismMesh.new()
+	mesh.left_to_right = 0.0
+	mesh.size = Vector3(run, rise, width)
+	if visible:
+		var mi := MeshInstance3D.new()
+		mi.name = "Mesh"
+		mi.mesh = mesh
+		mi.material_override = mats[mat]
+		mi.rotation_degrees = Vector3(0, -90, 0)
+		body.add_child(mi)
+	var cs := CollisionShape3D.new()
+	cs.name = "Collision"
+	cs.shape = mesh.create_convex_shape()
+	cs.rotation_degrees = Vector3(0, -90, 0)
+	body.add_child(cs)
+	_own(body, parent)
+	return body
+
+
+func group(name: String, pos := Vector3.ZERO) -> Node3D:
+	var n := Node3D.new()
+	n.name = name
+	n.position = pos
+	_own(n)
+	return n
+
+
+func label3d(text: String, pos: Vector3, parent: Node = null, size := 64) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.position = pos
+	l.font_size = size
+	l.pixel_size = 0.005
+	l.modulate = Color(0.95, 0.92, 0.8)
+	l.outline_size = 8
+	l.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_own(l, parent)
+
+
+func _ground() -> void:
+	box("Ground", Vector3(240, 1, 240), Vector3(0, -0.5, 0), "ground")
+	# Perimeter berms so the player cannot walk off the world.
+	for i in 4:
+		var horizontal := i < 2
+		var s := Vector3(240, 4, 2) if horizontal else Vector3(2, 4, 240)
+		var p := Vector3(0, 2, 119 * (1 if i == 0 else -1)) if horizontal else Vector3(119 * (1 if i == 2 else -1), 2, 0)
+		box("Berm%d" % i, s, p, "concrete")
+
+
+func _sprint_lane() -> void:
+	# 100 m lane heading north (-Z) with a marker every 10 m.
+	var g := group("SprintLane", Vector3(-30, 0, 10))
+	box("Lane", Vector3(4, 0.02, 100), Vector3(0, 0.01, -50), "concrete", g, Vector3.ZERO, false)
+	for m in range(0, 101, 10):
+		box("Marker%d" % m, Vector3(0.15, 1.2, 0.15), Vector3(2.4, 0.6, -m), "accent", g)
+		label3d("%d m" % m, Vector3(2.4, 1.5, -m), g, 48)
+	label3d("PISTA DE CARRERA (100 m)", Vector3(0, 2.6, 2), g)
+
+
+func _ramps() -> void:
+	# Ramps of increasing slope. floor_max_angle is 46°, so 60° is not walkable.
+	var g := group("Ramps", Vector3(-10, 0, -20))
+	var angles := [15, 30, 45, 60]
+	for i in angles.size():
+		var a: float = angles[i]
+		var length := 6.0  # along the slope
+		var rise := length * sin(deg_to_rad(a))
+		var run := length * cos(deg_to_rad(a))
+		var x := i * 5.0
+		wedge("Ramp%d" % a, 3.0, rise, run, Vector3(x, 0, -run * 0.5), "concrete", g)
+		box("Top%d" % a, Vector3(3, rise, 3), Vector3(x, rise * 0.5, -run - 1.5), "concrete", g)
+		label3d("%d°" % a, Vector3(x, 1.2, 1.5), g)
+	label3d("RAMPAS", Vector3(7.5, 3.5, 2.5), g)
+
+
+func _stairs() -> void:
+	# 12 steps of 0.18 m x 0.28 m. Collision is a smooth invisible ramp so the
+	# capsule does not snag; steps are visual only.
+	var g := group("Stairs", Vector3(18, 0, -20))
+	var steps := 12
+	var rise := 0.18
+	var tread := 0.28
+	for i in steps:
+		box("Step%d" % i, Vector3(2.4, rise * (i + 1), tread), Vector3(0, rise * (i + 1) * 0.5, -tread * i - tread * 0.5), "concrete", g, Vector3.ZERO, false)
+	var total_rise := rise * steps
+	var total_run := tread * steps
+	wedge("StairRamp", 2.4, total_rise, total_run, Vector3(0, 0, -total_run * 0.5), "concrete", g, false)
+	box("Landing", Vector3(2.4, total_rise, 3), Vector3(0, total_rise * 0.5, -total_run - 1.5), "concrete", g)
+	label3d("ESCALERA", Vector3(0, 1.5, 1.5), g)
+
+
+func _stance_course() -> void:
+	# Crouch tunnel (1.4 m clearance) then prone crawl (0.75 m clearance).
+	var g := group("StanceCourse", Vector3(30, 0, 10))
+	_tunnel(g, "Crouch", Vector3(0, 0, 0), 6.0, 1.4)
+	_tunnel(g, "Prone", Vector3(0, 0, -9), 6.0, 0.75)
+	label3d("AGACHARSE (1,4 m)", Vector3(0, 2.6, 0), g)
+	label3d("CUERPO A TIERRA (0,75 m)", Vector3(0, 2.0, -9), g)
+
+
+func _tunnel(g: Node3D, name: String, at: Vector3, length: float, clearance: float) -> void:
+	var w := 1.6
+	box(name + "Roof", Vector3(w + 0.6, 0.3, length), at + Vector3(0, clearance + 0.15, -length * 0.5 - 3), "wall", g)
+	box(name + "WallL", Vector3(0.3, clearance, length), at + Vector3(-w * 0.5 - 0.15, clearance * 0.5, -length * 0.5 - 3), "wall", g)
+	box(name + "WallR", Vector3(0.3, clearance, length), at + Vector3(w * 0.5 + 0.15, clearance * 0.5, -length * 0.5 - 3), "wall", g)
+
+
+func _cover_lane() -> void:
+	# Low (1.0 m) and high (2.2 m) cover with corners for leaning, facing
+	# target silhouettes downrange.
+	var g := group("CoverLane", Vector3(0, 0, 30))
+	for i in 4:
+		box("LowCover%d" % i, Vector3(2.4, 1.0, 0.4), Vector3(-9 + i * 6, 0.5, 0), "concrete", g)
+	for i in 3:
+		box("HighCover%d" % i, Vector3(0.4, 2.2, 2.4), Vector3(-6 + i * 6, 1.1, -5), "wall", g)
+	for i in 6:
+		var t := box("Target%d" % i, Vector3(0.5, 1.75, 0.05), Vector3(-12.5 + i * 5, 0.875, -30 - (i % 3) * 8), "target", g)
+		t.add_to_group("target", true)
+	label3d("COBERTURAS E INCLINACIÓN (Q / E)", Vector3(0, 2.8, 2), g)
+
+
+func _building() -> void:
+	# Two-storey shell: 12 x 8 m, 0.25 m walls, 2.1 x 1.0 m doors, windows at
+	# 1.0 m sill height, internal stair to the upper floor.
+	var g := group("Building", Vector3(-60, 0, -55))
+	var t := 0.25
+	var h := 3.0
+	var w := 12.0
+	var d := 8.0
+	box("Floor", Vector3(w, 0.1, d), Vector3(0, 0.05, 0), "concrete", g)
+	# South wall with door in the middle
+	_wall_with_opening(g, "South", Vector3(0, 0, d * 0.5), w, h, t, 1.0, 2.1, 0.0, false)
+	_wall_with_opening(g, "North", Vector3(0, 0, -d * 0.5), w, h, t, 1.6, 1.2, 1.0, false)
+	_wall_with_opening(g, "East", Vector3(w * 0.5, 0, 0), d, h, t, 1.0, 2.1, 0.0, true)
+	_wall_with_opening(g, "West", Vector3(-w * 0.5, 0, 0), d, h, t, 1.6, 1.2, 1.0, true)
+	# Upper floor slab with stair opening on the west side
+	box("UpperFloorA", Vector3(w - 3.2, 0.2, d), Vector3(1.6, h + 0.1, 0), "concrete", g)
+	# Slab north of the stairwell; the stairs arrive at its southern edge (z=-1).
+	box("UpperFloorB", Vector3(3.2, 0.2, 3.0), Vector3(-w * 0.5 + 1.6, h + 0.1, -2.5), "concrete", g)
+	# Interior stair along the west wall, rising to the north from z=3 to z=-1
+	var top := h + 0.2
+	var steps := 16
+	var rise := top / steps
+	var tread := 0.25
+	var z0 := d * 0.5 - 1.0
+	for i in steps:
+		box("Step%d" % i, Vector3(1.2, rise * (i + 1), tread), Vector3(-w * 0.5 + 0.9, rise * (i + 1) * 0.5, z0 - tread * i - tread * 0.5), "concrete", g, Vector3.ZERO, false)
+	var run := tread * steps
+	wedge("StairRamp", 1.2, top, run, Vector3(-w * 0.5 + 0.9, 0, z0 - run * 0.5), "concrete", g, false)
+	# Parapet on the roof level
+	box("Roof", Vector3(w, 0.2, d), Vector3(0, h * 2 + 0.1, 0), "concrete", g)
+	_wall_with_opening(g, "UpperS", Vector3(0, h + 0.2, d * 0.5), w, h - 0.2, t, 1.6, 1.2, 1.0, false)
+	_wall_with_opening(g, "UpperN", Vector3(0, h + 0.2, -d * 0.5), w, h - 0.2, t, 1.6, 1.2, 1.0, false)
+	_wall_with_opening(g, "UpperE", Vector3(w * 0.5, h + 0.2, 0), d, h - 0.2, t, 1.6, 1.2, 1.0, true)
+	_wall_with_opening(g, "UpperW", Vector3(-w * 0.5, h + 0.2, 0), d, h - 0.2, t, 0.0, 0.0, 0.0, true)
+	label3d("EDIFICIO (puertas 1,0 × 2,1 m)", Vector3(0, 6.8, d * 0.5 + 1), g)
+
+
+## Wall centred at [param at] (base at at.y), with one centred opening.
+func _wall_with_opening(g: Node3D, name: String, at: Vector3, length: float, height: float, thick: float, open_w: float, open_h: float, sill: float, along_z: bool) -> void:
+	var rot := Vector3(0, 90, 0) if along_z else Vector3.ZERO
+	var holder := Node3D.new()
+	holder.name = name
+	holder.position = at
+	holder.rotation_degrees = rot
+	_own(holder, g)
+	if open_w <= 0.0:
+		box("Solid", Vector3(length, height, thick), Vector3(0, height * 0.5, 0), "wall", holder)
+		return
+	var side := (length - open_w) * 0.5
+	box("Left", Vector3(side, height, thick), Vector3(-(open_w + side) * 0.5, height * 0.5, 0), "wall", holder)
+	box("Right", Vector3(side, height, thick), Vector3((open_w + side) * 0.5, height * 0.5, 0), "wall", holder)
+	var top := height - sill - open_h
+	if top > 0.01:
+		box("Lintel", Vector3(open_w, top, thick), Vector3(0, sill + open_h + top * 0.5, 0), "wall", holder)
+	if sill > 0.01:
+		box("Sill", Vector3(open_w, sill, thick), Vector3(0, sill * 0.5, 0), "wall", holder)
+
+
+func _containers() -> void:
+	var g := group("Containers", Vector3(35, 0, -45))
+	var spots := [Vector3(0, 0, 0), Vector3(0, 0, 3.2), Vector3(7, 0, -4), Vector3(0, 2.6, 1.6), Vector3(-8, 0, 6)]
+	var rots := [0, 0, 70, 0, 20]
+	for i in spots.size():
+		box("Container%d" % i, Vector3(6.06, 2.59, 2.44), spots[i] + Vector3(0, 1.295, 0), "container", g, Vector3(0, rots[i], 0))
+	label3d("CONTENEDORES (6,1 × 2,6 m)", Vector3(0, 6.5, 3), g)
+
+
+func _props_field() -> void:
+	# Deterministic scatter of crates and pillars to give the benchmark some
+	# draw calls and shadows. Seeded so the layout never changes.
+	var g := group("PropField", Vector3(70, 0, 70))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1701
+	for i in 160:
+		var s := rng.randf_range(0.6, 1.6)
+		var tall := rng.randf() < 0.25
+		var size := Vector3(s, s * (3.0 if tall else 1.0), s)
+		var p := Vector3(rng.randf_range(-35, 35), size.y * 0.5, rng.randf_range(-25, 25))
+		box("Prop%d" % i, size, p, "wall" if tall else "accent", g, Vector3(0, rng.randf_range(0, 90), 0))
+	label3d("CAMPO DE OBJETOS", Vector3(0, 4, 28), g)
+
+
+func _spawn_and_ui() -> void:
+	var spawn := Marker3D.new()
+	spawn.name = "PlayerSpawn"
+	spawn.position = Vector3(0, 0.05, 50)
+	_own(spawn)
+	var player: Node3D = load("res://scenes/player/player.tscn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	player.name = "Player"
+	player.position = spawn.position
+	scene_root.add_child(player)
+	player.owner = scene_root
+	for p in ["res://scenes/ui/hud.tscn", "res://scenes/ui/pause_menu.tscn"]:
+		var n: Node = load(p).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+		scene_root.add_child(n)
+		n.owner = scene_root
+
+
+func _benchmark_path() -> void:
+	var g := group("BenchmarkPath")
+	var pts := [
+		Vector3(0, 1.7, 50), Vector3(0, 1.7, 20), Vector3(-20, 1.7, 0), Vector3(-30, 1.7, -40), Vector3(-60, 1.7, -45),
+		Vector3(-60, 1.7, -55), Vector3(-45, 1.7, -55), Vector3(-10, 4.0, -60), Vector3(30, 3.0, -50), Vector3(45, 2.0, -10),
+		Vector3(45, 1.7, 40), Vector3(65, 2.5, 60), Vector3(80, 1.7, 85), Vector3(30, 1.7, 95), Vector3(0, 1.7, 50),
+	]
+	for i in pts.size():
+		var m := Marker3D.new()
+		m.name = "P%02d" % i
+		m.position = pts[i]
+		_own(m, g)
+	var auto := Node.new()
+	auto.name = "DevAutomation"
+	auto.set_script(load("res://scripts/core/dev_automation.gd"))
+	_own(auto)
+	auto.set("path_root", g)
