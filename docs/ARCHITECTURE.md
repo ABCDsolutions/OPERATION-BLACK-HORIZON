@@ -27,16 +27,22 @@ tools/               Generadores, scripts de pruebas y benchmark
 docs/                Diseño, arquitectura, ADR
 ```
 
-## 3. Sistemas implementados (M1)
+## 3. Sistemas implementados (M1–M2)
 
 ### 3.1 Jugador
 ```
 Player (CharacterBody3D, PlayerController)        capa 2, máscara 1
 ├── CollisionShape3D (CapsuleShape3D, altura variable por postura; origen del cuerpo = pies)
-└── Head (Node3D, altura de ojos; pitch)
-    └── LeanPivot (Node3D; desplazamiento/rol de inclinación)
-        └── Camera3D (balanceo/respiración/FOV cosméticos en _process)
+├── Head (Node3D, altura de ojos; pitch)
+│   └── LeanPivot (Node3D; desplazamiento/rol de inclinación)
+│       └── Camera3D (balanceo/respiración/FOV cosméticos en _process)
+│           └── WeaponHolder → Weapon (creado en ejecución desde WeaponData)
+├── HealthComponent (zonas, sangrado, lesiones)
+└── Equipment (PlayerEquipment: inventario, disparo, apuntado, vendaje, interacción, carga)
 ```
+Orden por frame de física: `PlayerController` (intención → posturas → movimiento → `move_and_slide`) →
+`PlayerEquipment.physics_step` → limpiar disparadores. El equipo escribe modificadores en el controlador
+(`speed_multiplier`, `sprint_allowed`, `fov_multiplier`, `look_multiplier`, `config.load_kg`, `alive`).
 - `PlayerController` (`scripts/player/player_controller.gd`): cada `_physics_process` → lee `PlayerIntent`
   (de `Input` si `input_enabled`) → posturas → estado de carrera → velocidad horizontal con inercia
   (`MovementMath.approach_horizontal`) → gravedad/salto → `move_and_slide` → altura de postura, estamina, aterrizajes,
@@ -48,19 +54,36 @@ Player (CharacterBody3D, PlayerController)        capa 2, máscara 1
 - `StaminaModel` (RefCounted): estamina, agotamiento y señales `exhausted`/`recovered`.
 - Comprobación de espacio al cambiar de postura: consulta de forma (cápsula) con `PhysicsDirectSpaceState3D`.
 
-### 3.2 Configuración y entrada
+### 3.2 Combate (M2, ADR-0010)
+| Pieza | Tipo | Papel |
+|---|---|---|
+| `WeaponData` | Resource | Todo lo configurable de un arma (`resources/weapons/*.tres`) |
+| `WeaponState` | RefCounted | Munición, recámara, modos, cadencia, recarga táctica/vacía |
+| `Ballistics` | estático | Trayectoria por segmentos, caída, arrastre, penetración, dispersión |
+| `Weapon` | Node3D | Modelo procedural en primera persona, animación, fogonazo, audio |
+| `HealthComponent` | Node | Salud por zonas, sangrado, vendaje, lesiones, caída, muerte |
+| `HitZone` | StaticBody3D | Parte del cuerpo que recibe impactos (capa 3) |
+| `Inventory` | RefCounted | Armas, cargadores individuales, vendas, peso |
+| `ImpactEffects` | estático | Marcas de impacto (máx. 96) y sonidos |
+| `TargetDummy` | Node3D | Diana humanoide con zonas, cae y se levanta |
+| `Door`, `AmmoCrate`, `WeaponRack` | cuerpos | Interactuables: `prompt(user)` + `interact(user)` |
+
+Señales nuevas para la IA: `PlayerEquipment.gunshot(posición, ruido)` (junto a `PlayerController.footstep`).
+
+### 3.3 Configuración y entrada
 - `GameSettings` (autoload): presets Baja/Media/Alta/Ultra (MSAA, FXAA, escala 3D con FSR 1, atlas de sombras, LOD), FOV,
   sensibilidad, invertir Y, pantalla completa, vsync, balanceo de cámara; persistencia en `user://settings.cfg`.
   Emite `changed`; `EnvironmentQuality` (en el `WorldEnvironment` de cada mapa) aplica SSAO/SSIL/glow/niebla volumétrica/
   cascadas y distancia de sombra.
 - `InputBindings` (autoload): registra acciones por código (revisables en diffs, futuras reasignaciones).
 
-### 3.3 UI
+### 3.4 UI
 `Hud` (cinta de brújula, estamina, postura, diagnóstico F3), `PauseMenu` (pausa el árbol, `PROCESS_MODE_ALWAYS`),
 `SettingsPanel` (compartido por menú y pausa), menú principal. UI construida por código con `UiStyle` (sin assets de tema).
 
-### 3.4 Herramientas de desarrollo
-- `DevAutomation` (nodo en mapas): `--benchmark`, `--screenshot`, `--view`, `--preset`, `--duration`.
+### 3.5 Herramientas de desarrollo
+- `DevAutomation` (nodo en mapas): `--benchmark`, `--screenshot`, `--view`, `--weapon`, `--aim`, `--preset`, `--duration`.
+- `tools/generate_sfx.py`: genera los efectos de sonido provisionales (síntesis determinista, numpy).
 - `tools/generate_test_range.gd`: genera el mapa de pruebas de forma determinista.
 - `tests/run_tests.gd` + `tools/run_tests.sh`: runner propio (ADR-0006).
 
@@ -69,15 +92,12 @@ Player (CharacterBody3D, PlayerController)        capa 2, máscara 1
 |---|---|
 | 1 | Mundo estático |
 | 2 | Jugador |
-| 3 | NPC (M3) |
-| 4 | Proyectiles / trazas (M2) |
-| 5 | Interactuables (M2) |
+| 3 | Zonas de impacto (`HitZone`: dianas, NPC en M3) |
+| 4 | Reservada (proyectiles físicos si algún día hacen falta) |
+| 5 | Interactuables (puertas, cajas, armeros) |
 | 6 | Oclusión de visión de IA (M4, si hace falta separar) |
 
 ## 5. Arquitectura prevista (diseño, no implementado)
-- **Combate (M2)**: `WeaponData` (Resource) + `Weapon` (nodo) + `HitscanBallistics` (pura) + `Damageable`/`HealthComponent`
-  con zonas. Disparos emiten "ruido" para la IA igual que los pasos.
-- **Interacción (M2)**: `Interactable` (componente) + raycast del jugador en capa 5.
 - **NPC (M3–M5)**: ver NPC_AI_DESIGN.md: `NpcAgent` (CharacterBody3D) compuesto por componentes (`Perception`, `Memory`,
   `Brain` Utility+HFSM, `Locomotion` con `NavigationAgent3D`, `Comms`), reutilizando `MovementConfig`.
 - **Misiones (M6)**: ver MISSION_SYSTEM.md: `MissionManager` independiente del mapa; misiones como `Resource`.

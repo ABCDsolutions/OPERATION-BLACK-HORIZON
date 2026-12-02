@@ -50,5 +50,12 @@ func _run() -> void:
 	print("")
 	for f in all_failures:
 		print("  - ", f)
+	# Let the audio server release playbacks of sounds freed with the test
+	# scenes; otherwise Godot reports resources still in use at exit.
+	# --fixed-fps makes frames instant, so also wait real time for the
+	# audio thread.
+	for i in 10:
+		OS.delay_msec(30)
+		await process_frame
 	print("RESULT: %d passed, %d failed, %d files" % [passed, failed, files.size()])
 	quit(0 if failed == 0 and passed > 0 else 1)

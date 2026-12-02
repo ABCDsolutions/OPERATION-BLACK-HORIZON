@@ -11,5 +11,6 @@
 | [0007](0007-arquitectura-ia.md) | IA: Utility AI + HFSM + componentes | Aceptado (diseño) |
 | [0008](0008-misiones-como-datos.md) | Misiones como datos con semillas | Aceptado (diseño) |
 | [0009](0009-mapas-generados.md) | Mapas greybox generados por código | Aceptado |
+| [0010](0010-combate.md) | Combate: balística por segmentos, armas como datos, salud por zonas | Aceptado |
 
 Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.

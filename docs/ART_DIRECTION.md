@@ -20,6 +20,8 @@ ocre, gris piedra, verde seco), con acentos de color sólo para información (ob
 - Greybox con material de cuadrícula métrica propio (`assets/materials/prototype_grid.gdshader`): líneas cada 1 m y 10 m
   para leer distancias. **Es temporal**.
 - Cielo procedural, sol con sombras, SSAO/glow/niebla según preset.
+- Armas en primera persona procedurales (cajas/cilindros con material PBR simple), dianas humanoides greybox.
+- Sonidos provisionales sintetizados por código (`tools/generate_sfx.py`); audio 3D sin oclusión.
 - Sin assets externos todavía.
 
 ## 4. Fuentes de assets permitidas

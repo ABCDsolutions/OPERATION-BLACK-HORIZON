@@ -11,14 +11,19 @@
 | **Rendimiento** | `--benchmark` / `tools/benchmark.sh` | **Sólo en la máquina objetivo** |
 | **Manual** | Sensaciones, diversión, legibilidad | Usuario, checklist §3 |
 
-## 2. Cobertura automatizada actual (M1) — 48 pruebas
+## 2. Cobertura automatizada actual (M2) — 95 pruebas
 - `test_movement_math` (5): aceleración gradual, alcanzar objetivo, frenado, inversión, conservar velocidad vertical.
 - `test_movement_config` (7): orden de velocidades, carrera sólo de pie, multiplicadores direccionales, penalización por carga, altura de ojos, ruido de pasos, recurso por defecto.
 - `test_stamina` (7): gasto, agotamiento y recuperación (tiempo esperado), retardo, regeneración por postura y movimiento, coste de salto, multiplicador.
 - `test_compass` (4): rumbos cardinales, nombres, demora entre puntos, nodo rotado.
 - `test_settings_and_input` (7): acciones registradas, presets coherentes, guardar/cargar, aplicación al viewport, resumen de benchmark, parseo de argumentos.
 - `test_player_movement` (12, física): aparece en el suelo, inercia al arrancar/parar, carrera más rápida y gasta, no correr hacia atrás, agacharse baja cápsula/ojos, no levantarse bajo techo de 1.4 m, tumbado bajo hueco de 0.75 m, salto y aterrizaje, saltar agachado = levantarse, pasos y su ruido, inclinación limitada por pared, límites de pitch.
-- `test_scenes` (6): todas las escenas cargan e instancian, estructura del campo de pruebas, rampas 15/30/45° subibles y 60° no, escalera exterior, planta superior del edificio, menú principal.
+- `test_scenes` (6): todas las escenas cargan e instancian, estructura del campo de pruebas (18 dianas), rampas 15/30/45° subibles y 60° no, escalera exterior, planta superior del edificio, menú principal.
+- `test_weapon_state` (12): munición inicial y recámara, cadencia automática = rpm, semi, ráfaga de 3, clic en vacío, recarga táctica 30+1 guardando el parcial, recarga en vacío más lenta, recarga denegada, no disparar recargando/corriendo, ciclo de modos, estimación del cargador, diferencias entre armas.
+- `test_inventory` (6): cargador más lleno, vacíos descartados, sin cargadores, peso, reabastecer, vendas.
+- `test_health` (8): multiplicadores por zona, disparo a la cabeza letal, dos al torso no, sangrado mortal sin tratar, vendaje, lesiones de pierna/brazo, daño por caída, reinicio.
+- `test_ballistics` (5): caída sin arrastre ≈ ½gt², arrastre, caída de daño con mínimo, dispersión dentro del cono, material por metadato.
+- `test_combat` (16, física): equipo inicial y carga, disparo apuntado al torso, disparo a la cabeza derriba, automático gasta munición y sube el retroceso con recuperación parcial, recarga por intención, no disparar corriendo, apuntar hace zoom y ralentiza, penetración madera sí/hormigón no, caída de bala a 300 m, DMR más letal, puerta, armero y caja, sangrado + vendaje, pierna herida ralentiza, caída de 8 m hiere pero no mata, muerte desactiva al jugador.
 
 ## 3. Pruebas manuales pendientes (M1) — requieren al usuario
 | # | Prueba | Criterio |
@@ -34,9 +39,23 @@
 | M1-09 | Mareo/comodidad | Balanceo de cámara tolerable; desactivarlo funciona |
 | M1-10 | Monitor >60 Hz (si aplica) | Notar si hay tirones (física 60 Hz sin interpolación) |
 
-## 4. Regresión
+## 4. Pruebas manuales pendientes (M2) — requieren al usuario
+| # | Prueba | Criterio |
+|---|---|---|
+| M2-01 | Galería de tiro con las 3 armas (armeros junto al spawn y en la galería) | Cada arma se siente distinta (cadencia, retroceso, zoom) |
+| M2-02 | Disparar a 100–200 m con la DMR usando las marcas de la mira | La caída es apreciable y compensable |
+| M2-03 | Retroceso en automático | Controlable tirando del ratón; no "salta" la cámara |
+| M2-04 | Recarga táctica vs. en vacío, T para comprobar | Tiempos y sonidos coherentes; el cargador parcial no se pierde |
+| M2-05 | Muros de madera y hormigón a 15 m | La diana tras la madera recibe impacto; tras el hormigón no |
+| M2-06 | Puertas del edificio | Se abren alejándose de ti; no atrapan al jugador |
+| M2-07 | Pegarse a una pared con el arma | El arma se retrae, no atraviesa la pared |
+| M2-08 | Sonido (auriculares) | Disparos, pasos y casquillos se oyen con dirección; volumen razonable |
+| M2-09 | Caer desde la azotea del edificio (~6 m) | Daño en piernas, cojera, sangrado → vendar con H |
+| M2-10 | ¿Es divertido disparar? | Opinión del usuario: anotar qué falta (sacudida, sonido, impacto visual…) |
+
+## 5. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.
 
-## 5. Capturas de referencia (render por software, M1)
-`docs/screenshots/m1_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
+## 6. Capturas de referencia (render por software)
+`docs/screenshots/m1_*.jpg` y `m2_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
 composición/HUD, **no** representan la calidad ni el rendimiento en GPU real.

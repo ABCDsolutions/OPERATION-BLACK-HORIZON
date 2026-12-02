@@ -3,7 +3,7 @@
 FPS táctico militar semirrealista para un jugador, completamente offline, hecho con **Godot 4.5 + GDScript**.
 Región ficticia, escuadrón de NPC autónomos, misiones rejugables con semillas reproducibles.
 
-> Estado: **M1 — Controlador FPS y entorno de pruebas** (build de desarrollo `0.1.0-m1`).
+> Estado: **M2 — Armamento, interacción y salud** (build de desarrollo `0.2.0-m2`).
 > Lo que existe hoy y lo que falta está en [PROJECT_STATE.md](PROJECT_STATE.md).
 
 ## Requisitos
@@ -19,7 +19,7 @@ godot --path . -- --range           # directo al campo de pruebas
 godot -e --path .                   # abrir en el editor
 ```
 
-### Controles (M1)
+### Controles
 
 | Acción | Tecla |
 |---|---|
@@ -30,6 +30,12 @@ godot -e --path .                   # abrir en el editor
 | Agacharse (alternar) | C o Ctrl |
 | Cuerpo a tierra (alternar) | Z |
 | Inclinarse | Q / E |
+| Disparar / Apuntar | Clic izquierdo / clic derecho (mantener) |
+| Recargar | R |
+| Modo de fuego | B |
+| Comprobar cargador | T |
+| Vendarse | H |
+| Interactuar (puertas, armeros, munición) | F |
 | Pausa | Esc |
 | Diagnóstico (FPS, velocidad, estamina) | F3 |
 | Pantalla completa | F11 |

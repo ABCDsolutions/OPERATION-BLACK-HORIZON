@@ -40,7 +40,8 @@ func test_range_layout() -> void:
 	assert_true(scene.has_node("PauseMenu"))
 	assert_true(scene.has_node("WorldEnvironment"))
 	assert_gt(scene.get_node("BenchmarkPath").get_child_count(), 2)
-	assert_eq(tree.get_nodes_in_group("target").size(), 6)
+	assert_eq(tree.get_nodes_in_group("target").size(), 18, "6 cover-lane + 10 gallery + 2 penetration dummies")
+	assert_eq(tree.get_nodes_in_group("player").size(), 1)
 	var player := scene.get_node("Player") as PlayerController
 	await physics_frames(30)
 	assert_true(player.is_on_floor(), "player lands on range ground")

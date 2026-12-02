@@ -14,21 +14,31 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [Performance] Presets gráficos, benchmark automatizado y script de matriz (M1)
 - [x] [Level] Campo de pruebas generado (pista 100 m, rampas 15–60°, escaleras, túneles, coberturas, edificio de 2 plantas, contenedores, campo de objetos) (M1)
 
+- [x] [Architect] ADR-0010 combate (M2)
+- [x] [Gameplay] `WeaponData` + 3 armas ficticias (AR-K7 Kestrel, CX-11 Lince, DMR-30 Halcón) (M2)
+- [x] [Gameplay] Balística por segmentos con caída, arrastre y penetración; retroceso, dispersión, apuntado, mira, recarga por cargadores (M2)
+- [x] [Gameplay] Arma en primera persona procedural: balanceo, respiración, retroceso visual, recarga, evitar paredes (M2)
+- [x] [Gameplay] `HealthComponent` por zonas, sangrado, vendaje, lesiones, caída, muerte (M2)
+- [x] [Gameplay] Interacción: puertas, cajas de munición, armeros (M2)
+- [x] [Gameplay] Inventario con cargadores individuales y peso → carga (M2)
+- [x] [Level] Galería de tiro 25–200 m, muros de penetración, armería junto al spawn, puertas en el edificio (M2)
+- [x] [Art] Sonidos provisionales sintetizados (disparos, mecánica, pasos, impactos, puerta, vendaje) (M2)
+- [x] [QA] 47 pruebas nuevas de combate, salud, inventario y balística (M2)
+
 ## Pendiente inmediato (necesita al usuario, en la máquina objetivo)
 - [ ] [Performance] Ejecutar `tools/benchmark.sh` en la GTX 1650 y registrar resultados en PROJECT_STATE.md → confirmar o cambiar ADR-0002
-- [ ] [QA] Prueba manual de sensaciones de movimiento (ver TEST_PLAN.md §3) y ajustar `default_movement.tres`
+- [ ] [QA] Prueba manual de movimiento (TEST_PLAN §3) y de combate (TEST_PLAN §4); ajustar `.tres`
 
-## Siguiente: M2 — Armamento, interacción y salud
-- [ ] [Architect] ADR de combate (hitscan vs proyectil, capas, daño por zonas)
-- [ ] [Gameplay] `WeaponData` (Resource) + 3 armas ficticias configurables
-- [ ] [Gameplay] Disparo hitscan con caída y penetración simple, retroceso, dispersión, apuntado (ADS), recarga por cargadores
-- [ ] [Gameplay] Animación procedural de arma (balanceo, respiración ligada a `StaminaModel.breathing_intensity()`, retroceso)
-- [ ] [Gameplay] `HealthComponent` con zonas, sangrado y curación; daño de caída usando `landed(impact_speed)`
-- [ ] [Gameplay] Interacción (`Interactable`, tecla F) — puertas y cajas de munición
-- [ ] [Gameplay] Inventario con peso → `MovementConfig.load_kg`
-- [ ] [Level] Galería de tiro en el campo de pruebas con dianas que reaccionan
-- [ ] [QA] Pruebas unitarias de balística/daño + integración de disparo contra dianas
-- [ ] [Art] Sonidos CC0 de disparo/pasos (registrar licencias), audio espacial básico
+## Siguiente: M3 — Arquitectura base de NPC
+- [ ] [Architect] ADR de estructura del NPC (componentes concretos, ticks escalonados, depuración)
+- [ ] [AI] `NpcAgent` (CharacterBody3D) reutilizando `MovementConfig`, `HealthComponent`, `HitZone`, `WeaponData/WeaponState`
+- [ ] [AI] `NpcIdentity` + personalidad (Resource), facciones y relaciones
+- [ ] [AI] Cerebro Utility AI + HFSM por conducta (patrullar, investigar, cubrirse, atacar, huir) con estímulos simulados
+- [ ] [AI] Estado físico (heridas → conducta) y emocional (estrés/supresión, moral)
+- [ ] [AI] Overlay de depuración: utilidades, conducta activa, memoria
+- [ ] [Art] Modelo humanoide placeholder con zonas de impacto
+- [ ] [QA] Escenarios headless con semilla para decisiones
+- [ ] [Gameplay] Disparo de NPC con la misma balística; el jugador recibe impactos por zonas (hoy sólo cápsula = torso)
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
@@ -36,3 +46,8 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [ ] Física a 60 Hz sin interpolación: posible micro-tirón en monitores >60 Hz → evaluar `physics_interpolation` (M12)
 - [ ] Aviso interno de Jolt "job system exceeded the maximum number of jobs" aparece una vez por ejecución de la suite headless (4 núcleos, no en el juego normal) — no afecta a resultados; vigilar
 - [ ] UI construida por código; migrar a escenas/tema cuando haya diseño visual definitivo (M11)
+- [ ] El jugador sólo tiene una cápsula: cualquier impacto recibido cuenta como torso (zonas propias en M3)
+- [ ] Modelos de armas greybox y sin manos; animación procedural sin esqueleto (M11)
+- [ ] Mira telescópica como superposición 2D (sin imagen ampliada real con paralaje)
+- [ ] Sonidos sintetizados provisionales; sin oclusión ni reverberación de entorno (M11)
+- [ ] Sin arma secundaria, granadas ni slots de chaleco

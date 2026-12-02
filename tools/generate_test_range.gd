@@ -7,6 +7,12 @@ extends SceneTree
 
 const OUT := "res://scenes/maps/test_range.tscn"
 const GRID := preload("res://assets/materials/prototype_grid.gdshader")
+const DUMMY := preload("res://scenes/props/target_dummy.tscn")
+const WEAPONS := [
+	"res://resources/weapons/ar_k7_kestrel.tres",
+	"res://resources/weapons/cx11_lince.tres",
+	"res://resources/weapons/dmr30_halcon.tres",
+]
 
 var scene_root: Node3D
 var mats := {}
@@ -26,6 +32,8 @@ func _initialize() -> void:
 	_building()
 	_containers()
 	_props_field()
+	_armory()
+	_shooting_gallery()
 	_spawn_and_ui()
 	_benchmark_path()
 
@@ -70,6 +78,7 @@ func _materials() -> void:
 	container.roughness = 0.6
 	container.metallic = 0.4
 	mats["container"] = container
+	mats["wood"] = _grid_mat(Color(0.47, 0.36, 0.24), Color(0.38, 0.29, 0.19))
 	var target := StandardMaterial3D.new()
 	target.albedo_color = Color(0.75, 0.72, 0.6)
 	target.roughness = 0.9
@@ -177,6 +186,23 @@ func wedge(name: String, width: float, rise: float, run: float, base_center: Vec
 	return body
 
 
+func dummy(name: String, pos: Vector3, parent: Node = null) -> Node3D:
+	var d: Node3D = DUMMY.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	d.name = name
+	d.position = pos
+	(parent if parent else scene_root).add_child(d)
+	d.owner = scene_root
+	return d
+
+
+## Interactable body on layers 1 (blocks) + 5 (interaction ray).
+func interactable(name: String, script_path: String, size: Vector3, pos: Vector3, mat: String, parent: Node = null) -> StaticBody3D:
+	var b := box(name, size, pos, mat, parent)
+	b.collision_layer = 1 | 16
+	b.set_script(load(script_path))
+	return b
+
+
 func group(name: String, pos := Vector3.ZERO) -> Node3D:
 	var n := Node3D.new()
 	n.name = name
@@ -274,8 +300,7 @@ func _cover_lane() -> void:
 	for i in 3:
 		box("HighCover%d" % i, Vector3(0.4, 2.2, 2.4), Vector3(-6 + i * 6, 1.1, -5), "wall", g)
 	for i in 6:
-		var t := box("Target%d" % i, Vector3(0.5, 1.75, 0.05), Vector3(-12.5 + i * 5, 0.875, -30 - (i % 3) * 8), "target", g)
-		t.add_to_group("target", true)
+		dummy("Dummy%d" % i, Vector3(-12.5 + i * 5, 0, -30 - (i % 3) * 8), g)
 	label3d("COBERTURAS E INCLINACIÓN (Q / E)", Vector3(0, 2.8, 2), g)
 
 
@@ -289,9 +314,9 @@ func _building() -> void:
 	var d := 8.0
 	box("Floor", Vector3(w, 0.1, d), Vector3(0, 0.05, 0), "concrete", g)
 	# South wall with door in the middle
-	_wall_with_opening(g, "South", Vector3(0, 0, d * 0.5), w, h, t, 1.0, 2.1, 0.0, false)
+	_wall_with_opening(g, "South", Vector3(0, 0, d * 0.5), w, h, t, 1.0, 2.1, 0.0, false, true)
 	_wall_with_opening(g, "North", Vector3(0, 0, -d * 0.5), w, h, t, 1.6, 1.2, 1.0, false)
-	_wall_with_opening(g, "East", Vector3(w * 0.5, 0, 0), d, h, t, 1.0, 2.1, 0.0, true)
+	_wall_with_opening(g, "East", Vector3(w * 0.5, 0, 0), d, h, t, 1.0, 2.1, 0.0, true, true)
 	_wall_with_opening(g, "West", Vector3(-w * 0.5, 0, 0), d, h, t, 1.6, 1.2, 1.0, true)
 	# Upper floor slab with stair opening on the west side
 	box("UpperFloorA", Vector3(w - 3.2, 0.2, d), Vector3(1.6, h + 0.1, 0), "concrete", g)
@@ -317,7 +342,7 @@ func _building() -> void:
 
 
 ## Wall centred at [param at] (base at at.y), with one centred opening.
-func _wall_with_opening(g: Node3D, name: String, at: Vector3, length: float, height: float, thick: float, open_w: float, open_h: float, sill: float, along_z: bool) -> void:
+func _wall_with_opening(g: Node3D, name: String, at: Vector3, length: float, height: float, thick: float, open_w: float, open_h: float, sill: float, along_z: bool, with_door := false) -> void:
 	var rot := Vector3(0, 90, 0) if along_z else Vector3.ZERO
 	var holder := Node3D.new()
 	holder.name = name
@@ -335,6 +360,30 @@ func _wall_with_opening(g: Node3D, name: String, at: Vector3, length: float, hei
 		box("Lintel", Vector3(open_w, top, thick), Vector3(0, sill + open_h + top * 0.5, 0), "wall", holder)
 	if sill > 0.01:
 		box("Sill", Vector3(open_w, sill, thick), Vector3(0, sill * 0.5, 0), "wall", holder)
+	if with_door:
+		var hinge := Node3D.new()
+		hinge.name = "DoorHinge"
+		hinge.position = Vector3(-open_w * 0.5 + 0.02, 0, 0)
+		_own(hinge, holder)
+		var door := AnimatableBody3D.new()
+		door.name = "Door"
+		door.collision_layer = 1 | 16
+		door.position = Vector3(open_w * 0.5 - 0.02, (open_h - 0.03) * 0.5 + 0.01, 0)
+		var mi := MeshInstance3D.new()
+		mi.name = "Mesh"
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(open_w - 0.06, open_h - 0.03, 0.05)
+		mi.mesh = mesh
+		mi.material_override = mats["wood"]
+		door.add_child(mi)
+		var cs := CollisionShape3D.new()
+		cs.name = "Collision"
+		var shape := BoxShape3D.new()
+		shape.size = mesh.size
+		cs.shape = shape
+		door.add_child(cs)
+		door.set_script(load("res://scripts/world/door.gd"))
+		_own(door, hinge)
 
 
 func _containers() -> void:
@@ -359,6 +408,44 @@ func _props_field() -> void:
 		var p := Vector3(rng.randf_range(-35, 35), size.y * 0.5, rng.randf_range(-25, 25))
 		box("Prop%d" % i, size, p, "wall" if tall else "accent", g, Vector3(0, rng.randf_range(0, 90), 0))
 	label3d("CAMPO DE OBJETOS", Vector3(0, 4, 28), g)
+
+
+func _armory() -> void:
+	# Next to the spawn: one rack per weapon and an ammo crate.
+	var g := group("Armory", Vector3(0, 0, 46))
+	for i in WEAPONS.size():
+		var rack := interactable("Rack%d" % i, "res://scripts/world/weapon_rack.gd", Vector3(0.9, 1.1, 0.25), Vector3(3.0 + i * 1.3, 0.55, 0), "wood", g)
+		rack.set("weapon", load(WEAPONS[i]))
+		var wd: WeaponData = load(WEAPONS[i])
+		label3d(wd.display_name, Vector3(3.0 + i * 1.3, 1.45, 0.2), g, 32)
+	interactable("AmmoCrate", "res://scripts/world/ammo_crate.gd", Vector3(0.9, 0.5, 0.55), Vector3(-3.0, 0.25, 0), "container", g)
+	label3d("MUNICIÓN", Vector3(-3.0, 1.0, 0.3), g, 32)
+	label3d("ARMERÍA  [F] interactuar", Vector3(1.5, 2.3, 0.5), g, 40)
+
+
+func _shooting_gallery() -> void:
+	# Firing line at z=100 facing north; dummies at 25-200 m.
+	var g := group("Gallery", Vector3(-90, 0, 100))
+	box("FiringLine", Vector3(14, 0.02, 0.3), Vector3(0, 0.01, 0), "accent", g, Vector3.ZERO, false)
+	box("Bench", Vector3(3, 0.9, 0.7), Vector3(-4, 0.45, -0.8), "wood", g)
+	interactable("AmmoCrate", "res://scripts/world/ammo_crate.gd", Vector3(0.9, 0.5, 0.55), Vector3(4, 0.25, 0.8), "container", g)
+	for i in WEAPONS.size():
+		var rack := interactable("Rack%d" % i, "res://scripts/world/weapon_rack.gd", Vector3(0.9, 1.1, 0.25), Vector3(6 + i * 1.3, 0.55, 1.5), "wood", g)
+		rack.set("weapon", load(WEAPONS[i]))
+	for dist in [25, 50, 100, 150, 200]:
+		for k in 2:
+			dummy("Dummy%d_%d" % [dist, k], Vector3(-3 + k * 6, 0, -dist), g)
+		box("Berm%d" % dist, Vector3(10, 0.6, 0.6), Vector3(0, 0.3, -dist + 1.5), "concrete", g)
+		label3d("%d m" % dist, Vector3(0, 2.4, -dist), g, 96)
+	# Penetration demo at 15 m: wood plank wall vs concrete wall, dummy behind each.
+	var wood := box("WoodWall", Vector3(2.0, 2.0, 0.05), Vector3(-6, 1.0, -15), "wood", g)
+	wood.set_meta("material", "wood")
+	dummy("DummyBehindWood", Vector3(-6, 0, -16.5), g)
+	box("ConcreteWall", Vector3(2.0, 2.0, 0.25), Vector3(6, 1.0, -15), "concrete", g)
+	dummy("DummyBehindConcrete", Vector3(6, 0, -16.5), g)
+	label3d("MADERA 5 cm", Vector3(-6, 2.4, -15), g, 40)
+	label3d("HORMIGÓN 25 cm", Vector3(6, 2.4, -15), g, 40)
+	label3d("GALERÍA DE TIRO", Vector3(0, 3.2, 1), g)
 
 
 func _spawn_and_ui() -> void:

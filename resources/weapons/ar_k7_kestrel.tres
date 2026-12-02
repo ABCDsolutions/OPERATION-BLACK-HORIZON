@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1_wd"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shot_rifle.wav" id="2_snd"]
+
+[resource]
+script = ExtResource("1_wd")
+shot_sound = ExtResource("2_snd")
+id = "ar_k7"
+display_name = "AR-K7 Kestrel"
+description = "Fusil de asalto de servicio. Equilibrado, fiable y preciso a media distancia."
+ammo_type = "K5"
+magazine_size = 30
+fire_modes = Array[int]([0, 2])
+rpm = 720.0
+weight_kg = 3.6
+damage = 34.0
+muzzle_velocity = 880.0
+drag = 0.35
+penetration = 1.0
+hip_spread = 3.0
+ads_spread = 0.12
+move_spread = 1.5
+shot_bloom = 0.22
+recoil_vertical = 0.55
+recoil_horizontal = 0.25
+recoil_horizontal_bias = 0.05
+ads_time = 0.25
+ads_zoom = 1.3
+reload_time = 2.3
+reload_empty_time = 3.0
+receiver_length = 0.44
+barrel_length = 0.32
