@@ -27,7 +27,7 @@ tools/               Generadores, scripts de pruebas y benchmark
 docs/                Diseño, arquitectura, ADR
 ```
 
-## 3. Sistemas implementados (M1–M3)
+## 3. Sistemas implementados (M1–M4)
 
 ### 3.1 Jugador
 ```
@@ -81,6 +81,10 @@ Npc (CharacterBody3D, NpcAgent)          capa 4, máscara 1|2|4; construido en _
 Lógica pura (RefCounted): `Factions`, `Stimulus`, `NpcMemory`, `EmotionalState`, `UtilityBrain`, `NpcBehavior` y conductas.
 `CoverFinder` hace consultas de rayos. Detalle en NPC_AI_DESIGN.md §0.
 
+Percepción (M4, ADR-0012): `VisionSensor` (por NPC, rayos de línea de visión) y `NoiseEvents` (estático: el jugador y los
+NPC lo llaman al dar pasos, disparar o pasar una bala cerca). Afinación en `PerceptionConfig`. Navegación con
+`NavigationAgent3D` sobre la `NavigationRegion3D` "Navigation" que hornea el generador del mapa.
+
 ### 3.3 Configuración y entrada
 - `GameSettings` (autoload): presets Baja/Media/Alta/Ultra (MSAA, FXAA, escala 3D con FSR 1, atlas de sombras, LOD), FOV,
   sensibilidad, invertir Y, pantalla completa, vsync, balanceo de cámara; persistencia en `user://settings.cfg`.
@@ -109,7 +113,7 @@ Lógica pura (RefCounted): `Factions`, `Stimulus`, `NpcMemory`, `EmotionalState`
 | 6 | Oclusión de visión de IA (M4, si hace falta separar) |
 
 ## 5. Arquitectura prevista (diseño, no implementado)
-- **NPC (M4–M5)**: sensores de vista/oído que generan `Stimulus`, `NavigationAgent3D` en la locomoción, escuadrón y órdenes.
+- **NPC (M5)**: escuadrón aliado, comunicaciones con voz y órdenes.
 - **Misiones (M6)**: ver MISSION_SYSTEM.md: `MissionManager` independiente del mapa; misiones como `Resource`.
 - **Persistencia (M10)**: `SaveService` con `ConfigFile`/JSON versionado en `user://saves/`.
 - **Eventos globales**: sólo si aparecen ≥3 sistemas que necesitan escucharse sin conocerse (ADR-0004).

@@ -4,7 +4,9 @@ extends CharacterBody3D
 ##   identity/personality (NpcIdentity) · body with hit zones (HumanoidBody)
 ##   physical state (HealthComponent, weapon, inventory) · emotions
 ##   memory of contacts (NpcMemory) · decisions (UtilityBrain + behaviors)
-##   locomotion (MovementConfig) · radio comms with allies.
+##   senses (VisionSensor, hearing via NoiseEvents, PerceptionConfig)
+##   locomotion (MovementConfig + NavigationAgent3D when the map has a navmesh)
+##   radio comms with allies.
 ## NPCs only know what reached them as a Stimulus (no omniscience).
 
 signal died(npc: NpcAgent)
@@ -18,6 +20,7 @@ const ZONE_LAYER := 4
 const BULLET_MASK := 1 | 2 | 4
 const RADIO_RANGE := 45.0
 const DEFAULT_MOVEMENT := preload("res://resources/player/default_movement.tres")
+const DEFAULT_PERCEPTION := preload("res://resources/ai/default_perception.tres")
 
 ## Toggled with F4: shows name, behavior, scores and emotions above NPCs.
 static var debug_visible := false
@@ -29,6 +32,8 @@ static var debug_visible := false
 @export var rng_seed := 0
 
 var movement: MovementConfig = DEFAULT_MOVEMENT
+var perception: PerceptionConfig = DEFAULT_PERCEPTION
+var vision: VisionSensor
 var health: HealthComponent
 var body: HumanoidBody
 var memory := NpcMemory.new()
@@ -57,6 +62,10 @@ var _last_attacker: WeakRef
 var _shot_audio: AudioStreamPlayer3D
 var _debug_label: Label3D
 var _capsule: CollisionShape3D
+var _last_suppressed := -100.0
+var _nav: NavigationAgent3D
+var _nav_ok := false
+var _nav_check_left := 0.0
 
 
 func _ready() -> void:
@@ -101,6 +110,14 @@ func _ready() -> void:
 	_shot_audio.unit_size = 20.0
 	add_child(_shot_audio)
 	_shot_audio.tree_exiting.connect(_shot_audio.stop)
+
+	vision = VisionSensor.new(perception)
+	_nav = NavigationAgent3D.new()
+	_nav.path_desired_distance = 0.7
+	_nav.target_desired_distance = 0.6
+	_nav.radius = 0.35
+	_nav.height = 1.8
+	add_child(_nav)
 
 	emotion.setup(identity)
 	brain.add(HoldBehavior.new())
@@ -171,6 +188,65 @@ func broadcast(kind: Stimulus.Kind, pos: Vector3, certainty: float, src: Node = 
 	return reached
 
 
+func on_target_confirmed(target: Node) -> void:
+	# Callout: allies in radio range learn where the enemy is.
+	broadcast(Stimulus.Kind.RADIO, (target as Node3D).global_position, 0.7, target)
+
+
+## Called by [NoiseEvents] for every sound in this NPC's world.
+func hear(source: Node3D, pos: Vector3, loudness: float, is_gunshot: bool) -> void:
+	if is_dead or source == null:
+		return
+	# Friendly noises are recognised and ignored (simplification).
+	if not Factions.is_hostile(identity.faction, Factions.of(source)):
+		return
+	var base := loudness * (perception.gunshot_range if is_gunshot else perception.footstep_range)
+	var eye := eye_position()
+	var dist := eye.distance_to(pos)
+	if dist > base:
+		return
+	var q := PhysicsRayQueryParameters3D.create(eye, pos + Vector3.UP * 0.3, VisionSensor.SIGHT_MASK, own_rids())
+	var occluded := not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	var cert := perception.hearing_certainty(dist, perception.audible_range(base, occluded), is_gunshot)
+	if cert <= 0.0:
+		return
+	var err := perception.hearing_error(dist, occluded)
+	var guess := source.global_position + Vector3(rng.randf_range(-err, err), 0.0, rng.randf_range(-err, err))
+	receive_stimulus(Stimulus.make(Stimulus.Kind.SOUND, guess, cert, source))
+
+
+## A bullet cracked past: stress and a rough idea of where it came from.
+func on_near_miss(shooter: Node3D, _point: Vector3) -> void:
+	if is_dead or not Factions.is_hostile(identity.faction, Factions.of(shooter)):
+		return
+	_last_suppressed = clock
+	emotion.on_suppressed(identity)
+	var dist := shooter.global_position.distance_to(global_position)
+	var err := dist * 0.1
+	var guess := shooter.global_position + Vector3(rng.randf_range(-err, err), 0.0, rng.randf_range(-err, err))
+	receive_stimulus(Stimulus.make(Stimulus.Kind.SOUND, guess, 0.6, shooter))
+
+
+## True if, standing up, the NPC would have a clear line to [param p]
+## (static world only). Used to decide between shooting and moving.
+func has_clear_shot(p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.6, p, VisionSensor.SIGHT_MASK, own_rids())
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func recently_suppressed(seconds: float) -> bool:
+	return clock - _last_suppressed <= seconds
+
+
+func eye_position() -> Vector3:
+	return global_position + Vector3.UP * (1.6 - HumanoidBody.CROUCH_DROP * _crouch_amount)
+
+
+## How tall this NPC appears to observers (m).
+func perception_height() -> float:
+	return 1.8 - HumanoidBody.CROUCH_DROP * _crouch_amount
+
+
 # --- Main loop -------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
@@ -183,6 +259,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	memory.decay(delta)
+	vision.update(self, delta)
 	var t := threat(clock)
 	emotion.tick(delta, t != null and t.certainty > 0.4)
 	# Cover only counts against the threat it was chosen for.
@@ -212,9 +289,9 @@ func _process(_delta: float) -> void:
 	for k: String in keys.slice(0, 3):
 		parts.append("%s %.2f" % [k, brain.last_scores[k]])
 	var t := threat(clock)
-	_debug_label.text = "%s (%s)\n▶ %s\n%s\nPV %d · estrés %.2f · moral %.2f\nContactos %d%s" % [
+	_debug_label.text = "%s (%s)\n▶ %s\n%s\nPV %d · estrés %.2f · moral %.2f · detección %d%%\nContactos %d%s" % [
 		identity.display_name, NpcIdentity.ROLE_NAMES[identity.role], brain.current_name(),
-		"  ".join(parts), int(health.health), emotion.stress, emotion.morale, memory.contacts.size(),
+		"  ".join(parts), int(health.health), emotion.stress, emotion.morale, int(vision.max_level() * 100.0), memory.contacts.size(),
 		(" · amenaza %.0f%%" % (t.certainty * 100.0)) if t else ""]
 	_debug_label.modulate = Color(1, 0.55, 0.45) if t else Color(0.8, 1, 0.8)
 
@@ -224,6 +301,7 @@ func _process(_delta: float) -> void:
 func move_to(point: Vector3, pace: Pace) -> void:
 	_move_target = point
 	_pace = pace
+	_nav.target_position = point
 	move_failed = false
 	_stuck_time = 0.0
 	in_cover = false
@@ -286,17 +364,54 @@ func _pace_speed() -> float:
 	return movement.jog_speed
 
 
+## True when the map has a baked navmesh this NPC can path on.
+func uses_navigation() -> bool:
+	return _nav_ok
+
+
+func _update_nav_state(delta: float) -> void:
+	_nav_check_left -= delta
+	if _nav_check_left > 0.0:
+		return
+	_nav_check_left = 1.0
+	var map := _nav.get_navigation_map()
+	var ok := NavigationServer3D.map_get_iteration_id(map) > 0 and not NavigationServer3D.map_get_regions(map).is_empty()
+	if ok and not _nav_ok and _move_target != Vector3.INF:
+		_nav.target_position = _move_target
+	_nav_ok = ok
+
+
+## Next point to steer towards, or INF when the move is over.
+func _steer_point() -> Vector3:
+	if not _nav_ok:
+		var flat := _move_target - global_position
+		flat.y = 0.0
+		if flat.length() < 0.5:
+			_move_target = Vector3.INF
+		return _move_target
+	if _nav.is_navigation_finished():
+		# End of the path: arrived, or as close as the navmesh allows.
+		var off := _move_target - global_position
+		off.y = 0.0
+		if off.length() > 1.5:
+			move_failed = true
+		_move_target = Vector3.INF
+		return Vector3.INF
+	return _nav.get_next_path_position()
+
+
 func _locomotion(delta: float) -> void:
+	_update_nav_state(delta)
 	var target_v := Vector3.ZERO
 	if _move_target != Vector3.INF:
-		var to := _move_target - global_position
-		to.y = 0.0
-		if to.length() < 0.5:
-			_move_target = Vector3.INF
-		else:
-			target_v = to.normalized() * _pace_speed() * health.leg_speed_multiplier()
-			if _look_target == Vector3.INF or _pace == Pace.SPRINT:
-				_face(global_position + to, delta)
+		var steer := _steer_point()
+		if steer != Vector3.INF:
+			var to := steer - global_position
+			to.y = 0.0
+			if to.length_squared() > 0.0025:
+				target_v = to.normalized() * _pace_speed() * health.leg_speed_multiplier()
+				if _look_target == Vector3.INF or _pace == Pace.SPRINT:
+					_face(global_position + to, delta)
 	velocity = MovementMath.approach_horizontal(velocity, target_v, 8.0, 10.0, delta)
 	if _look_target != Vector3.INF and not (_move_target != Vector3.INF and _pace == Pace.SPRINT):
 		_face(_look_target, delta)
@@ -325,16 +440,16 @@ func _face(p: Vector3, delta: float) -> void:
 # --- Cover ---------------------------------------------------------------------
 
 func find_cover(threat_pos: Vector3) -> Vector3:
-	return CoverFinder.find(get_world_3d().direct_space_state, global_position, threat_pos, _own_rids())
+	return CoverFinder.find(get_world_3d().direct_space_state, global_position, threat_pos, own_rids())
 
 
 func enter_cover(threat_pos: Vector3) -> void:
-	in_cover = CoverFinder.is_covered(get_world_3d().direct_space_state, global_position, threat_pos, _own_rids())
+	in_cover = CoverFinder.is_covered(get_world_3d().direct_space_state, global_position, threat_pos, own_rids())
 	cover_from = threat_pos
 	set_crouched(true)
 
 
-func _own_rids() -> Array[RID]:
+func own_rids() -> Array[RID]:
 	var r := body.zone_rids()
 	r.append(get_rid())
 	return r
@@ -381,7 +496,7 @@ func _fire_at(aim_point: Vector3) -> void:
 	shots_fired += 1
 	var origin := muzzle_origin()
 	var dir := Ballistics.spread_direction(aim_point - origin, current_aim_error(), rng)
-	var hits := Ballistics.trace(get_world_3d().direct_space_state, origin, dir, weapon_state.data, BULLET_MASK, _own_rids())
+	var hits := Ballistics.trace(get_world_3d().direct_space_state, origin, dir, weapon_state.data, BULLET_MASK, own_rids())
 	for h: Dictionary in hits:
 		var col: Object = h.collider
 		if col is HitZone:
@@ -390,6 +505,9 @@ func _fire_at(aim_point: Vector3) -> void:
 			h["source"] = self
 			col.on_bullet_hit(h)
 		ImpactEffects.spawn(get_parent(), h.position, h.normal, h.material)
+	var end: Vector3 = hits[-1].position if not hits.is_empty() else origin + dir * minf(weapon_state.data.max_range, 400.0)
+	NoiseEvents.bullet(self, origin, end)
+	NoiseEvents.gunshot(self)
 	if _shot_audio and _shot_audio.stream:
 		_shot_audio.pitch_scale = rng.randf_range(0.95, 1.05)
 		_shot_audio.play()

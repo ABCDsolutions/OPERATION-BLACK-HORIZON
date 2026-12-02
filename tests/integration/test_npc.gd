@@ -1,6 +1,7 @@
 extends TestCase
-## NPC behaviour in a physics world. Stimuli are injected by hand: M3 NPCs
-## have no senses yet, which is exactly what "not omniscient" means here.
+## NPC behaviour in a physics world. Stimuli are injected by hand; the
+## player waits 140 m away (beyond sight range) unless a test moves it.
+## Senses themselves are covered in test_perception.gd.
 
 const NPC := preload("res://scenes/npc/npc.tscn")
 const PLAYER := preload("res://scenes/player/player.tscn")
@@ -21,7 +22,7 @@ func before_each() -> void:
 	player.input_enabled = false
 	player.config = player.config.duplicate()
 	world.add_child(player)
-	player.global_position = Vector3(0, 0.05, 30)
+	player.global_position = Vector3(0, 0.05, 140)
 	await physics_frames(5)
 
 
@@ -89,14 +90,17 @@ func test_patrols_route() -> void:
 
 
 func test_not_omniscient() -> void:
-	var n := _npc(VET, Vector3(0, 0.05, 24))  # player 6 m away, in plain view
+	# Player 6 m away but behind the NPC's back, standing still and silent.
+	player.global_position = Vector3(0, 0.05, 30)
+	var n := _npc(VET, Vector3(0, 0.05, 24))
 	await _seconds(3.0)
-	assert_eq(n.memory.contacts.size(), 0, "knows nothing without stimuli")
+	assert_eq(n.memory.contacts.size(), 0, "knows nothing it did not perceive")
 	assert_eq(n.shots_fired, 0)
 	assert_eq(n.brain.current_name(), "Vigilar")
 
 
 func test_getting_shot_reveals_shooter_and_alerts_allies() -> void:
+	player.global_position = Vector3(0, 0.05, 30)  # behind both NPCs
 	var n := _npc(VET, Vector3(0, 0.05, 0))
 	var near := _npc(RIFLE, Vector3(12, 0.05, 0))
 	var far := _npc(RIFLE, Vector3(-100, 0.05, 0))

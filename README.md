@@ -3,7 +3,7 @@
 FPS táctico militar semirrealista para un jugador, completamente offline, hecho con **Godot 4.5 + GDScript**.
 Región ficticia, escuadrón de NPC autónomos, misiones rejugables con semillas reproducibles.
 
-> Estado: **M3 — Arquitectura base de NPC** (build de desarrollo `0.3.0-m3`).
+> Estado: **M4 — Percepción y navegación de NPC** (build de desarrollo `0.4.0-m4`).
 > Lo que existe hoy y lo que falta está en [PROJECT_STATE.md](PROJECT_STATE.md).
 
 ## Requisitos

@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.4.0-m4] — 2026-12-02
+### Añadido
+- **Vista de NPC**: detección gradual con línea de visión (los muros la bloquean), cono de visión con periferia, alcance
+  diurno de 120 m; influyen la distancia, la postura (tumbado es mucho más difícil de ver), el movimiento, la
+  experiencia y si ya están alerta. Sospecha → investigan; confirmación → combaten y avisan por radio.
+- **Oído de NPC**: pasos según velocidad y postura, disparos audibles en todo el mapa, muros que amortiguan.
+- **Supresión**: las balas que pasan cerca estresan a los NPC y revelan la dirección aproximada del tirador.
+- **Navegación** con malla horneada en el generador del mapa; búsqueda en la última posición conocida (3 puntos).
+- Cadáveres de aliados generan sospecha. La depuración F4 muestra el % de detección.
+- **Mapa**: el puesto enemigo es ahora un recinto amurallado con tres entradas y sacos terreros (escenario de sigilo).
+- ADR-0012. 16 pruebas nuevas (129 en total).
+
+### Cambiado
+- Los NPC sólo atacan si tienen línea de tiro; si no, se acercan a investigar en lugar de disparar contra un muro.
+- Capturas con `--fixed-fps 60` para que la simulación no se adelante con render por software.
+
 ## [0.3.0-m3] — 2026-12-02
 ### Añadido
 - **NPC** (`NpcAgent`): cuerpo humanoide con zonas de impacto, salud por zonas, arma con la misma balística que el

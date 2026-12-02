@@ -11,7 +11,7 @@
 | **Rendimiento** | `--benchmark` / `tools/benchmark.sh` | **Sólo en la máquina objetivo** |
 | **Manual** | Sensaciones, diversión, legibilidad | Usuario, checklist §3 |
 
-## 2. Cobertura automatizada actual (M3) — 113 pruebas
+## 2. Cobertura automatizada actual (M4) — 129 pruebas
 - `test_movement_math` (5): aceleración gradual, alcanzar objetivo, frenado, inversión, conservar velocidad vertical.
 - `test_movement_config` (7): orden de velocidades, carrera sólo de pie, multiplicadores direccionales, penalización por carga, altura de ojos, ruido de pasos, recurso por defecto.
 - `test_stamina` (7): gasto, agotamiento y recuperación (tiempo esperado), retardo, regeneración por postura y movimiento, coste de salto, multiplicador.
@@ -26,6 +26,10 @@
 - `test_combat` (16, física): equipo inicial y carga, disparo apuntado al torso, disparo a la cabeza derriba, automático gasta munición y sube el retroceso con recuperación parcial, recarga por intención, no disparar corriendo, apuntar hace zoom y ralentiza, penetración madera sí/hormigón no, caída de bala a 300 m, DMR más letal, puerta, armero y caja, sangrado + vendaje, pierna herida ralentiza, caída de 8 m hiere pero no mata, muerte desactiva al jugador.
 
 - `test_ai_core` (7): tabla de facciones simétrica, memoria con certeza que decae y olvida, estado emocional, histéresis del cerebro, identidades (experiencia → reacción/puntería), relaciones.
+- `test_perception` (12, física): ve al jugador al descubierto (no al instante, confirmado <4 s a 25 m), un muro bloquea la vista, no ve a su espalda, tumbado a 70 m mucho más difícil que de pie, oye correr a 20 m pero no el paso lento, los pasos reales del jugador llegan al NPC, un muro amortigua los pasos, oye un disparo a 150 m e investiga, una bala cercana suprime (y a 19 m no), busca en la última posición conocida sin saber la nueva, un cadáver aliado es sospechoso, navega rodeando un muro.
+- `test_perception_model` (2): factores de la ganancia de detección (distancia, postura, movimiento, periferia, espalda, alcance, alerta, experiencia), modelo de oído.
+- `test_ai_core` incluye además: la memoria conserva un avistamiento reciente frente a una pista vaga.
+- `test_scenes` incluye además: el puesto no detecta al jugador en el spawn en 12 s y sus NPC usan la malla de navegación.
 - `test_npc` (11, física): el NPC se construye solo, patrulla su ruta, no es omnisciente (ignora al jugador sin estímulos), recibir un disparo revela al tirador y avisa a aliados cercanos pero no lejanos, ataca y hiere al jugador, se cubre tras un muro, huye con la moral rota, la muerte de un aliado baja la moral, recarga al vaciar, una fuente neutral no es amenaza, zonas del jugador por altura.
 
 ## 3. Pruebas manuales pendientes (M1) — requieren al usuario
@@ -67,9 +71,19 @@
 | M3-06 | Rendimiento con los 4 NPC en combate (F3) | Sin caídas apreciables en la GTX 1650 |
 | M3-07 | ¿Es interesante el combate contra la IA? | Opinión del usuario: demasiado fácil/difícil, qué se siente falso |
 
-## 6. Regresión
+## 6. Pruebas manuales pendientes (M4) — requieren al usuario
+| # | Prueba | Criterio |
+|---|---|---|
+| M4-01 | Acercarse al puesto agachado/tumbado por la entrada oeste con F4 | La detección sube despacio; tumbado y quieto cuesta mucho que te vean |
+| M4-02 | Correr junto al muro exterior | Te oyen y vienen a mirar, pero no saben exactamente dónde estás |
+| M4-03 | Disparar desde lejos y cambiar de posición | Investigan la posición antigua, revisan alrededor y desisten |
+| M4-04 | Observar desde la escalera exterior (asoma la cabeza sobre el muro) | Pueden verte si te quedas mucho tiempo |
+| M4-05 | Patrullas y búsquedas | Rodean contenedores y muros sin atascarse |
+| M4-06 | ¿Es justo el sigilo? | Opinión del usuario: detección demasiado rápida o lenta, qué se siente injusto |
+
+## 7. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.
 
-## 7. Capturas de referencia (render por software)
-`docs/screenshots/m1_*.jpg`, `m2_*.jpg` y `m3_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
+## 8. Capturas de referencia (render por software)
+`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg` y `m4_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
 composición/HUD, **no** representan la calidad ni el rendimiento en GPU real.

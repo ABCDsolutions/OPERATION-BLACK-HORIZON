@@ -38,16 +38,24 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 
 ## Pendiente inmediato (necesita al usuario, en la máquina objetivo)
 - [ ] [Performance] Ejecutar `tools/benchmark.sh` en la GTX 1650 y registrar resultados en PROJECT_STATE.md → confirmar o cambiar ADR-0002
-- [ ] [QA] Prueba manual de movimiento (TEST_PLAN §3), combate (§4) y NPC (§5); ajustar `.tres`
+- [ ] [QA] Prueba manual de movimiento (TEST_PLAN §3), combate (§4), NPC (§5) y sigilo (§6); ajustar `.tres`
 
-## Siguiente: M4 — Percepción y navegación
-- [ ] [Architect] ADR de percepción (presupuesto de rayos, ticks escalonados, bus de ruido local del mapa)
-- [ ] [AI] `VisionSensor`: cono por postura, distancia, oclusión, detección gradual (sospecha → confirmado) → `Stimulus.SIGHT`
-- [ ] [AI] `HearingSensor`: `footstep`/`gunshot` atenuados por distancia y oclusión → `Stimulus.SOUND`
-- [ ] [AI] `NavigationAgent3D` + NavMesh del campo de pruebas; sustituir la locomoción directa
-- [ ] [AI] Búsqueda en la última posición conocida; puntos de cobertura pre-marcados
-- [ ] [Level] Escenario de sigilo en el campo de pruebas
-- [ ] [QA] Escenarios: no detecta tras un muro, oye carrera a 20 m pero no paso lento, busca en la última posición
+## Hecho (M4)
+- [x] [Architect] ADR-0012 percepción y navegación
+- [x] [AI] `VisionSensor`: cono, periferia, distancia, oclusión, detección gradual por postura/movimiento/experiencia/alerta
+- [x] [AI] Oído con `NoiseEvents`: pasos, disparos, muros que amortiguan; supresión por balas cercanas
+- [x] [AI] `NavigationAgent3D` + malla horneada en el generador; locomoción directa como respaldo
+- [x] [AI] Búsqueda en la última posición conocida con 3 puntos; cadáveres aliados generan sospecha
+- [x] [AI] Atacar sólo con línea de tiro; si no, acercarse a investigar
+- [x] [Level] Puesto enemigo amurallado (escenario de sigilo) y sacos terreros
+- [x] [QA] 16 pruebas nuevas (12 de percepción en escena, 2 de modelo, 1 de memoria, 1 del mapa)
+
+## Siguiente: M5 — Escuadrón aliado, comunicaciones y órdenes
+- [ ] [Architect] ADR de órdenes y escuadrón (órdenes como consideraciones de utilidad, no sustituyen el cerebro)
+- [ ] [AI] Compañeros Horizon (Ivek, Ferreira, Okafor) siguiendo en formación; cubrir sectores; devolver fuego
+- [ ] [AI] Callouts tipados (contacto, recargando, herido) con texto en HUD
+- [ ] [UI] Menú radial de órdenes: seguir, mantener, mover a, cubrir sector, formación, ROE, reagrupar
+- [ ] [QA] Escenarios: el compañero se cubre aunque tenga orden de seguir; mantener posición; ROE no disparar
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
@@ -56,8 +64,9 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [ ] Aviso interno de Jolt "job system exceeded the maximum number of jobs" aparece una vez por ejecución de la suite headless (4 núcleos, no en el juego normal) — no afecta a resultados; vigilar
 - [ ] UI construida por código; migrar a escenas/tema cuando haya diseño visual definitivo (M11)
 - [ ] Zonas del jugador por altura del impacto (sin brazos); suficiente hasta tener modelo de cuerpo (M11)
-- [ ] NPC sin navegación: locomoción directa, pueden atascarse en geometría compleja (M4)
-- [ ] Los NPC no ven ni oyen (M4); sin voces/callouts (M5); caen con una animación simple sin ragdoll
+- [ ] Los NPC no abren puertas: interiores con puertas cerradas no son navegables para ellos
+- [ ] Percepción sin luz/noche ni vegetación (M9); sin voces/callouts (M5); caen con una animación simple sin ragdoll
+- [ ] Los NPC reconocen los ruidos de aliados sin verlos (simplificación)
 - [ ] Modelos de armas greybox y sin manos; animación procedural sin esqueleto (M11)
 - [ ] Mira telescópica como superposición 2D (sin imagen ampliada real con paralaje)
 - [ ] Sonidos sintetizados provisionales; sin oclusión ni reverberación de entorno (M11)

@@ -24,6 +24,8 @@ func score(npc: NpcAgent, now: float) -> float:
 	s += 0.35 * (1.0 - npc.health.ratio())
 	if npc.recently_damaged(3.0):
 		s += 0.25
+	elif npc.recently_suppressed(2.0):
+		s += 0.15
 	if npc.weapon_state.is_reloading:
 		s += 0.2
 	return clampf(s, 0.0, 1.0)

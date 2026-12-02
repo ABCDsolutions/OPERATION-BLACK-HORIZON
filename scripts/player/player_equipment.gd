@@ -218,6 +218,9 @@ func _fire_one() -> void:
 	_pending_recovery += v * d.recoil_recovery
 	bloom += d.shot_bloom
 	weapon.on_fired(v / maxf(d.recoil_vertical, 0.01))
+	var end: Vector3 = hits[-1].position if not hits.is_empty() else cam.global_position + dir * minf(d.max_range, 400.0)
+	NoiseEvents.bullet(_player, cam.global_position, end)
+	NoiseEvents.gunshot(_player)
 	gunshot.emit(cam.global_position, 1.0)
 
 
@@ -297,6 +300,7 @@ func _on_landed(impact_speed: float) -> void:
 
 
 func _on_footstep(world_position: Vector3, loudness: float) -> void:
+	NoiseEvents.footstep(_player, world_position, loudness)
 	if _foot_audio == null or not _foot_audio.is_inside_tree():
 		return
 	_foot_audio.stream = FOOTSTEPS[rng.randi() % FOOTSTEPS.size()]

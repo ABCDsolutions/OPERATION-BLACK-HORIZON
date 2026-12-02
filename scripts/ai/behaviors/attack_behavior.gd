@@ -17,6 +17,10 @@ func score(npc: NpcAgent, now: float) -> float:
 	var t := npc.threat(now)
 	if t == null or t.certainty < 0.5 or t.age(now) > 4.0 or not npc.can_fight():
 		return 0.0
+	# Nothing to shoot at from here (e.g. a radio report behind a wall):
+	# better go and look, unless being shot at right now.
+	if not npc.recently_damaged(3.0) and not npc.has_clear_shot(t.position + Vector3.UP * t.aim_height):
+		return 0.0
 	var id := npc.identity
 	var s := 0.45 + 0.3 * id.aggression + 0.2 * t.certainty
 	s -= 0.35 * npc.emotion.stress * id.caution
@@ -35,7 +39,7 @@ func tick(npc: NpcAgent, delta: float) -> void:
 	if t == null:
 		npc.pull_trigger(delta, false, Vector3.ZERO)
 		return
-	var aim_point := t.position + Vector3.UP * 1.1
+	var aim_point := t.position + Vector3.UP * t.aim_height
 	npc.look_at_point(t.position)
 	if npc.weapon_state.is_reloading:
 		set_phase(RELOAD)

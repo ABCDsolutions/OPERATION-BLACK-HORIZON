@@ -89,11 +89,16 @@ Fuera de alcance inicial: vehículos, multijugador, mundo abierto extenso.
 F con mensaje contextual a ≤2.2 m: puertas con bisagra (se abren alejándose de ti, las balas las atraviesan),
 cajas de munición, armeros. Base `prompt()/interact()` lista para objetos de misión (M6).
 
-### 3.7 Enemigos (base) [implementado — M3; percepción en M4]
-Puesto enemigo de la facción Dorrak en el campo de pruebas (4 NPC: veterano, fusilero, recluta, tirador; dos patrullan).
-Al recibir disparos estiman de dónde vienen (con error), avisan por radio a aliados a ≤45 m, buscan cobertura, disparan
-asomándose, recargan y huyen si la moral se rompe. La experiencia mejora reacción y puntería. Todavía **no ven ni oyen**:
-si no disparas, no saben que estás ahí (M4). El ajuste de dificultad y si el combate es divertido: prueba manual pendiente.
+### 3.7 Enemigos y sigilo [implementado — M3/M4]
+Puesto enemigo amurallado (muros de 2,4 m con entradas al sur, oeste y norte) con 4 milicianos Dorrak; dos patrullan.
+- **Te ven** de forma gradual: depende de la distancia, de si estás en su campo de visión, de tu postura (tumbado es mucho
+  más difícil de ver), de si te mueves y de su experiencia. Primero sospechan y se acercan a mirar; al confirmarte,
+  avisan por radio y combaten. Los muros bloquean la vista.
+- **Te oyen**: correr se oye a 30 m, el paso lento casi nada; las paredes amortiguan. Los disparos se oyen en todo el mapa
+  y atraen a investigar. Una bala que pasa cerca los estresa (supresión).
+- Si rompes el contacto, buscan en tu última posición conocida y acaban desistiendo.
+- Al recibir disparos estiman de dónde vienen, se cubren, disparan asomándose, recargan y huyen si se rompe la moral.
+- Ajuste de dificultad y si el sigilo es divertido: **prueba manual pendiente**.
 
 ## 4. Escuadrón y órdenes [diseño, no implementado — M5]
 Menú radial (mantener tecla): seguir, mantener posición, moverse a, cubrir sector, formación (columna, cuña, línea),

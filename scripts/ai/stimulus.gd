@@ -1,7 +1,7 @@
 class_name Stimulus
 extends RefCounted
 ## Something an NPC became aware of. NPCs only ever learn about the world
-## through stimuli (M3: damage and radio; M4 adds sight and hearing).
+## through stimuli: sight, hearing, damage, radio, a comrade down.
 
 enum Kind { SIGHT, SOUND, DAMAGE, RADIO, ALLY_DOWN }
 
@@ -13,6 +13,8 @@ var certainty := 0.5
 ## Who caused it, if known. Weak reference: may have been freed.
 var source: WeakRef
 var source_faction := -1
+## Height above [member position] to aim at (centre of mass if seen).
+var aim_height := 1.1
 
 
 static func make(k: Kind, pos: Vector3, cert: float, src: Node = null) -> Stimulus:

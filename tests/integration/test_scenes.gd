@@ -33,6 +33,21 @@ func _load_range() -> Node3D:
 	return scene
 
 
+func test_enemy_post_quiet_at_spawn() -> void:
+	# The compound walls hide the player at spawn: the post keeps patrolling
+	# (and its NPCs path with the navmesh) instead of opening fire.
+	var scene := await _load_range()
+	var npcs := tree.get_nodes_in_group("npc")
+	await physics_frames(60 * 12)
+	for n in npcs:
+		var agent := n as NpcAgent
+		assert_true(agent.uses_navigation(), agent.name + " uses the navmesh")
+		assert_true(agent.threat(agent.clock) == null, agent.name + " has not detected the player at spawn")
+	assert_eq(tree.get_first_node_in_group("player").get("alive"), true)
+	scene.queue_free()
+	await tree.process_frame
+
+
 func test_range_layout() -> void:
 	var scene := await _load_range()
 	assert_true(scene.has_node("PlayerSpawn"))
@@ -52,6 +67,8 @@ func test_range_layout() -> void:
 		if agent.patrol_route != null:
 			patrolling += 1
 	assert_eq(patrolling, 2, "two NPCs patrol")
+	var nav := scene.get_node("Navigation") as NavigationRegion3D
+	assert_gt(nav.navigation_mesh.get_polygon_count(), 100, "baked navmesh")
 	var player := scene.get_node("Player") as PlayerController
 	await physics_frames(30)
 	assert_true(player.is_on_floor(), "player lands on range ground")

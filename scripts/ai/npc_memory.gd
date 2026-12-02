@@ -9,6 +9,7 @@ class Contact:
 	var certainty := 0.0
 	var last_update := 0.0
 	var hostile := false
+	var aim_height := 1.1
 	var source: WeakRef
 
 	func age(now: float) -> float:
@@ -28,7 +29,12 @@ func remember(stim: Stimulus, now: float, my_faction: int) -> Contact:
 		c = Contact.new()
 		c.key = k
 		contacts[k] = c
-	c.position = stim.position
+	# A vague cue (a footstep) must not overwrite a fresher, surer fix
+	# (seeing the target) with its error-laden position.
+	var keep_position := c.certainty > stim.certainty and c.age(now) < 1.0
+	if not keep_position:
+		c.position = stim.position
+		c.aim_height = stim.aim_height
 	c.certainty = maxf(c.certainty, stim.certainty)
 	c.last_update = now
 	c.source = stim.source

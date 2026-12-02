@@ -17,6 +17,8 @@ const WEAPONS := [
 
 var scene_root: Node3D
 var mats := {}
+## [CollisionShape3D, Mesh] pairs whose faces feed the navmesh bake.
+var nav_sources: Array = []
 
 
 func _initialize() -> void:
@@ -38,6 +40,7 @@ func _initialize() -> void:
 	_enemy_post()
 	_spawn_and_ui()
 	_benchmark_path()
+	_navigation()
 
 	var packed := PackedScene.new()
 	var err := packed.pack(scene_root)
@@ -158,6 +161,9 @@ func box(name: String, size: Vector3, pos: Vector3, mat: String, parent: Node = 
 		shape.size = size
 		cs.shape = shape
 		body.add_child(cs)
+		var nav_mesh := BoxMesh.new()
+		nav_mesh.size = size
+		nav_sources.append([cs, nav_mesh])
 	_own(body, parent)
 	return body
 
@@ -184,6 +190,7 @@ func wedge(name: String, width: float, rise: float, run: float, base_center: Vec
 	cs.shape = mesh.create_convex_shape()
 	cs.rotation_degrees = Vector3(0, -90, 0)
 	body.add_child(cs)
+	nav_sources.append([cs, mesh])
 	_own(body, parent)
 	return body
 
@@ -451,9 +458,28 @@ func _shooting_gallery() -> void:
 
 
 func _enemy_post() -> void:
-	# Dorrak militia guarding the container yard. M3 NPCs have no senses yet:
-	# they react when shot at and alert each other by radio.
+	# Dorrak militia guarding the container yard inside a walled compound
+	# (2.4 m blast walls hide the yard from the rest of the range; gaps to
+	# the south, west and north are the ways in). Stealth scenario for M4.
 	var g := group("EnemyPost", Vector3(35, 0, -45))
+	var half := 17.0
+	var wall_h := 2.4
+	var gap := 4.0
+	# South wall, gap at x = +8
+	_compound_wall(g, "WallS", Vector3(-half, 0, half), Vector3(8 - gap * 0.5, 0, half), wall_h)
+	_compound_wall(g, "WallS2", Vector3(8 + gap * 0.5, 0, half), Vector3(half, 0, half), wall_h)
+	# West wall, gap at z = 0
+	_compound_wall(g, "WallW", Vector3(-half, 0, -half), Vector3(-half, 0, -gap * 0.5), wall_h)
+	_compound_wall(g, "WallW2", Vector3(-half, 0, gap * 0.5), Vector3(-half, 0, half), wall_h)
+	# North wall, gap at x = -6
+	_compound_wall(g, "WallN", Vector3(-half, 0, -half), Vector3(-6 - gap * 0.5, 0, -half), wall_h)
+	_compound_wall(g, "WallN2", Vector3(-6 + gap * 0.5, 0, -half), Vector3(half, 0, -half), wall_h)
+	# East wall, solid
+	_compound_wall(g, "WallE", Vector3(half, 0, -half), Vector3(half, 0, half), wall_h)
+	# Low sandbag cover outside the south gap and inside the yard
+	box("SandbagsS", Vector3(3.0, 1.0, 0.8), Vector3(2, 0.5, half + 6), "wall", g)
+	box("SandbagsW", Vector3(0.8, 1.0, 3.0), Vector3(-half - 7, 0.5, -5), "wall", g)
+	box("SandbagsIn", Vector3(3.0, 1.0, 0.8), Vector3(6, 0.5, 6), "wall", g)
 	var routes := {
 		"RouteA": [Vector3(-12, 0, -8), Vector3(12, 0, -8), Vector3(12, 0, 10), Vector3(-12, 0, 10)],
 		"RouteB": [Vector3(-14, 0, 2), Vector3(-14, 0, 14), Vector3(4, 0, 14)],
@@ -485,6 +511,49 @@ func _enemy_post() -> void:
 		if s[3] != "":
 			npc.set("patrol_route", g.get_node(s[3]))
 	label3d("PUESTO ENEMIGO (F4: depurar IA)", Vector3(0, 7.5, 0), g, 48)
+
+
+## Straight wall from [param a] to [param b] (both on the ground, axis-aligned).
+func _compound_wall(g: Node3D, name: String, a: Vector3, b: Vector3, h: float) -> void:
+	var t := 0.6
+	var mid := (a + b) * 0.5
+	var size := Vector3(absf(b.x - a.x) + t, h, t) if absf(b.x - a.x) > absf(b.z - a.z) else Vector3(t, h, absf(b.z - a.z) + t)
+	box(name, size, mid + Vector3(0, h * 0.5, 0), "concrete", g)
+
+
+## Bakes the NPC navmesh from the static colliders recorded while building.
+## Done here (not at runtime) so the map loads instantly and diffs show
+## when walkable space changes.
+func _navigation() -> void:
+	var nm := NavigationMesh.new()
+	nm.cell_size = 0.25
+	nm.cell_height = 0.25
+	nm.agent_radius = 0.5
+	nm.agent_height = 1.75
+	nm.agent_max_climb = 0.25
+	nm.agent_max_slope = 46.0
+	nm.region_min_size = 4.0
+	var src := NavigationMeshSourceGeometryData3D.new()
+	for e: Array in nav_sources:
+		var cs: CollisionShape3D = e[0]
+		var mesh: Mesh = e[1]
+		src.add_faces(mesh.get_faces(), _xform_in_scene(cs))
+	NavigationServer3D.bake_from_source_geometry_data(nm, src)
+	var region := NavigationRegion3D.new()
+	region.name = "Navigation"
+	region.navigation_mesh = nm
+	_own(region)
+	print("navmesh: %d vertices, %d polygons" % [nm.get_vertices().size(), nm.get_polygon_count()])
+
+
+func _xform_in_scene(n: Node3D) -> Transform3D:
+	var t := n.transform
+	var p := n.get_parent()
+	while p and p != scene_root:
+		if p is Node3D:
+			t = (p as Node3D).transform * t
+		p = p.get_parent()
+	return t
 
 
 func _spawn_and_ui() -> void:

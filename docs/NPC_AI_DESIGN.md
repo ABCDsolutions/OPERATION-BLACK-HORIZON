@@ -1,7 +1,7 @@
 # Diseño de IA de NPC
 
-> **Estado:** la arquitectura base (M3) está **implementada** (ver §0 y ADR-0011). Percepción y navegación (M4),
-> escuadrón y órdenes (M5), civiles y el resto de §4–§7: **(diseño, no implementado)**. Arquitectura: ADR-0007.
+> **Estado:** arquitectura base (M3) y percepción/navegación (M4) **implementadas** (ver §0, §4, ADR-0011 y ADR-0012).
+> Escuadrón y órdenes (M5), civiles y el resto de §5–§7: **(diseño, no implementado)**. Arquitectura: ADR-0007.
 
 ## 0. Implementado en M3
 | Pieza | Archivo | Qué hace hoy |
@@ -15,9 +15,11 @@
 | `UtilityBrain` | `scripts/ai/utility_brain.gd` | Elige la conducta de mayor utilidad con histéresis 0.12, cada 0.3 s desfasado |
 | Conductas | `scripts/ai/behaviors/` | Patrullar, Vigilar, Investigar, Cubrirse, Atacar (apuntar/disparar/pausa/recargar), Huir |
 | `CoverFinder` | `scripts/ai/cover_finder.gd` | Muestreo en anillos 3–13 m; cubierto = rayo bloqueado desde altura agachado hacia la amenaza |
-| Depuración | F4 en juego, `--ai-debug` en capturas | Etiqueta sobre cada NPC: conducta, fase, utilidades, estrés/moral, contactos |
-
-Sin sensores aún: un NPC sólo reacciona a recibir disparos, a la radio de aliados en 45 m o a la muerte de un aliado.
+| Depuración | F4 en juego, `--ai-debug` en capturas | Etiqueta sobre cada NPC: conducta, utilidades, estrés/moral, % de detección, contactos |
+| `PerceptionConfig` | `scripts/ai/perception_config.gd`, `resources/ai/default_perception.tres` | Toda la afinación de vista y oído (M4) |
+| `VisionSensor` | `scripts/ai/vision_sensor.gd` | Detección gradual con línea de visión (M4) |
+| `NoiseEvents` | `scripts/ai/noise_events.gd` | Pasos, disparos y balas cercanas llegan a los NPC de la escena (M4) |
+| Navegación | `NavigationAgent3D` en `NpcAgent` | Sigue la malla del mapa si existe (M4) |
 
 ## 1. Objetivos
 - NPC creíbles y **no omniscientes**: sólo saben lo que han percibido, recordado o les han comunicado.
@@ -54,12 +56,16 @@ alto peso**, no sustituyen el cerebro: un compañero bajo fuego directo puede re
 | `Comms` | Mensajes tipados entre NPC (contacto, recargando, herido, moviéndome…) con latencia y alcance (voz/radio) |
 | `FactionRelations` | Tabla facción×facción (hostil/neutral/aliado) + modificadores dinámicos (civiles) |
 
-## 4. Percepción (M4)
-- Nada de `get_nodes_in_group("player")` para decidir: los sensores son la única vía de conocimiento.
-- Visión: actualización escalonada (no todos los NPC el mismo frame), presupuesto de raycasts por frame.
-- Detección gradual: barra interna 0→1 según distancia, postura del objetivo, movimiento, luz, clima. Umbrales: *sospecha*
-  (investigar) y *confirmado* (combate).
-- Oído: el bus de ruido será una utilidad local del mapa (`NoiseEmitter`/`NoiseListener`), no un autoload, salvo ADR.
+## 4. Percepción [implementado — M4, ADR-0012]
+- Los grupos sólo enumeran candidatos; lo que el NPC sabe lo deciden los rayos y la ganancia de detección.
+- Visión cada 0.2–0.45 s por NPC, desfasada. Cono de 110° (periferia hasta 180° a ¼ de velocidad), alcance 120 m de día.
+- Detección gradual 0→1: más rápida cerca, de frente, con el objetivo de pie y moviéndose, y si el NPC ya está alerta
+  o es veterano. **Sospecha** (≥0.35) → investigar; **confirmado** (1.0) → combate y aviso por radio.
+  Referencias medidas en pruebas: de pie y quieto a 25 m, confirmado en <4 s; tumbado a 70 m, ni siquiera sospecha en 3 s.
+- Oído: carrera a 30 m, trote ~16 m, paso lento 6 m, agachado 4–7 m, tumbado 3 m; un muro reduce a la mitad. Disparos a
+  250 m. Una bala a ≤2 m suprime. Las pistas de oído son inexactas (error ∝ distancia).
+- Búsqueda: van a la última posición conocida y revisan 3 puntos cercanos antes de olvidar.
+- **(diseño, no implementado)**: luz/noche y clima (M9), vegetación que oculta, ruido de NPC aliados del jugador (M5).
 
 ## 5. Escuadrón aliado (M5)
 - Conductas: seguir en formación, cubrir sectores automáticamente, avisar contactos (voz + marcador opcional),

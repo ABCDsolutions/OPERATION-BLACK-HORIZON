@@ -114,3 +114,16 @@ func test_identities_load_and_differ() -> void:
 	var ivek := load("res://resources/npc/horizon_ivek.tres") as NpcIdentity
 	assert_eq(ivek.faction, Factions.Id.HORIZON)
 	assert_gt(ivek.relationship_with("horizon_okafor"), 0.0)
+
+
+func test_memory_keeps_sharp_fix_over_vague_cue() -> void:
+	var m := NpcMemory.new()
+	var src := Node.new()
+	var seen := Stimulus.make(Stimulus.Kind.SIGHT, Vector3(10, 0, 0), 1.0, src)
+	m.remember(seen, 0.0, Factions.Id.DORRAK)
+	var heard := Stimulus.make(Stimulus.Kind.SOUND, Vector3(14, 0, 3), 0.3, src)
+	var c := m.remember(heard, 0.5, Factions.Id.DORRAK)
+	assert_eq(c.position, Vector3(10, 0, 0), "fresh sighting kept")
+	c = m.remember(heard, 3.0, Factions.Id.DORRAK)
+	assert_eq(c.position, Vector3(14, 0, 3), "old sighting replaced by newer cue")
+	src.free()

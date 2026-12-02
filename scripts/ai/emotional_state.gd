@@ -24,6 +24,11 @@ func on_threat(identity: NpcIdentity) -> void:
 	stress = minf(stress + 0.15 * lerpf(1.2, 0.6, identity.discipline), 1.0)
 
 
+## A bullet cracked close by.
+func on_suppressed(identity: NpcIdentity) -> void:
+	stress = minf(stress + 0.1 * lerpf(1.3, 0.6, identity.discipline), 1.0)
+
+
 func on_ally_down(identity: NpcIdentity) -> void:
 	stress = minf(stress + 0.3, 1.0)
 	morale = maxf(morale - 0.22 * lerpf(0.7, 1.3, identity.loyalty) * lerpf(1.2, 0.7, identity.discipline), 0.0)

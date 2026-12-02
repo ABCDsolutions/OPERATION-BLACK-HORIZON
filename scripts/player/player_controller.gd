@@ -168,6 +168,11 @@ func request_stance(new_stance: int) -> bool:
 	return true
 
 
+## How tall the player appears to NPC eyes (m): standing, crouched or prone.
+func perception_height() -> float:
+	return current_height
+
+
 ## True if a capsule of [param height] fits at the current position.
 func has_room_for(height: float) -> bool:
 	var space := get_world_3d().direct_space_state
