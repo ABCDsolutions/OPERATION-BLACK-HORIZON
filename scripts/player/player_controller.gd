@@ -29,6 +29,15 @@ var walk_mode := false
 var is_sprinting := false
 var current_height := 1.8
 var lean_amount := 0.0
+## Modifiers written each frame by PlayerEquipment (injuries, aiming...).
+var speed_multiplier := 1.0
+var sprint_allowed := true
+var fov_multiplier := 1.0
+var look_multiplier := 1.0
+var alive := true
+## Optional sibling systems driven after locomotion each physics frame.
+var equipment: PlayerEquipment
+var _look_delta_accum := Vector2.ZERO
 
 var _pitch_deg := 0.0
 var _stride_accum := 0.0
@@ -48,6 +57,7 @@ func _ready() -> void:
 	current_height = config.get_height(stance)
 	_apply_height(current_height)
 	camera.fov = GameSettings.fov
+	equipment = get_node_or_null("Equipment") as PlayerEquipment
 	if input_enabled:
 		capture_mouse(true)
 
@@ -59,13 +69,36 @@ func capture_mouse(captured: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not input_enabled:
+	if not input_enabled or not alive:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var rel: Vector2 = event.screen_relative * GameSettings.mouse_sensitivity
+		var rel: Vector2 = event.screen_relative * GameSettings.mouse_sensitivity * look_multiplier
 		if GameSettings.invert_y:
 			rel.y = -rel.y
 		look(rel)
+		_look_delta_accum += rel
+
+
+## Mouse look accumulated since the last call (used for weapon sway).
+func consume_look_delta() -> Vector2:
+	var d := _look_delta_accum
+	_look_delta_accum = Vector2.ZERO
+	return d
+
+
+## A bullet hit the player's capsule: pick the zone from the hit height.
+func on_bullet_hit(hit: Dictionary) -> void:
+	if equipment == null or equipment.health == null:
+		return
+	var h: float = (hit.position as Vector3).y - global_position.y
+	var zone := HealthComponent.Zone.TORSO
+	if h > current_height - 0.25:
+		zone = HealthComponent.Zone.HEAD
+	elif h < current_height * 0.45:
+		zone = HealthComponent.Zone.LEGS
+	var src: Node = hit.get("source")
+	equipment.health.attacked.emit(src, hit.position, Vector3.ZERO)
+	equipment.health.apply_damage(hit.damage, zone, hit.position)
 
 
 ## Rotates the view. [param delta_deg]: x = yaw right, y = pitch down.
@@ -87,14 +120,18 @@ func _pitch_limits() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
-	if input_enabled:
+	if input_enabled and alive:
 		intent.read_from_input()
+	if not alive:
+		intent.reset()
 	_handle_stance_requests()
 	_update_sprint_state()
 	_update_horizontal(delta)
 	_update_vertical(delta)
 	move_and_slide()
 	_after_move(delta)
+	if equipment:
+		equipment.physics_step(delta)
 	intent.clear_triggers()
 
 
@@ -159,6 +196,7 @@ func _update_sprint_state() -> void:
 		intent.sprint
 		and stance == Stance.STAND
 		and stamina.can_sprint()
+		and sprint_allowed
 		and intent.move.y < -0.5
 		and is_on_floor()
 	)
@@ -173,6 +211,7 @@ func target_velocity() -> Vector3:
 	var speed := config.base_speed(stance, walk_mode, is_sprinting)
 	speed *= config.directional_multiplier(move)
 	speed *= config.load_speed_multiplier()
+	speed *= speed_multiplier
 	if stamina.is_exhausted:
 		speed *= config.exhausted_multiplier
 	var dir := global_transform.basis * Vector3(move.x, 0.0, move.y)
@@ -257,7 +296,7 @@ func _update_lean(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var h_speed := MovementMath.horizontal_speed(velocity)
-	var target_fov := GameSettings.fov + (4.0 if is_sprinting and h_speed > 3.0 else 0.0)
+	var target_fov := GameSettings.fov * fov_multiplier + (4.0 if is_sprinting and h_speed > 3.0 else 0.0)
 	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-8.0 * delta))
 
 	var bob := Vector3.ZERO

@@ -12,6 +12,16 @@ var _stance_label: Label
 var _debug_label: Label
 var _crosshair: Control
 var _debug_visible := false
+var _weapon_label: Label
+var _message_label: Label
+var _prompt_label: Label
+var _status_label: Label
+var _vignette: ColorRect
+var _death_label: Label
+var _scope: Control
+var _message_time := 0.0
+var _hurt := 0.0
+var _last_health := 100.0
 
 
 func _ready() -> void:
@@ -66,6 +76,92 @@ func _build() -> void:
 	_debug_label.position = Vector2(16, 16)
 	root.add_child(_debug_label)
 
+	_weapon_label = _make_label(17, Color(0.9, 0.9, 0.85, 0.8))
+	_weapon_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_weapon_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_weapon_label.position = Vector2(-32, -88)
+	root.add_child(_weapon_label)
+
+	_prompt_label = _make_label(18, Color(1, 1, 1, 0.9))
+	_prompt_label.set_anchors_preset(Control.PRESET_CENTER)
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_label.position = Vector2(-200, 40)
+	_prompt_label.size = Vector2(400, 30)
+	root.add_child(_prompt_label)
+
+	_message_label = _make_label(18, Color(0.95, 0.9, 0.75))
+	_message_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message_label.position = Vector2(-400, -130)
+	_message_label.size = Vector2(800, 30)
+	root.add_child(_message_label)
+
+	_status_label = _make_label(17, Color(1.0, 0.45, 0.35))
+	_status_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_status_label.position = Vector2(32, -96)
+	root.add_child(_status_label)
+
+	_vignette = ColorRect.new()
+	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = VIGNETTE_SHADER
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	_vignette.material = sm
+	root.add_child(_vignette)
+	root.move_child(_vignette, 0)
+
+	_scope = Control.new()
+	_scope.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_scope.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scope.visible = false
+	_scope.draw.connect(_draw_scope)
+	root.add_child(_scope)
+	root.move_child(_scope, 1)
+
+	_death_label = _make_label(40, Color(0.9, 0.3, 0.25))
+	_death_label.set_anchors_preset(Control.PRESET_CENTER)
+	_death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_death_label.position = Vector2(-400, -60)
+	_death_label.size = Vector2(800, 120)
+	_death_label.text = "HAS CAÍDO\n[Esc] Reiniciar"
+	_death_label.visible = false
+	root.add_child(_death_label)
+
+	if player and player.equipment:
+		player.equipment.message.connect(show_message)
+		player.equipment.player_died.connect(func() -> void: _death_label.visible = true)
+
+
+## Magnified optic: dark surround, thin reticle with a stadia post.
+func _draw_scope() -> void:
+	var sz := _scope.size
+	var c := sz * 0.5
+	var r := sz.y * 0.44
+	var black := Color(0.02, 0.02, 0.02)
+	# Surround: big ring + side panels.
+	_scope.draw_arc(c, r + sz.x * 0.5, 0.0, TAU, 96, black, sz.x, true)
+	_scope.draw_rect(Rect2(0, 0, c.x - r, sz.y), black)
+	_scope.draw_rect(Rect2(c.x + r, 0, sz.x - c.x - r, sz.y), black)
+	_scope.draw_arc(c, r, 0.0, TAU, 96, Color(0, 0, 0, 0.8), 6.0, true)
+	var line := Color(0.05, 0.05, 0.05, 0.9)
+	_scope.draw_line(Vector2(c.x - r, c.y), Vector2(c.x - 18, c.y), line, 2.0)
+	_scope.draw_line(Vector2(c.x + 18, c.y), Vector2(c.x + r, c.y), line, 2.0)
+	_scope.draw_line(Vector2(c.x, c.y - r), Vector2(c.x, c.y - 18), line, 2.0)
+	_scope.draw_line(Vector2(c.x, c.y + 18), Vector2(c.x, c.y + r), line, 5.0)
+	_scope.draw_circle(c, 1.5, Color(0.8, 0.1, 0.05))
+	# Holdover marks every ~100 m below the centre (approximate).
+	for k in range(1, 4):
+		var y := c.y + 18 + k * 22
+		_scope.draw_line(Vector2(c.x - 10, y), Vector2(c.x + 10, y), line, 1.5)
+
+
+func show_message(text: String) -> void:
+	_message_label.text = text
+	_message_time = 2.5
+
 
 func _make_label(size: int, color: Color) -> Label:
 	var l := Label.new()
@@ -80,11 +176,26 @@ func _make_label(size: int, color: Color) -> Label:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_debug"):
 		_debug_visible = not _debug_visible
+	elif event.is_action_pressed("toggle_ai_debug"):
+		NpcAgent.debug_visible = not NpcAgent.debug_visible
 
 
-func _process(_delta: float) -> void:
+const VIGNETTE_SHADER := """
+shader_type canvas_item;
+uniform float hurt = 0.0;
+uniform float low = 0.0;
+void fragment() {
+	vec2 p = UV - 0.5;
+	float v = smoothstep(0.25, 0.75, length(p * vec2(1.0, 0.75)) * 1.4);
+	COLOR = vec4(0.45, 0.0, 0.0, v * clamp(hurt + low * 0.6, 0.0, 0.85));
+}
+"""
+
+
+func _process(delta: float) -> void:
 	if player == null:
 		return
+	_update_combat_hud(delta)
 	(_compass as CompassTape).heading = Compass.heading_of(player.camera)
 	_compass.queue_redraw()
 
@@ -100,20 +211,63 @@ func _process(_delta: float) -> void:
 	elif player.walk_mode:
 		text += " · PASO"
 	_stance_label.text = text
-	_crosshair.visible = not player.is_sprinting
 	_crosshair.queue_redraw()
 
 	_debug_label.visible = _debug_visible
 	if _debug_visible:
 		var p := player.global_position
-		_debug_label.text = "FPS %d  (%.1f ms)\nRender: %s · Calidad: %s · Escala %.2f\nVel: %.2f m/s  Estamina: %d%%%s\nPos: %.1f, %.1f, %.1f  Rumbo: %03d°" % [
+		_debug_label.text = "FPS %d  (%.1f ms)\nRender: %s · Calidad: %s · Escala %.2f\nVel: %.2f m/s  Estamina: %d%%%s\nPos: %.1f, %.1f, %.1f  Rumbo: %03d°\nSalud: %.0f  Sangrado: %.1f/s  Carga: %.1f kg  Dispersión: %.2f°" % [
 			Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0),
 			RenderingServer.get_current_rendering_method(),
 			GameSettings.QUALITY_NAMES[GameSettings.quality], GameSettings.effective_render_scale(),
 			MovementMath.horizontal_speed(player.velocity), int(r * 100.0),
 			" (AGOTADO)" if player.stamina.is_exhausted else "",
 			p.x, p.y, p.z, int(Compass.heading_of(player.camera)),
+			player.equipment.health.health if player.equipment and player.equipment.health else 0.0,
+			player.equipment.health.bleed_rate if player.equipment and player.equipment.health else 0.0,
+			player.config.load_kg,
+			player.equipment.current_spread() if player.equipment and player.equipment.weapon else 0.0,
 		]
+
+
+func _update_combat_hud(delta: float) -> void:
+	_message_time -= delta
+	_message_label.modulate.a = clampf(_message_time, 0.0, 1.0)
+	var eq := player.equipment
+	if eq == null:
+		return
+	if eq.weapon:
+		var st := eq.weapon.state
+		var text := "%s\n%s · %d cargadores" % [eq.weapon.data.display_name, WeaponData.mode_name(st.fire_mode()), eq.inventory.magazine_count(eq.weapon.data.ammo_type)]
+		if st.is_reloading:
+			text += "\nRECARGANDO"
+		_weapon_label.text = text
+	_prompt_label.text = eq.interaction_prompt()
+	var scoped := eq.weapon != null and eq.weapon.is_scoped() and player.alive
+	if scoped != _scope.visible:
+		_scope.visible = scoped
+		_scope.queue_redraw()
+	var hp := eq.health
+	if hp:
+		if hp.health < _last_health - 0.5:
+			_hurt = minf(_hurt + (_last_health - hp.health) / 40.0, 1.0)
+		_last_health = hp.health
+		_hurt = move_toward(_hurt, 0.0, delta * 0.8)
+		var low := clampf(1.0 - hp.ratio() / 0.5, 0.0, 1.0)
+		(_vignette.material as ShaderMaterial).set_shader_parameter("hurt", _hurt)
+		(_vignette.material as ShaderMaterial).set_shader_parameter("low", low)
+		var status: PackedStringArray = []
+		if hp.is_bleeding():
+			status.append("SANGRANDO — [H] vendar (%d)" % eq.inventory.bandages)
+		if eq.bandage_left > 0.0:
+			status.append("Vendando… %.1f s" % eq.bandage_left)
+		if hp.injury[HealthComponent.Zone.LEGS] > 0.3:
+			status.append("Pierna herida")
+		if hp.injury[HealthComponent.Zone.ARMS] > 0.3:
+			status.append("Brazo herido")
+		_status_label.text = "\n".join(status)
+	_crosshair.visible = not player.is_sprinting and not eq.is_aiming and player.alive
+	_compass.visible = not scoped
 
 
 class CompassTape:

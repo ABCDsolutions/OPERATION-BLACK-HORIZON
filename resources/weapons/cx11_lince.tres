@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1_wd"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shot_carbine.wav" id="2_snd"]
+
+[resource]
+script = ExtResource("1_wd")
+shot_sound = ExtResource("2_snd")
+id = "cx11"
+display_name = "CX-11 Lince"
+description = "Carabina compacta. Rápida de encarar y manejable en interiores; pierde energía antes."
+ammo_type = "K5"
+magazine_size = 30
+fire_modes = Array[int]([0, 1, 2])
+rpm = 850.0
+burst_count = 3
+weight_kg = 2.9
+damage = 30.0
+muzzle_velocity = 760.0
+drag = 0.45
+penetration = 0.8
+min_damage_fraction = 0.4
+hip_spread = 2.2
+ads_spread = 0.18
+move_spread = 1.0
+shot_bloom = 0.25
+recoil_vertical = 0.48
+recoil_horizontal = 0.32
+recoil_horizontal_bias = -0.04
+ads_time = 0.18
+ads_zoom = 1.25
+reload_time = 2.0
+reload_empty_time = 2.7
+sprint_to_fire = 0.12
+receiver_length = 0.38
+barrel_length = 0.18
+body_color = Color(0.16, 0.16, 0.15, 1)
+furniture_color = Color(0.2, 0.21, 0.18, 1)

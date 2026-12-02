@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcIdentity" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/npc_identity.gd" id="1_id"]
+[ext_resource type="Resource" path="res://resources/weapons/dmr30_halcon.tres" id="2_w"]
+
+[resource]
+script = ExtResource("1_id")
+id = "dorrak_militia_marksman"
+weapon = ExtResource("2_w")
+display_name = "Vera Hollin"
+faction = 1
+role = 1
+magazines = 4
+aggression = 0.4
+caution = 0.65
+discipline = 0.7
+loyalty = 0.5
+experience = 0.6

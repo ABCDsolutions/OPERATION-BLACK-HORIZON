@@ -9,6 +9,9 @@ extends Node
 ##   --duration=<seconds>     benchmark length (default 40)
 ##   --screenshot=<file.png>  save a frame after warm-up and quit
 ##   --view=x,y,z,yaw,pitch   place the player before the screenshot
+##   --weapon=<id>            equip resources/weapons/<id>*.tres (screenshot)
+##   --aim                    aim down sights (screenshot)
+##   --ai-debug               show NPC debug labels (screenshot)
 
 const PRESET_NAMES := {"low": 0, "medium": 1, "high": 2, "ultra": 3}
 const WARMUP_SEC := 3.0
@@ -167,6 +170,14 @@ func _take_screenshot(path: String) -> void:
 			player.global_position = Vector3(v[0], v[1], v[2])
 			player.rotation.y = deg_to_rad(-v[3])
 			player.look(Vector2(0, -v[4]))
+	if player and player.equipment:
+		player.input_enabled = false
+		if _args.has("weapon"):
+			for f in DirAccess.get_files_at("res://resources/weapons"):
+				if f.begins_with(_args["weapon"]) and f.ends_with(".tres"):
+					player.equipment.give_weapon(load("res://resources/weapons/" + f), 4)
+		player.intent.aim = _args.has("aim")
+	NpcAgent.debug_visible = _args.has("ai-debug")
 	for i in 120:
 		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()

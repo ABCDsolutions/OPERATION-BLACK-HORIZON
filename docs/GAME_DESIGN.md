@@ -52,17 +52,48 @@ Fuera de alcance inicial: vehículos, multijugador, mundo abierto extenso.
 - A 0 → **agotado**: no se puede correr ni saltar y se va más lento, hasta recuperar 30.
 - **Pendiente (M2+)**: fatiga a largo plazo (carga + tiempo de misión), efecto en el balanceo del arma, heridas que limitan.
 
-### 3.3 Salud y heridas [diseño, no implementado — M2]
-Zonas (cabeza, torso, brazos, piernas), sangrado, vendaje/torniquete, cojera, temblor de puntería, incapacitación
-(compañeros pueden reanimar). Sin regeneración automática.
+### 3.3 Salud y heridas [implementado — M2; incapacitación/reanimación pendiente para M5]
+- 100 PV, **sin regeneración**. Zonas: cabeza ×4 (un disparo de fusil mata), torso ×1, brazos ×0.6, piernas ×0.7.
+- Impactos de ≥12 de daño (salvo cabeza) causan **sangrado** (0.02 PV/s por punto de daño, máx. 4 PV/s): sin tratar mata.
+- **Vendaje** (H): 4 s, te ralentiza al 50 %, se interrumpe al correr, consume una venda y detiene el sangrado.
+- **Piernas heridas**: hasta −40 % de velocidad; con lesión grave no se puede correr. **Brazos heridos**: más balanceo y dispersión.
+- **Caídas**: por encima de 7 m/s de impacto (≈2.5 m) daño a piernas: (v − 7) × 12.
+- Muerte: cámara al suelo, controles desactivados, "HAS CAÍDO" → Esc → Reiniciar.
+- Retroalimentación: viñeta roja al recibir daño y con salud baja; estado (sangrando, pierna/brazo herido) en texto.
 
-### 3.4 Armas [diseño, no implementado — M2]
-Tres armas ficticias configurables por `Resource` (fusil de asalto, carabina compacta, fusil de tirador designado):
-cadencia, retroceso con patrón + aleatoriedad, dispersión, balística con caída y penetración simple, cargadores
-individuales (se conserva la munición del cargador retirado), apuntado, modos de fuego.
+### 3.4 Armas [implementado — M2]
+| Arma | Rol | Munición | Cargador | Cadencia | Modos | Daño | V0 | Zoom |
+|---|---|---|---|---|---|---|---|---|
+| **AR-K7 Kestrel** | Fusil de asalto | K5 | 30 | 720 | Semi/Auto | 34 | 880 m/s | ×1.3 |
+| **CX-11 Lince** | Carabina compacta | K5 | 30 | 850 | Semi/Ráfaga 3/Auto | 30 | 760 m/s | ×1.25 |
+| **DMR-30 Halcón** | Tirador designado | K7 | 20 | 300 | Semi | 62 | 830 m/s | ×3 (mira) |
 
-### 3.5 Equipamiento e inventario [diseño, no implementado — M2]
-Inventario por slots con peso → alimenta `MovementConfig.load_kg` (ya cableado en el movimiento).
+- Balística real: caída por gravedad, pérdida de velocidad por arrastre, daño ∝ (v/v0)² con mínimo, penetración de
+  materiales finos (madera 5 cm sí; hormigón 25 cm no).
+- Dispersión: cono según cadera/apuntado + movimiento + "bloom" por disparo; ×0.85 agachado, ×0.65 tumbado; +3° en el aire.
+- Retroceso: patrón vertical con variación + deriva horizontal; ×0.8 apuntando, ×0.6 tumbado; el tirador recupera
+  parte (50–60 %) al dejar de disparar.
+- El cañón **se balancea** con la respiración (estamina) y las heridas de brazo, y la bala sigue al cañón.
+- No se puede disparar corriendo; al dejar de correr hay un retardo (0.12–0.25 s) antes de poder disparar.
+- Apuntar: zoom, −30 % velocidad, sin carrera, sensibilidad reducida. La DMR muestra una mira con retícula y marcas de caída.
+- **Sin contador de munición**: T comprueba el cargador ("Lleno", "Mitad", "Poco"…); el HUD muestra cargadores de repuesto.
+- El arma retrocede cuando hay una pared delante (no atraviesa muros).
+
+### 3.5 Equipamiento e inventario [implementado — M2, básico]
+- Un arma principal; se cambia en los **armeros** (F). Las cajas de munición rellenan hasta 6 cargadores y 4 vendas.
+- Cargadores individuales con su número de balas; la recarga táctica guarda el parcial (recámara 30+1).
+- Peso: equipo base 12 kg + arma + cargadores (vacío 0.15 kg + balas) + vendas → `MovementConfig.load_kg` →
+  velocidad y gasto de estamina. Arma secundaria, granadas y slots de chaleco: pendientes.
+
+### 3.6 Interacción [implementado — M2]
+F con mensaje contextual a ≤2.2 m: puertas con bisagra (se abren alejándose de ti, las balas las atraviesan),
+cajas de munición, armeros. Base `prompt()/interact()` lista para objetos de misión (M6).
+
+### 3.7 Enemigos (base) [implementado — M3; percepción en M4]
+Puesto enemigo de la facción Dorrak en el campo de pruebas (4 NPC: veterano, fusilero, recluta, tirador; dos patrullan).
+Al recibir disparos estiman de dónde vienen (con error), avisan por radio a aliados a ≤45 m, buscan cobertura, disparan
+asomándose, recargan y huyen si la moral se rompe. La experiencia mejora reacción y puntería. Todavía **no ven ni oyen**:
+si no disparas, no saben que estás ahí (M4). El ajuste de dificultad y si el combate es divertido: prueba manual pendiente.
 
 ## 4. Escuadrón y órdenes [diseño, no implementado — M5]
 Menú radial (mantener tecla): seguir, mantener posición, moverse a, cubrir sector, formación (columna, cuña, línea),
@@ -77,7 +108,9 @@ Mapa semirrural ~400×400 m · 3 compañeros · 12 enemigos · 5 civiles · 3 ar
 principales y secundarios · punto de extracción · menú de pausa · configuración gráfica · informe de resultados.
 
 ## 7. HUD [parcial — M1]
-Minimalista: punto central, brújula en cinta con rumbo numérico, barra de estamina (sólo si no está llena), postura/paso.
+Minimalista: punto central (oculto al apuntar/correr), brújula en cinta con rumbo numérico, barra de estamina (sólo si no
+está llena), postura/paso, arma + modo + cargadores de repuesto, mensajes breves, indicación de interacción, estado de
+heridas y viñeta de daño.
 F3 muestra diagnóstico. Sin minimapa por defecto (decisión de inmersión; reconsiderar tras pruebas de juego).
 
 ## 8. Preguntas abiertas

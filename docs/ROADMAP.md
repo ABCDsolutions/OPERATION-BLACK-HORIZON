@@ -6,8 +6,8 @@ Cada hito termina con un **build ejecutable**, pruebas en verde y documentación
 |---|---|---|---|
 | **M0** | Diseño y arquitectura: documentos, ADR, roles, estructura, CI | Proyecto Godot que abre | ✅ Hecho (2026-12-02) |
 | **M1** | Controlador FPS (inercia, posturas, estamina, inclinación, salto), HUD con brújula, menús, ajustes gráficos, campo de pruebas, benchmark | Campo de pruebas jugable | ✅ Hecho en código y pruebas automáticas; ⏳ validación manual y benchmark en GTX 1650 pendientes |
-| M2 | Armamento (3 armas ficticias por datos), balística hitscan, retroceso, recarga, interacción, salud y heridas, inventario/peso | Galería de tiro con dianas que reciben daño | Pendiente |
-| M3 | Arquitectura base de NPC: agente, identidad, personalidad, estado físico/emocional, Utility+HFSM, facciones | NPC que patrullan y reaccionan a estímulos simulados | Pendiente |
+| **M2** | Armamento (3 armas ficticias por datos), balística con caída y penetración, retroceso, recarga, interacción, salud y heridas, inventario/peso, sonido espacial provisional | Galería de tiro con dianas que reciben daño | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
+| M3 | Arquitectura base de NPC: agente, identidad, personalidad, estado físico/emocional, Utility+HFSM, facciones | NPC que patrullan y reaccionan a estímulos simulados | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
 | M4 | Percepción (vista/oído/memoria) y navegación (NavMesh, coberturas) | Escenario de sigilo: NPC que te detectan de forma creíble | Pendiente |
 | M5 | Escuadrón aliado, comunicaciones, menú radial de órdenes | Tiroteo con 3 compañeros autónomos | Pendiente |
 | M6 | MissionManager, misiones como recursos, semillas, informe | Misión corta de prueba en el campo | Pendiente |

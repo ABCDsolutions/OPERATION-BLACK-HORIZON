@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NpcIdentity" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/npc_identity.gd" id="1_id"]
+[ext_resource type="Resource" path="res://resources/weapons/cx11_lince.tres" id="2_w"]
+
+[resource]
+script = ExtResource("1_id")
+id = "horizon_okafor"
+weapon = ExtResource("2_w")
+display_name = "Sdo. Lena Okafor"
+callsign = "Remedio"
+faction = 0
+role = 3
+magazines = 5
+aggression = 0.3
+caution = 0.7
+discipline = 0.7
+loyalty = 0.9
+experience = 0.4
+relationships = {"horizon_ivek": 0.7, "horizon_ferreira": 0.4}

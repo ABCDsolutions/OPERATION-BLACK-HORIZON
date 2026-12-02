@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1_wd"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shot_dmr.wav" id="2_snd"]
+
+[resource]
+script = ExtResource("1_wd")
+shot_sound = ExtResource("2_snd")
+id = "dmr30"
+display_name = "DMR-30 Halcón"
+description = "Fusil de tirador designado con mira de aumento. Lento, potente y con gran alcance."
+ammo_type = "K7"
+magazine_size = 20
+fire_modes = Array[int]([0])
+rpm = 300.0
+weight_kg = 4.4
+damage = 62.0
+muzzle_velocity = 830.0
+drag = 0.25
+max_range = 900.0
+penetration = 1.6
+min_damage_fraction = 0.55
+hip_spread = 4.0
+ads_spread = 0.04
+move_spread = 2.5
+shot_bloom = 0.6
+bloom_recovery = 2.0
+recoil_vertical = 1.4
+recoil_horizontal = 0.35
+recoil_horizontal_bias = 0.1
+recoil_recovery = 0.6
+ads_time = 0.35
+ads_zoom = 3.0
+reload_time = 2.6
+reload_empty_time = 3.4
+sprint_to_fire = 0.25
+receiver_length = 0.5
+barrel_length = 0.42
+has_scope = true
+body_color = Color(0.14, 0.15, 0.12, 1)
+furniture_color = Color(0.33, 0.3, 0.22, 1)
+shot_volume_db = 2.0
