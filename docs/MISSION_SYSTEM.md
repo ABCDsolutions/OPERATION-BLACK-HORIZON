@@ -33,7 +33,7 @@ VariationData: pools de spawns por ancla, rangos de cantidad, hora/clima posible
 ```
 
 ## 3. Flujo
-Briefing → selección de equipo (M8) → carga de mapa → `MissionManager.start(mission, seed)` → resuelve variaciones →
+Base: briefing + selección de equipo (M8, `operations_base.tscn`) → carga de mapa → `MissionManager.start(mission, seed)` → resuelve variaciones →
 instancia grupos → evalúa objetivos/condiciones por señales (no por polling cada frame) → extracción → `MissionReport`
 (objetivos, bajas, civiles, munición, tiempo, semilla, recompensas) → progresión persistente (M10).
 

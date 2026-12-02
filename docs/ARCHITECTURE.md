@@ -20,6 +20,7 @@ scripts/ai/          (M3+) IA de NPC
 scripts/combat/      (M2) armas, balística, daño
 scripts/missions/    (M6) MissionManager y recursos de misión
 scripts/inventory/   (M2) inventario y equipo
+scripts/base/        (M8) base de operaciones: Loadout, Roster (puro), BaseSession
 scenes/…             Escenas por dominio; maps/ contiene mapas (test_range generado)
 resources/…          Datos configurables (.tres)
 tests/unit|integration  Pruebas headless; tests/run_tests.gd es el runner

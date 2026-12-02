@@ -76,11 +76,19 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [Performance] Árboles y arbustos con MultiMesh; recorrido de benchmark propio (`MAP=valley`) — **sin medir en GPU**
 - [x] [QA] 5 pruebas del valle (población y anclas, inserción sin detección, pánico, víctimas civiles, recorrido completo)
 
-## Siguiente: M8 — Base de operaciones
-- [ ] [Gameplay] Escena de base: briefing de la operación elegida, selección de equipo (arma, cargadores, vendas) con peso
-- [ ] [Gameplay] Estado del escuadrón entre misiones (heridos, bajas) y vuelta a la base tras el informe
-- [ ] [UI] Pantallas de base por código con `UiStyle`
-- [ ] [QA] Pruebas del bucle base → misión → base
+## Hecho (M8)
+- [x] [Architect] ADR-0016 base de operaciones
+- [x] [Gameplay] Base: briefing de la operación elegida, selección de equipo (arma, cargadores, vendas) con peso
+- [x] [Gameplay] Estado del escuadrón entre operaciones (heridos se pierden una, caídos no vuelven) y vuelta a la base
+- [x] [UI] Pantalla de base por código con `UiStyle`
+- [x] [QA] 8 pruebas (4 unitarias + 4 del bucle base → operación → base)
+
+## Siguiente: M9 — Eventos dinámicos, clima, día/noche, variaciones
+- [ ] [World] Hora del día y clima (despejado, nublado, lluvia, niebla) como datos; luz, cielo y niebla según ambos
+- [ ] [AI] La visión de los NPC depende de la luz y la niebla
+- [ ] [Gameplay] Variaciones por semilla: hora, clima, posiciones alternativas de patrullas
+- [ ] [Gameplay] Eventos dinámicos sencillos durante la operación
+- [ ] [QA] Pruebas de determinismo y del efecto de la luz en la detección
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4

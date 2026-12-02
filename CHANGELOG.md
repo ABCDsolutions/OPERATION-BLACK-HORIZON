@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.8.0-m8] — 2026-12-02
+### Añadido
+- **Base de operaciones** (menú principal → "Base de operaciones"): lista de operaciones con briefing, inteligencia y
+  objetivos conocidos; **equipo** (arma, cargadores, vendas) con peso total y efecto en la velocidad; **escuadra** con el
+  estado de cada miembro y registro de operaciones.
+- Bucle base → operación → informe → base. Los heridos se pierden la siguiente operación y los caídos no vuelven.
+- El informe incluye el estado de cada miembro de la escuadra.
+- ADR-0016. 8 pruebas nuevas (169 en total).
+
+### Cambiado
+- Las misiones del menú principal se llaman "Misión rápida" y no usan el estado de la base.
+
 ## [0.7.0-m7] — 2026-12-02
 ### Añadido
 - **Mapa "Valle Seco"** (400×400 m, generado): aldea de 8 casas con control en la entrada norte, granja con granero,

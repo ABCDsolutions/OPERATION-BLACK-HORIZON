@@ -17,7 +17,8 @@ Región ficticia, escuadrón de NPC autónomos, misiones rejugables con semillas
 godot --path .                      # menú principal
 godot --path . -- --range           # directo al campo de pruebas
 godot --path . -- --mission=ejercicio_cerrojo --seed=42   # misión directa (semilla opcional)
-godot --path . -- --mission=operacion_valle_seco          # vertical slice "Valle Seco"
+godot --path . -- --mission=operacion_valle_seco          # vertical slice "Valle Seco" (misión rápida)
+# Menú principal → "Base de operaciones": equipo, escuadra y operaciones encadenadas (M8)
 godot -e --path .                   # abrir en el editor
 ```
 

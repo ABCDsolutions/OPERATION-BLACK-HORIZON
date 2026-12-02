@@ -3,8 +3,8 @@
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
 - **Última actualización**: 2026-12-02
-- **Versión**: 0.7.0-m7
-- **Hito actual**: M7 (vertical slice "Valle Seco") completo en código y pruebas automáticas · **siguiente: M8 (base de operaciones)**
+- **Versión**: 0.8.0-m8
+- **Hito actual**: M8 (base de operaciones) completo en código y pruebas automáticas · **siguiente: M9 (clima, día/noche, variaciones)**
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
 
@@ -31,7 +31,8 @@
 | Misiones: objetivos, eventos, semillas, fallo, informe | 6 unitarias + 7 en el mapa real |
 | Mapa "Valle Seco" 400×400 m, 12 enemigos, 5 civiles, Operación Valle Seco | 5 pruebas en el mapa real; capturas revisadas (render por software); generador determinista |
 | Civiles: pánico y refugio, penalización por víctimas | Pruebas en el mapa real |
-| Suite completa | `tools/run_tests.sh` → **161 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
+| Base de operaciones: equipo, escuadra entre operaciones, informe archivado | 4 unitarias + 4 de integración; captura revisada |
+| Suite completa | `tools/run_tests.sh` → **169 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
 
 ## Qué NO está verificado (pendiente en la máquina objetivo)
 1. Rendimiento real en GTX 1650 → `tools/benchmark.sh` (decide ADR-0002).
@@ -45,12 +46,13 @@
 9. Misión Ejercicio Cerrojo completa → TEST_PLAN.md §8.
 10. Operación Valle Seco: ritmo, dificultad, si es divertida, y su rendimiento (`MAP=valley tools/benchmark.sh`) → TEST_PLAN.md §9.
     El ROADMAP pedía probarla a mano antes de M8; el usuario pidió seguir con M8–M12 sin esperar.
+11. Base de operaciones con ratón real → TEST_PLAN.md §10.
 
 ## Cómo continuar (nueva sesión)
-1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M8").
+1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M9").
 2. Instalar Godot 4.5.1 si no está (`godot --version`). En la nube sin GPU: también `xvfb-run` para capturas.
-3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 161/161.
-4. Empezar M8 por la escena de base (briefing + equipo) que lanza una misión de `resources/missions/`.
+3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 169/169.
+4. Empezar M9 por la hora del día y el clima como datos de la misión (variados por semilla) y su efecto en la visión de los NPC.
 
 ## Puntos de extensión ya preparados
 - `PlayerController.footstep(pos, loudness)` y `PlayerEquipment.gunshot(pos, loudness)` → percepción auditiva (M4).

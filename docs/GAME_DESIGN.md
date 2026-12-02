@@ -131,6 +131,13 @@ sureste. La torre de la colina noroeste (tirador + fusilero) domina el acceso oe
 herida les hace correr al refugio más próximo que no esté hacia el tirador y agacharse. Cada civil muerto aparece en el
 informe; con dos la operación fracasa.
 
+## 6b. Base de operaciones [implementado — M8, sin prueba manual]
+Pantalla entre operaciones con tres paneles: **operaciones** (briefing, tipo, inteligencia, objetivos conocidos y reglas
+sobre civiles), **equipo** (arma principal entre las tres, 1–10 cargadores, 0–6 vendas; muestra el peso total y cuánto
+frena) y **escuadra** (estado de Ivek, Ferreira y Okafor y registro de operaciones). Tras el informe se vuelve a la base.
+Un miembro herido (menos del 60 % de salud o sangrando al terminar) se pierde la siguiente operación; uno caído no vuelve.
+Desde la base no se puede "repetir" una operación: las bajas cuentan.
+
 ## 7. HUD [parcial — M1]
 Minimalista: punto central (oculto al apuntar/correr), brújula en cinta con rumbo numérico, barra de estamina (sólo si no
 está llena), postura/paso, arma + modo + cargadores de repuesto, mensajes breves, indicación de interacción, estado de

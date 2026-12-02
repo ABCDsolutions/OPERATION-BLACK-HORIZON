@@ -4,6 +4,7 @@ extends CanvasLayer
 ## Both pause the game. Skipped when running headless or automated.
 
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
+const BASE := "res://scenes/ui/operations_base.tscn"
 
 var manager: MissionManager
 var _panel: PanelContainer
@@ -83,7 +84,10 @@ func _on_finished(report: MissionReport) -> void:
 	await get_tree().create_timer(2.5).timeout
 	_title.text = "INFORME"
 	_body.text = report.to_text()
-	_hint.text = "[Intro] Menú principal   ·   [R] Repetir (misma semilla)"
+	if BaseSession.in_operation:
+		_hint.text = "[Intro] Volver a la base"
+	else:
+		_hint.text = "[Intro] Menú principal   ·   [R] Repetir (misma semilla)"
 	_show("report")
 
 
@@ -112,8 +116,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key in [KEY_ENTER, KEY_KP_ENTER]:
 			get_tree().paused = false
 			MissionManager.clear_requests()
-			get_tree().change_scene_to_file(MAIN_MENU)
-		elif key == KEY_R:
+			get_tree().change_scene_to_file(BASE if BaseSession.in_operation else MAIN_MENU)
+		elif key == KEY_R and not BaseSession.in_operation:
 			get_tree().paused = false
 			MissionManager.request_restart()
 			get_tree().reload_current_scene()

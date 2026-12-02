@@ -330,8 +330,32 @@ func _after_change() -> void:
 		var eq := _player.get_node_or_null("Equipment") if _player else null
 		if eq:
 			report.shots_fired = int(eq.get("shots_fired"))
+		report.squad_status = squad_status()
+		var session := BaseSession.deployed()
+		if session:
+			session.file_report(report)
 		print("MISSION_REPORT " + JSON.stringify(report.to_dict()))
 		finished.emit(report)
+
+
+## Outcome of each squad member who deployed: "dead", "wounded" (below
+## 60 % health or bleeding) or "ok".
+func squad_status() -> Dictionary:
+	var out := {}
+	var sq: Squad = (_player.get_node_or_null("Squad") as Squad) if _player else null
+	if sq == null:
+		return out
+	for m in sq.members:
+		if not is_instance_valid(m):
+			continue
+		var hp := m.health
+		if m.is_dead:
+			out[m.identity.id] = "dead"
+		elif hp.ratio() < 0.6 or hp.is_bleeding():
+			out[m.identity.id] = "wounded"
+		else:
+			out[m.identity.id] = "ok"
+	return out
 
 
 ## Heading (degrees) from the player to the first active objective with a

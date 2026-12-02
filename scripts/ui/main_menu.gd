@@ -10,6 +10,7 @@ var _settings: SettingsPanel
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	BaseSession.end_operation()
 	if DevAutomation.wants_direct_launch():
 		var map := DevAutomation.mission_from_args()
 		get_tree().change_scene_to_file.call_deferred(map if map != "" else TEST_RANGE)
@@ -47,11 +48,12 @@ func _build() -> void:
 
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 8)
+	_menu.add_child(UiStyle.button("Base de operaciones", _base))
 	for f in DirAccess.get_files_at("res://resources/missions"):
 		if f.ends_with(".tres"):
 			var m := load("res://resources/missions/" + f) as MissionData
 			if m:
-				_menu.add_child(UiStyle.button("Misión: " + m.title, _play_mission.bind(m)))
+				_menu.add_child(UiStyle.button("Misión rápida: " + m.title, _play_mission.bind(m)))
 	_menu.add_child(UiStyle.button("Campo de pruebas (libre)", _play))
 	_menu.add_child(UiStyle.button("Benchmark (40 s)", _benchmark))
 	_menu.add_child(UiStyle.button("Configuración", _open_settings))
@@ -64,6 +66,10 @@ func _build() -> void:
 		_menu.visible = true)
 	col.add_child(_settings)
 	(_menu.get_child(0) as Button).grab_focus()
+
+
+func _base() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/operations_base.tscn")
 
 
 func _play() -> void:

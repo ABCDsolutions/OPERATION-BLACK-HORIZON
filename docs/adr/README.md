@@ -17,5 +17,6 @@
 | [0013](0013-escuadron-y-ordenes.md) | Escuadrón del jugador: órdenes como conductas puntuadas, disciplina de fuego | Aceptado |
 | [0014](0014-sistema-de-misiones.md) | Misiones: estado puro, MissionManager en el mapa, anclas, semilla e informe | Aceptado |
 | [0015](0015-vertical-slice-y-civiles.md) | Mapa de la vertical slice sobre `map_builder.gd` y civiles con pánico | Aceptado |
+| [0016](0016-base-de-operaciones.md) | Base de operaciones: `Loadout`, `Roster` puro y `BaseSession` estática sin autoload | Aceptado |
 
 Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.

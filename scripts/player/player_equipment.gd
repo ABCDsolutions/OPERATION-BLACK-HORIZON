@@ -53,9 +53,14 @@ func _ready() -> void:
 func _setup() -> void:
 	health = _player.get_node_or_null("HealthComponent") as HealthComponent
 	rng.randomize()
-	inventory.bandages = starting_bandages
-	if starting_weapon:
-		give_weapon(starting_weapon, starting_magazines)
+	var session := BaseSession.deployed()
+	if session and session.loadout.weapon:
+		inventory.bandages = session.loadout.bandages
+		give_weapon(session.loadout.weapon, session.loadout.magazines)
+	else:
+		inventory.bandages = starting_bandages
+		if starting_weapon:
+			give_weapon(starting_weapon, starting_magazines)
 	_player.landed.connect(_on_landed)
 	_player.footstep.connect(_on_footstep)
 	if health:

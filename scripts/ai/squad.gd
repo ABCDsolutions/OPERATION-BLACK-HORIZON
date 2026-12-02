@@ -49,9 +49,16 @@ func leader() -> Node3D:
 func adopt_members() -> void:
 	if not is_inside_tree():
 		return
+	var session := BaseSession.deployed()
+	var available := session.roster.available_ids() if session else PackedStringArray()
 	for n in get_tree().get_nodes_in_group("npc"):
 		var npc := n as NpcAgent
 		if npc.squad_member and npc.squad == null and npc.identity.faction == Factions.PLAYER_FACTION:
+			# Wounded or fallen members stay at the base (M8).
+			if session and not available.has(npc.identity.id):
+				npc.remove_from_group("npc")
+				npc.queue_free()
+				continue
 			members.append(npc)
 			npc.join_squad(self)
 	changed.emit()
