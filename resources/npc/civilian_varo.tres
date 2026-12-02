@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NpcIdentity" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/npc_identity.gd" id="1_id"]
+
+[resource]
+script = ExtResource("1_id")
+id = "civilian_varo"
+display_name = "Ansel Varo"
+faction = 3
+role = 5
+magazines = 0
+aggression = 0.0
+caution = 0.2
+discipline = 0.2
+loyalty = 0.5
+experience = 0.0

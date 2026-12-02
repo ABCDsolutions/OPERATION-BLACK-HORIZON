@@ -16,5 +16,6 @@
 | [0012](0012-percepcion-y-navegacion.md) | Percepción (vista gradual, oído por escena) y navegación con malla horneada | Aceptado |
 | [0013](0013-escuadron-y-ordenes.md) | Escuadrón del jugador: órdenes como conductas puntuadas, disciplina de fuego | Aceptado |
 | [0014](0014-sistema-de-misiones.md) | Misiones: estado puro, MissionManager en el mapa, anclas, semilla e informe | Aceptado |
+| [0015](0015-vertical-slice-y-civiles.md) | Mapa de la vertical slice sobre `map_builder.gd` y civiles con pánico | Aceptado |
 
 Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.

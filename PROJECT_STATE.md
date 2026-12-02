@@ -3,8 +3,8 @@
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
 - **Última actualización**: 2026-12-02
-- **Versión**: 0.6.0-m6
-- **Hito actual**: M6 completo en código y pruebas automáticas · **siguiente: M7 (vertical slice)**
+- **Versión**: 0.7.0-m7
+- **Hito actual**: M7 (vertical slice "Valle Seco") completo en código y pruebas automáticas · **siguiente: M8 (base de operaciones)**
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
 
@@ -29,7 +29,9 @@
 | Puesto amurallado: no detecta al jugador en el spawn | Prueba de integración sobre el mapa real (12 s) |
 | Escuadra: formación, órdenes, ROE, avisos, disciplina de fuego, sanitaria | 10 escenarios en escena + 4 unitarias |
 | Misiones: objetivos, eventos, semillas, fallo, informe | 6 unitarias + 7 en el mapa real |
-| Suite completa | `tools/run_tests.sh` → **156 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
+| Mapa "Valle Seco" 400×400 m, 12 enemigos, 5 civiles, Operación Valle Seco | 5 pruebas en el mapa real; capturas revisadas (render por software); generador determinista |
+| Civiles: pánico y refugio, penalización por víctimas | Pruebas en el mapa real |
+| Suite completa | `tools/run_tests.sh` → **161 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
 
 ## Qué NO está verificado (pendiente en la máquina objetivo)
 1. Rendimiento real en GTX 1650 → `tools/benchmark.sh` (decide ADR-0002).
@@ -41,17 +43,19 @@
 7. Sigilo: si la detección se siente justa → TEST_PLAN.md §6.
 8. Escuadra y menú radial → TEST_PLAN.md §7.
 9. Misión Ejercicio Cerrojo completa → TEST_PLAN.md §8.
+10. Operación Valle Seco: ritmo, dificultad, si es divertida, y su rendimiento (`MAP=valley tools/benchmark.sh`) → TEST_PLAN.md §9.
+    El ROADMAP pedía probarla a mano antes de M8; el usuario pidió seguir con M8–M12 sin esperar.
 
 ## Cómo continuar (nueva sesión)
-1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M7").
+1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M8").
 2. Instalar Godot 4.5.1 si no está (`godot --version`). En la nube sin GPU: también `xvfb-run` para capturas.
-3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 156/156.
-4. Empezar M7 por el generador del mapa de la vertical slice (patrón de `tools/generate_test_range.gd`, ADR-0009).
+3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 161/161.
+4. Empezar M8 por la escena de base (briefing + equipo) que lanza una misión de `resources/missions/`.
 
 ## Puntos de extensión ya preparados
 - `PlayerController.footstep(pos, loudness)` y `PlayerEquipment.gunshot(pos, loudness)` → percepción auditiva (M4).
 - Nuevas misiones = nuevos `.tres` en `resources/missions/` sobre cualquier mapa con las anclas necesarias.
-- `Factions.Id.CIVILIAN` ya existe (neutral) → civiles de M7.
+- Nuevos mapas: `tools/generate_*.gd` sobre `tools/map_builder.gd` (ADR-0015).
 - Identidades Horizon (`resources/npc/horizon_*.tres`) con relaciones → escuadrón (M5).
 - Interfaz `prompt(user)`/`interact(user)` → objetos de misión (M6).
 - `Compass.bearing()` → marcadores de objetivos (M6).

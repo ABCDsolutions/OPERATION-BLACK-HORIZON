@@ -11,7 +11,7 @@ Cada hito termina con un **build ejecutable**, pruebas en verde y documentación
 | M4 | Percepción (vista/oído/memoria) y navegación (NavMesh, coberturas) | Escenario de sigilo: NPC que te detectan de forma creíble | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
 | M5 | Escuadrón aliado, comunicaciones, menú radial de órdenes | Tiroteo con 3 compañeros autónomos | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
 | M6 | MissionManager, misiones como recursos, semillas, informe | Misión corta de prueba en el campo | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
-| M7 | Primera operación completa (vertical slice: mapa 400×400 m, 3 compañeros, 12 enemigos, 5 civiles) | **Vertical slice jugable** | Pendiente |
+| M7 | Primera operación completa (vertical slice: mapa 400×400 m, 3 compañeros, 12 enemigos, 5 civiles) | **Vertical slice jugable** | Hecho en código (sin prueba manual) |
 | M8 | Base de operaciones (briefing, equipamiento, estado del escuadrón) | Bucle base → misión → base | Pendiente |
 | M9 | Eventos dinámicos, clima, ciclo día/noche, variaciones procedurales | Operación rejugable con variaciones | Pendiente |
 | M10 | Campaña, progresión persistente, guardado/carga | Campaña corta con guardado | Pendiente |

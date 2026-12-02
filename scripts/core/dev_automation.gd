@@ -151,11 +151,13 @@ func _finish() -> void:
 	result["resolution"] = str(get_viewport().get_visible_rect().size)
 	result["vsync"] = GameSettings.vsync
 	result["timestamp"] = Time.get_datetime_string_from_system()
+	var scene := get_tree().current_scene
+	result["map"] = scene.scene_file_path.get_file().get_basename() if scene else ""
 	var json := JSON.stringify(result)
 	print("BENCHMARK_RESULT " + json)
 	DirAccess.make_dir_recursive_absolute("user://benchmarks")
-	var file_name := "user://benchmarks/%s_%s_%s.json" % [
-		Time.get_datetime_string_from_system().replace(":", "-"), result["renderer"], result["preset"]]
+	var file_name := "user://benchmarks/%s_%s_%s_%s.json" % [
+		Time.get_datetime_string_from_system().replace(":", "-"), result["map"], result["renderer"], result["preset"]]
 	var f := FileAccess.open(file_name, FileAccess.WRITE)
 	if f:
 		f.store_string(json)

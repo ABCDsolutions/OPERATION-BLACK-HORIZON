@@ -47,6 +47,7 @@ var report: MissionReport
 ## tag -> Array[NpcAgent]
 var spawned := {}
 var enemies_killed := 0
+var civilians_killed := 0
 var squad_losses := 0
 var detected := false
 var _check_left := 0.0
@@ -139,7 +140,12 @@ func _watch_npc(npc: NpcAgent) -> void:
 func _on_npc_died(npc: NpcAgent) -> void:
 	if not running:
 		return
-	if npc.squad:
+	if npc.is_civilian():
+		civilians_killed += 1
+		message.emit("Ha muerto un civil")
+		if mission.max_civilian_casualties > 0 and civilians_killed >= mission.max_civilian_casualties:
+			state.fail("Demasiadas víctimas civiles")
+	elif npc.squad:
 		squad_losses += 1
 		if mission.max_squad_losses > 0 and squad_losses >= mission.max_squad_losses:
 			state.fail("Demasiadas bajas en la escuadra")
@@ -318,6 +324,7 @@ func _after_change() -> void:
 		running = false
 		report = MissionReport.from_state(state, seed_value, elapsed)
 		report.enemies_killed = enemies_killed
+		report.civilians_killed = civilians_killed
 		report.squad_losses = squad_losses
 		report.detected = detected
 		var eq := _player.get_node_or_null("Equipment") if _player else null

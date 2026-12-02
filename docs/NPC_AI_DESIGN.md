@@ -79,8 +79,9 @@ alto peso**, no sustituyen el cerebro: un compañero bajo fuego directo puede re
 ## 6. Enemigos y civiles
 - Enemigos: patrullas, puestos fijos, investigación de ruidos, búsqueda en la última posición conocida, flanqueo,
   supresión, retirada por moral baja, rendición ocasional.
-- Civiles: rutinas (trabajar, caminar, refugiarse), pánico ante disparos, huida a refugios, pueden informar al enemigo
-  o al jugador según la confianza de la facción.
+- Civiles [parcial — M7, ADR-0015]: caminan por rutas, entran en pánico ante disparos oídos (60 % del alcance de un
+  disparo), balas cercanas o heridas, y huyen al refugio más cercano que no esté hacia el peligro (`PanicBehavior`).
+  **(diseño, no implementado)**: trabajar, informar al enemigo o al jugador según la confianza de la facción.
 
 ## 7. Interfaz opcional de IA generativa (futuro)
 ```gdscript

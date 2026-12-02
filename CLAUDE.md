@@ -33,6 +33,7 @@ Antes de trabajar, lee **PROJECT_STATE.md** (estado real y siguiente paso) y **d
 godot --headless --path . --import                                        # importar / refrescar caché de clases
 tools/run_tests.sh [filtro]                                               # pruebas (falla con errores del motor)
 godot --headless --path . --script res://tools/generate_test_range.gd    # regenerar el campo de pruebas
+godot --headless --path . --script res://tools/generate_valley.gd        # regenerar el mapa "Valle Seco"
 godot --path . -- --range                                                 # jugar el campo de pruebas
 godot --path . -- --mission=<id> [--seed=N]                               # jugar una misión de resources/missions/
 godot --path . --fixed-fps 60 -- --screenshot=/ruta/captura.png --view=x,y,z,rumbo,pitch # captura (fixed-fps: con render lento la simulación no se adelanta)

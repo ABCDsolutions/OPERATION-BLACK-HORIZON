@@ -11,6 +11,7 @@ var duration := 0.0
 var objectives: Array[Dictionary] = []
 var enemies_killed := 0
 var squad_losses := 0
+var civilians_killed := 0
 var shots_fired := 0
 var detected := false
 
@@ -42,12 +43,12 @@ func to_text() -> String:
 		var mark: String = {"DONE": "✔", "FAILED": "✘"}.get(o.status, "·")
 		lines.append("%s %s%s" % [mark, o.text, "" if o.primary else " (secundario)"])
 	lines.append("")
-	lines.append("Enemigos abatidos: %d · Bajas propias: %d · Disparos: %d%s" % [
-		enemies_killed, squad_losses, shots_fired, " · Detectados" if detected else ""])
+	lines.append("Enemigos abatidos: %d · Bajas propias: %d · Civiles muertos: %d · Disparos: %d%s" % [
+		enemies_killed, squad_losses, civilians_killed, shots_fired, " · Detectados" if detected else ""])
 	return "\n".join(lines)
 
 
 func to_dict() -> Dictionary:
 	return {"mission": mission_id, "seed": seed_value, "success": success, "failure_reason": failure_reason,
 		"duration": snappedf(duration, 0.1), "objectives": objectives, "enemies_killed": enemies_killed,
-		"squad_losses": squad_losses, "shots_fired": shots_fired, "detected": detected}
+		"squad_losses": squad_losses, "civilians_killed": civilians_killed, "shots_fired": shots_fired, "detected": detected}

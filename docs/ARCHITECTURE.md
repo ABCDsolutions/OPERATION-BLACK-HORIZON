@@ -106,7 +106,8 @@ NPC lo llaman al dar pasos, disparar o pasar una bala cerca). Afinación en `Per
 ### 3.5 Herramientas de desarrollo
 - `DevAutomation` (nodo en mapas): `--benchmark`, `--screenshot`, `--view`, `--weapon`, `--aim`, `--ai-debug`, `--preset`, `--duration`.
 - `tools/generate_sfx.py`: genera los efectos de sonido provisionales (síntesis determinista, numpy).
-- `tools/generate_test_range.gd`: genera el mapa de pruebas de forma determinista.
+- `tools/map_builder.gd`: base común de los generadores (materiales, cajas, cuñas, muros, NPC, marcadores, navmesh).
+- `tools/generate_test_range.gd` y `tools/generate_valley.gd`: generan el campo de pruebas y el mapa "Valle Seco" de forma determinista.
 - `tests/run_tests.gd` + `tools/run_tests.sh`: runner propio (ADR-0006).
 
 ## 4. Capas de colisión

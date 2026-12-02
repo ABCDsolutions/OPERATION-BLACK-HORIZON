@@ -116,9 +116,20 @@ neutralizar el puesto, recuperar el maletín —llegan refuerzos variables segú
 Ver MISSION_SYSTEM.md. Diez tipos (reconocimiento, rescate, defensa, patrulla, escolta, recuperación, evacuación,
 investigación, supervivencia, infiltración), briefing → despliegue → objetivos → extracción → informe.
 
-## 6. Primera vertical slice (objetivo M7)
-Mapa semirrural ~400×400 m · 3 compañeros · 12 enemigos · 5 civiles · 3 armas · 1 misión completa con objetivos
-principales y secundarios · punto de extracción · menú de pausa · configuración gráfica · informe de resultados.
+## 6. Primera vertical slice [implementado — M7, sin prueba manual]
+Mapa semirrural "Valle Seco" (400×400 m) · 3 compañeros · 12 enemigos en 4 grupos · 5 civiles · 3 armas · operación
+completa con objetivos principales, secundarios y ocultos · fuerza de reacción variable por semilla · extracción ·
+informe con víctimas civiles.
+
+**Operación Valle Seco.** Inserción a pie desde el sur. 1) Observar la aldea desde la loma (secundario: llegar sin ser
+detectado). 2) Expulsar a la milicia de la aldea (control norte, dos patrullas, guardia de la casa de la radio, tirador
+en una ventana) y recuperar el libro de claves. 3) Las claves revelan el granero de la granja Halim (y, como secundario,
+la milicia de la granja). 4) Al registrar el granero llegan 3–4 milicianos por la carretera norte. 5) Extracción al
+sureste. La torre de la colina noroeste (tirador + fusilero) domina el acceso oeste: se puede evitar o neutralizar.
+
+**Civiles.** Cinco vecinos con nombre pasean por la aldea y la granja. Un disparo cercano, una bala que pasa cerca o una
+herida les hace correr al refugio más próximo que no esté hacia el tirador y agacharse. Cada civil muerto aparece en el
+informe; con dos la operación fracasa.
 
 ## 7. HUD [parcial — M1]
 Minimalista: punto central (oculto al apuntar/correr), brújula en cinta con rumbo numérico, barra de estamina (sólo si no

@@ -17,6 +17,7 @@ Región ficticia, escuadrón de NPC autónomos, misiones rejugables con semillas
 godot --path .                      # menú principal
 godot --path . -- --range           # directo al campo de pruebas
 godot --path . -- --mission=ejercicio_cerrojo --seed=42   # misión directa (semilla opcional)
+godot --path . -- --mission=operacion_valle_seco          # vertical slice "Valle Seco"
 godot -e --path .                   # abrir en el editor
 ```
 
@@ -69,6 +70,7 @@ También hay un botón **Benchmark** en el menú principal.
 
 ```bash
 godot --headless --path . --script res://tools/generate_test_range.gd
+godot --headless --path . --script res://tools/generate_valley.gd
 ```
 
 No edites el `.tscn` a mano: cambia el generador.

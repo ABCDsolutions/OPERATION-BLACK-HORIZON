@@ -67,13 +67,20 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [Level] Anclas en el campo de pruebas; misión "Ejercicio Cerrojo"; `--mission`/`--seed`
 - [x] [QA] 13 pruebas nuevas (6 unitarias + 7 de misión en el mapa real)
 
-## Siguiente: M7 — Primera operación completa (vertical slice)
-- [ ] [Level] Mapa semirrural ~400×400 m generado (aldea, granja, bosque/arbustos como coberturas, carretera, colinas suaves)
-- [ ] [Narrative] Operación con briefing propio y 5 civiles con rutinas básicas (pánico y refugio)
-- [ ] [AI] Civiles: facción neutral, huyen de disparos; matar civiles penaliza el informe
-- [ ] [Gameplay] 12 enemigos en varios grupos con patrullas y puestos, 3 compañeros, 1 misión completa
-- [ ] [Performance] Presupuesto de dibujado del mapa grande y benchmark propio
-- [ ] [QA] Pruebas del mapa (anclas, navegación) y de civiles
+## Hecho (M7)
+- [x] [Architect] ADR-0015; generadores sobre `tools/map_builder.gd`
+- [x] [Level] Mapa "Valle Seco" 400×400 m generado (aldea, granja, loma, torre, bosque/arbustos, carretera, muros)
+- [x] [Narrative] Operación Valle Seco con briefing, mensajes de radio y 5 civiles con nombre
+- [x] [AI] Civiles: facción neutral, pánico y refugio; matar civiles sale en el informe y falla la misión a las 2 muertes
+- [x] [Gameplay] 12 enemigos en 4 grupos (control, patrullas, granja, torre, centinela), 3 compañeros, misión completa
+- [x] [Performance] Árboles y arbustos con MultiMesh; recorrido de benchmark propio (`MAP=valley`) — **sin medir en GPU**
+- [x] [QA] 5 pruebas del valle (población y anclas, inserción sin detección, pánico, víctimas civiles, recorrido completo)
+
+## Siguiente: M8 — Base de operaciones
+- [ ] [Gameplay] Escena de base: briefing de la operación elegida, selección de equipo (arma, cargadores, vendas) con peso
+- [ ] [Gameplay] Estado del escuadrón entre misiones (heridos, bajas) y vuelta a la base tras el informe
+- [ ] [UI] Pantallas de base por código con `UiStyle`
+- [ ] [QA] Pruebas del bucle base → misión → base
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4

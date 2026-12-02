@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.7.0-m7] — 2026-12-02
+### Añadido
+- **Mapa "Valle Seco"** (400×400 m, generado): aldea de 8 casas con control en la entrada norte, granja con granero,
+  loma de observación, colina con torre de vigilancia, muros de piedra, bosques y arbustos, carretera.
+- **Operación Valle Seco**: observar, expulsar a la milicia de la aldea, recuperar el libro de claves de la radio,
+  registrar el granero (revelado por las claves; llega una fuerza de reacción) y extraer. 12 milicianos en cuatro grupos.
+- **Civiles** (5): pasean, entran en pánico con los disparos cercanos, corren a un refugio y se agachan. Matar civiles
+  sale en el informe y dos muertes fallan la misión.
+- `MAP=valley tools/benchmark.sh` y campo `map` en los resultados del benchmark.
+- ADR-0015. 5 pruebas nuevas (161 en total).
+
+### Cambiado
+- Los generadores de mapas comparten `tools/map_builder.gd` (el campo de pruebas no cambia).
+
 ## [0.6.0-m6] — 2026-12-02
 ### Añadido
 - **Sistema de misiones** por datos: objetivos (llegar, eliminar, interactuar, defender, sobrevivir, no ser detectado)

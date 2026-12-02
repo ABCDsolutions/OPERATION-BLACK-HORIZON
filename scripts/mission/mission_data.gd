@@ -20,6 +20,8 @@ const TYPE_NAMES := ["Reconocimiento", "Rescate", "Defensa", "Patrulla", "Escolt
 @export_group("Failure")
 ## Mission fails when this many squad members are lost (0 = never).
 @export var max_squad_losses := 0
+## Mission fails when this many civilians die (0 = never).
+@export var max_civilian_casualties := 0
 ## Seconds (0 = no limit).
 @export var time_limit := 0.0
 

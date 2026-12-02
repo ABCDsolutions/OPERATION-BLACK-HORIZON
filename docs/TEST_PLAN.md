@@ -11,7 +11,7 @@
 | **Rendimiento** | `--benchmark` / `tools/benchmark.sh` | **Sólo en la máquina objetivo** |
 | **Manual** | Sensaciones, diversión, legibilidad | Usuario, checklist §3 |
 
-## 2. Cobertura automatizada actual (M6) — 156 pruebas
+## 2. Cobertura automatizada actual (M7) — 161 pruebas
 - `test_movement_math` (5): aceleración gradual, alcanzar objetivo, frenado, inversión, conservar velocidad vertical.
 - `test_movement_config` (7): orden de velocidades, carrera sólo de pie, multiplicadores direccionales, penalización por carga, altura de ojos, ruido de pasos, recurso por defecto.
 - `test_stamina` (7): gasto, agotamiento y recuperación (tiempo esperado), retardo, regeneración por postura y movimiento, coste de salto, multiplicador.
@@ -34,6 +34,7 @@
 - `test_squad_logic` (4): huecos de cuña, columna y línea; rotación al marco del jefe; selección del menú radial.
 - `test_mission_state` (6): dependencias, sigilo ligado a otro objetivo, fallo secundario/principal, objetivos ocultos e informe, anclas requeridas.
 - `test_mission` (7, mapa real): la misión arranca con todas las anclas, recorrido completo con éxito e informe, misma semilla → mismos refuerzos (otra semilla varía), la detección falla sólo el objetivo de sigilo, la muerte del jugador y las bajas fallan la misión, el campo libre no arranca misión.
+- `test_valley` (5, mapa real): 12 hostiles, 5 civiles desarmados, 3 compañeros, refugios, anclas y navmesh; nadie detecta a la escuadra en la inserción en 10 s; un disparo lejano no asusta y uno cercano lleva al civil a un refugio que no está hacia el tirador; dos civiles muertos fallan la misión; recorrido completo (granero oculto hasta la radio, llega la fuerza de reacción, extracción con éxito).
 - `test_npc` (11, física): el NPC se construye solo, patrulla su ruta, no es omnisciente (ignora al jugador sin estímulos), recibir un disparo revela al tirador y avisa a aliados cercanos pero no lejanos, ataca y hiere al jugador, se cubre tras un muro, huye con la moral rota, la muerte de un aliado baja la moral, recarga al vaciar, una fuente neutral no es amenaza, zonas del jugador por altura.
 
 ## 3. Pruebas manuales pendientes (M1) — requieren al usuario
@@ -105,9 +106,20 @@
 | M6-04 | "R" en el informe | Repite con la misma semilla (mismos refuerzos) |
 | M6-05 | ¿Tiene ritmo la misión? | Opinión del usuario |
 
-## 9. Regresión
+## 9. Pruebas manuales pendientes (M7) — requieren al usuario
+| # | Prueba | Criterio |
+|---|---|---|
+| M7-01 | Menú → "Operación Valle Seco" | Briefing, inserción al sur, la escuadra sigue |
+| M7-02 | Subir a la loma sin ser visto | Se ve la aldea; el objetivo de sigilo se cumple si nadie te detecta |
+| M7-03 | Combate en la aldea | Los civiles corren a refugiarse y se agachan; la milicia usa las casas y muros |
+| M7-04 | Torre de la colina noroeste | El tirador es una amenaza real desde el oeste pero evitable |
+| M7-05 | Radio → granero → refuerzos → extracción | Mensajes en orden; los refuerzos llegan por el norte |
+| M7-06 | Rendimiento en el valle | `MAP=valley tools/benchmark.sh` en la GTX 1650; ≥60 FPS en Alta como objetivo |
+| M7-07 | ¿Es divertida la operación? ¿dura 15–30 min? | Opinión del usuario |
+
+## 10. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.
 
-## 10. Capturas de referencia (render por software)
-`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg`, `m5_*.jpg` y `m6_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
+## 11. Capturas de referencia (render por software)
+`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg`, `m5_*.jpg`, `m6_*.jpg` y `m7_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
 composición/HUD, **no** representan la calidad ni el rendimiento en GPU real.

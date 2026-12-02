@@ -68,6 +68,9 @@ var _shot_audio: AudioStreamPlayer3D
 var _debug_label: Label3D
 var _capsule: CollisionShape3D
 var _last_suppressed := -100.0
+var _panic_until := -1.0
+## Where the danger that scared a civilian came from.
+var danger_position := Vector3.ZERO
 var _nav: NavigationAgent3D
 var _nav_ok := false
 var _nav_check_left := 0.0
@@ -108,7 +111,12 @@ func _ready() -> void:
 	if auto >= 0:
 		weapon_state.mode_index = auto
 	inventory.add_weapon(wd)
-	inventory.add_magazines(wd.ammo_type, identity.magazines, wd.magazine_size)
+	if is_civilian():
+		# Unarmed: never able to fight.
+		weapon_state.rounds_in_mag = 0
+		weapon_state.chambered = false
+	else:
+		inventory.add_magazines(wd.ammo_type, identity.magazines, wd.magazine_size)
 	_shot_audio = AudioStreamPlayer3D.new()
 	_shot_audio.stream = wd.shot_sound
 	_shot_audio.max_polyphony = 4
@@ -132,6 +140,8 @@ func _ready() -> void:
 	brain.add(AttackBehavior.new())
 	brain.add(FleeBehavior.new())
 	brain.add(BandageBehavior.new())
+	if is_civilian():
+		brain.add(PanicBehavior.new())
 	# Stagger thinking so NPCs do not all decide on the same frame.
 	_think_left = rng.randf_range(0.0, think_interval)
 
@@ -230,9 +240,31 @@ func friendly_in_line(aim_point: Vector3) -> bool:
 	return false
 
 
+func is_civilian() -> bool:
+	return identity.role == NpcIdentity.Role.CIVILIAN
+
+
+func is_panicking(now: float) -> bool:
+	return now < _panic_until
+
+
+## Civilians: something dangerous happened at [param pos].
+func panic(pos: Vector3) -> void:
+	var fresh := not is_panicking(clock)
+	_panic_until = clock + 45.0
+	danger_position = pos
+	emotion.stress = minf(emotion.stress + 0.3, 1.0)
+	if fresh:
+		_think_left = minf(_think_left, 0.2)
+
+
 ## Called by [NoiseEvents] for every sound in this NPC's world.
 func hear(source: Node3D, pos: Vector3, loudness: float, is_gunshot: bool) -> void:
 	if is_dead or source == null:
+		return
+	if is_civilian():
+		if is_gunshot and eye_position().distance_to(pos) < perception.gunshot_range * loudness * 0.6:
+			panic(pos)
 		return
 	# Friendly noises are recognised and ignored (simplification).
 	if not Factions.is_hostile(identity.faction, Factions.of(source)):
@@ -254,6 +286,9 @@ func hear(source: Node3D, pos: Vector3, loudness: float, is_gunshot: bool) -> vo
 
 ## A bullet cracked past: stress and a rough idea of where it came from.
 func on_near_miss(shooter: Node3D, _point: Vector3) -> void:
+	if is_civilian() and not is_dead:
+		panic(shooter.global_position)
+		return
 	if is_dead or not Factions.is_hostile(identity.faction, Factions.of(shooter)):
 		return
 	_last_suppressed = clock
@@ -557,6 +592,8 @@ func _fire_at(aim_point: Vector3) -> void:
 func _on_attacked(source: Node, hit_position: Vector3, direction: Vector3) -> void:
 	if is_dead:
 		return
+	if is_civilian():
+		panic(hit_position - direction.normalized() * 20.0)
 	_last_damage = clock
 	var guess: Vector3
 	var certainty := 0.75
