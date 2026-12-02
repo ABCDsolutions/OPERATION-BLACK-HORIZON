@@ -98,12 +98,25 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [Gameplay] Reservas que sustituyen a los caídos y despliegan en cualquier mapa
 - [x] [QA] 4 pruebas nuevas y 2 ampliadas (ida y vuelta, versiones, desbloqueo, reservas, carga desde disco)
 
-## Siguiente: M11 — Arte y sonido
-- [ ] [Art] Sustituir sonidos sintetizados por grabaciones con licencia compatible (registrar en ASSET_LICENSES antes del commit)
-- [ ] [Art] Audio espacial: reverberación interior/exterior, atenuación por distancia y oclusión simple
-- [ ] [Art] Materiales y siluetas más legibles (soldados, casas, vegetación) sin abandonar el greybox generado
-- [ ] [AI] Voces/sonidos de aviso de los NPC
-- [ ] [QA] Comprobaciones de que todos los assets están registrados
+## Hecho (M11)
+- [x] [Architect] ADR-0019 arte y audio propios
+- [x] [Art] Texturas propias generadas con normales; materiales triplanares en el valle
+- [x] [Art] Audio espacial: muestra lejana, oclusión por muros, reverberación exterior/interior, ambiente por condiciones
+- [x] [Art] Siluetas: casco, chaleco y mochila en soldados
+- [x] [UI] Chasquido de radio con avisos y mensajes
+- [x] [QA] Prueba de registro de assets, texturas repetibles, buses, reglas de propagación (6 pruebas)
+
+## Pendiente de M11 (bloqueado o manual)
+- [ ] [Art] Grabaciones y texturas CC0 reales: los dominios (polyhaven, ambientcg, kenney) están bloqueados en el entorno en la nube
+- [ ] [Art] Animaciones de personajes con esqueleto (sin modelos todavía)
+- [ ] [AI] Voces habladas de los NPC
+- [ ] [QA] Escuchar el audio (nunca escuchado)
+
+## Siguiente: M12 — Optimización y exportación Linux
+- [ ] [Performance] Presupuesto de dibujado del valle; distancias de visibilidad y sombras por preset
+- [ ] [Performance] Interpolación de física para monitores >60 Hz
+- [ ] [Build] `export_presets.cfg` para Linux x86_64 y script de exportación; build de prueba en CI
+- [ ] [QA] Prueba de humo del ejecutable exportado
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
@@ -119,5 +132,5 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [ ] Ejecutar sólo `tools/run_tests.sh conditions` (unitarias + escena juntas) avisa de que `conditions.gd` sigue en uso al salir; la suite completa sale limpia. Causa sin identificar
 - [ ] Modelos de armas greybox y sin manos; animación procedural sin esqueleto (M11)
 - [ ] Mira telescópica como superposición 2D (sin imagen ampliada real con paralaje)
-- [ ] Sonidos sintetizados provisionales; sin oclusión ni reverberación de entorno (M11)
+- [ ] Sonidos sintetizados propios (sin grabaciones reales); oclusión sólo para disparos de NPC
 - [ ] Sin arma secundaria, granadas ni slots de chaleco

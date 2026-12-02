@@ -21,7 +21,9 @@ var _base_y: Array[float] = []
 var _crouch := 0.0
 
 
-func build(health: HealthComponent, color: Color, layer: int = 1 | 4) -> void:
+## [param gear]: helmet, chest rig and pack (soldiers); without it, a bare
+## head (civilians, dummies). Gear is visual only: no extra hit zones.
+func build(health: HealthComponent, color: Color, layer: int = 1 | 4, gear := false) -> void:
 	zone_layer = layer
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
@@ -61,6 +63,35 @@ func build(health: HealthComponent, color: Color, layer: int = 1 | 4) -> void:
 		add_child(body)
 		zones.append(body)
 		_base_y.append(body.position.y)
+		if gear:
+			_add_gear(body, zone, color)
+
+
+func _add_gear(zone_body: Node3D, zone: int, color: Color) -> void:
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = color.darkened(0.35)
+	dark.roughness = 0.8
+	if zone == Z.HEAD:
+		var helmet := MeshInstance3D.new()
+		helmet.name = "Helmet"
+		var m := SphereMesh.new()
+		m.radius = 0.135
+		m.height = 0.17
+		helmet.mesh = m
+		helmet.position = Vector3(0, 0.05, 0)
+		helmet.material_override = dark
+		zone_body.add_child(helmet)
+	elif zone == Z.TORSO:
+		for part: Array in [["Rig", Vector3(0.4, 0.3, 0.08), Vector3(0, 0.02, -0.15)],
+				["Pack", Vector3(0.32, 0.42, 0.16), Vector3(0, 0.05, 0.19)]]:
+			var mi := MeshInstance3D.new()
+			mi.name = part[0]
+			var b := BoxMesh.new()
+			b.size = part[1]
+			mi.mesh = b
+			mi.position = part[2]
+			mi.material_override = dark
+			zone_body.add_child(mi)
 
 
 ## 0 = standing, 1 = crouched. Legs stay; the rest drops.

@@ -11,7 +11,7 @@
 | **Rendimiento** | `--benchmark` / `tools/benchmark.sh` | **Sólo en la máquina objetivo** |
 | **Manual** | Sensaciones, diversión, legibilidad | Usuario, checklist §3 |
 
-## 2. Cobertura automatizada actual (M10) — 182 pruebas
+## 2. Cobertura automatizada actual (M11) — 188 pruebas
 - `test_movement_math` (5): aceleración gradual, alcanzar objetivo, frenado, inversión, conservar velocidad vertical.
 - `test_movement_config` (7): orden de velocidades, carrera sólo de pie, multiplicadores direccionales, penalización por carga, altura de ojos, ruido de pasos, recurso por defecto.
 - `test_stamina` (7): gasto, agotamiento y recuperación (tiempo esperado), retardo, regeneración por postura y movimiento, coste de salto, multiplicador.
@@ -39,6 +39,8 @@
 - `test_operations_base` (5): la base lista operaciones y armas y edita el equipo; desplegar aplica arma/cargadores/vendas y deja en la base a los caídos; el informe archiva bajas y heridos una sola vez, trae relevos, guarda y se recarga desde disco; una operación bloqueada no se despliega y un relevo aparece junto al jefe; la misión rápida ignora la base.
 - `test_conditions` (4): luz según la hora, efectos del clima, elección por semilla, luz y niebla en el modelo de vista.
 - `test_world_conditions` (5, física/mapa real): de noche tardan mucho más en verte y con linterna como de día; la niebla oculta a 95 m; la lluvia tapa los pasos que con buen tiempo se oyen; la semilla fija condiciones, variantes y eventos (12 milicianos en todas las variantes) y otras semillas varían; el evento de niebla y la patrulla errante.
+- `test_audio_art` (5): disparo lejano y amortiguado por muros, ambiente según hora/clima (bucles), buses de audio, texturas repetibles, todos los assets registrados.
+- `test_valley` incluye además: reverberación interior en todas las casas y casco en soldados (no en civiles).
 - `test_npc` (11, física): el NPC se construye solo, patrulla su ruta, no es omnisciente (ignora al jugador sin estímulos), recibir un disparo revela al tirador y avisa a aliados cercanos pero no lejanos, ataca y hiere al jugador, se cubre tras un muro, huye con la moral rota, la muerte de un aliado baja la moral, recarga al vaciar, una fuente neutral no es amenaza, zonas del jugador por altura.
 
 ## 3. Pruebas manuales pendientes (M1) — requieren al usuario
@@ -145,9 +147,17 @@
 | M10-03 | Perder un compañero | Llega un relevo y despliega contigo |
 | M10-04 | "Nueva campaña" con partida guardada | Pide confirmación con un segundo clic |
 
-## 13. Regresión
+## 13. Pruebas manuales pendientes (M11) — requieren al usuario
+| # | Prueba | Criterio |
+|---|---|---|
+| M11-01 | Escuchar disparos cerca, lejos y tras un muro | Se distinguen; el lejano no suena a petardo |
+| M11-02 | Disparar dentro de una casa | Se nota la sala |
+| M11-03 | Ambiente de día, de noche y con lluvia | Bucles sin cortes audibles; volumen razonable |
+| M11-04 | Texturas del valle en la GTX 1650 | Sin repetición molesta ni parpadeo a distancia |
+
+## 14. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.
 
-## 14. Capturas de referencia (render por software)
-`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg`, `m5_*.jpg`, `m6_*.jpg`, `m7_*.jpg`, `m8_*.jpg`, `m9_*.jpg` y `m10_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
+## 15. Capturas de referencia (render por software)
+`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg`, `m5_*.jpg`, `m6_*.jpg`, `m7_*.jpg`, `m8_*.jpg`, `m9_*.jpg`, `m10_*.jpg` y `m11_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
 composición/HUD, **no** representan la calidad ni el rendimiento en GPU real.

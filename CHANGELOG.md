@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.11.0-m11] — 2026-12-02
+### Añadido
+- **Texturas propias** (suelo, enlucido, piedra, hormigón, madera, corteza, hojas) generadas por
+  `tools/generate_textures.py`, con mapas de normales; el valle las usa con proyección triplanar.
+- **Audio espacial**: disparos lejanos con otra muestra, muros que amortiguan y filtran, reverberación exterior y de
+  interiores (cada casa), ambiente por hora y clima (viento, pájaros, grillos, lluvia), chasquido de radio en los avisos.
+- Soldados con casco, chaleco y mochila; civiles sin equipo.
+- `test_every_asset_is_registered`: ningún archivo de `assets/` sin registrar. ADR-0019. 6 pruebas nuevas (188 en total).
+
+### Corregido
+- Un `preload` de `default_movement.tres` en `NpcAgent` podía llegar sin script según el orden de carga.
+
 ## [0.10.0-m10] — 2026-12-02
 ### Añadido
 - **Campaña "El paso de Dorrak"**: Ejercicio Cerrojo → Operación Valle Seco; cada operación se desbloquea al cumplir la

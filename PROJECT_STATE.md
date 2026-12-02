@@ -3,8 +3,8 @@
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
 - **Última actualización**: 2026-12-02
-- **Versión**: 0.10.0-m10
-- **Hito actual**: M10 (campaña y guardado) completo en código y pruebas automáticas · **siguiente: M11 (arte y sonido)**
+- **Versión**: 0.11.0-m11
+- **Hito actual**: M11 (arte y sonido, con assets propios generados) en código y pruebas automáticas · **siguiente: M12 (optimización y exportación Linux)**
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
 
@@ -34,7 +34,8 @@
 | Base de operaciones: equipo, escuadra entre operaciones, informe archivado | 4 unitarias + 4 de integración; captura revisada |
 | Hora y clima por semilla, efecto en la percepción, linterna, variantes, eventos | 4 unitarias + 5 en escena; capturas de noche, niebla y lluvia (render por software) |
 | Campaña, guardado JSON con autoguardado, reservas | 7 unitarias + 5 de integración (incluye recarga desde disco) |
-| Suite completa | `tools/run_tests.sh` → **182 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
+| Texturas propias, audio espacial, ambiente, equipo de soldados | 5 unitarias + 1 en el mapa; capturas revisadas; **audio nunca escuchado** |
+| Suite completa | `tools/run_tests.sh` → **188 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
 
 ## Qué NO está verificado (pendiente en la máquina objetivo)
 1. Rendimiento real en GTX 1650 → `tools/benchmark.sh` (decide ADR-0002).
@@ -51,12 +52,13 @@
 11. Base de operaciones con ratón real → TEST_PLAN.md §10.
 12. Noche/niebla/lluvia: legibilidad y rendimiento (partículas de lluvia) en la GTX 1650 → TEST_PLAN.md §11.
 13. Campaña completa con cierre y "Continuar" → TEST_PLAN.md §12.
+14. Audio y texturas de M11 → TEST_PLAN.md §13. Los dominios CC0 (polyhaven, ambientcg, kenney) están bloqueados en la nube.
 
 ## Cómo continuar (nueva sesión)
-1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M11").
+1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M12").
 2. Instalar Godot 4.5.1 si no está (`godot --version`). En la nube sin GPU: también `xvfb-run` para capturas.
-3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 182/182.
-4. Empezar M11 por el audio (grabaciones con licencia CC0 registradas en `docs/ASSET_LICENSES.md` antes del commit).
+3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 188/188.
+4. Empezar M12 por `export_presets.cfg` (Linux) y la plantilla de exportación de Godot 4.5.1.
 
 ## Puntos de extensión ya preparados
 - `PlayerController.footstep(pos, loudness)` y `PlayerEquipment.gunshot(pos, loudness)` → percepción auditiva (M4).

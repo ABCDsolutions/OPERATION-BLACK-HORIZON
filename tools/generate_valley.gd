@@ -41,20 +41,20 @@ func _initialize() -> void:
 	quit(0 if err == OK else 1)
 
 
+## The valley uses the project's own textures (M11); the test range keeps
+## the metric grid for measuring.
 func _extra_materials() -> void:
-	mats["grass"] = _grid_mat(Color(0.36, 0.39, 0.25), Color(0.31, 0.34, 0.21))
-	mats["road"] = _grid_mat(Color(0.45, 0.42, 0.36), Color(0.4, 0.37, 0.32))
-	mats["plaster"] = _grid_mat(Color(0.7, 0.66, 0.58), Color(0.6, 0.56, 0.49))
-	mats["roof"] = _grid_mat(Color(0.42, 0.25, 0.2), Color(0.35, 0.2, 0.16))
-	mats["stone"] = _grid_mat(Color(0.5, 0.49, 0.45), Color(0.42, 0.41, 0.38))
-	var leaves := StandardMaterial3D.new()
-	leaves.albedo_color = Color(0.22, 0.3, 0.16)
-	leaves.roughness = 1.0
-	mats["leaves"] = leaves
-	var bark := StandardMaterial3D.new()
-	bark.albedo_color = Color(0.3, 0.24, 0.18)
-	bark.roughness = 1.0
-	mats["bark"] = bark
+	mats["grass"] = _tex_mat("ground", 4.0)
+	mats["ground"] = _tex_mat("ground", 4.0)
+	mats["road"] = _tex_mat("concrete", 3.0, Color(0.95, 0.85, 0.7), 1.0)
+	mats["wall"] = _tex_mat("plaster", 2.0)
+	mats["plaster"] = _tex_mat("plaster", 2.0)
+	mats["roof"] = _tex_mat("wood", 2.0, Color(0.75, 0.45, 0.38))
+	mats["stone"] = _tex_mat("stone", 1.5)
+	mats["concrete"] = _tex_mat("concrete", 2.5)
+	mats["wood"] = _tex_mat("wood", 1.5)
+	mats["leaves"] = _tex_mat("leaves", 1.5, Color.WHITE, 1.0)
+	mats["bark"] = _tex_mat("bark", 1.0, Color.WHITE, 1.0)
 	var hay := StandardMaterial3D.new()
 	hay.albedo_color = Color(0.75, 0.65, 0.35)
 	hay.roughness = 1.0
@@ -112,6 +112,7 @@ func house(name: String, center: Vector3, door_side: int, parent: Node3D, w := 8
 		else:
 			_wall_with_opening(g, "Wall" + sd[0], sd[1], sd[2], h, t, 1.2, 1.0, 1.0, sd[3])
 	box("Roof", Vector3(w + 0.6, 0.25, d + 0.6), Vector3(0, h + 0.125, 0), "roof", g)
+	reverb_area("Reverb", Vector3(w - 0.6, h, d - 0.6), Vector3(0, h * 0.5, 0), g)
 	_clear_zones.append([center, maxf(w, d) * 0.8])
 	return g
 

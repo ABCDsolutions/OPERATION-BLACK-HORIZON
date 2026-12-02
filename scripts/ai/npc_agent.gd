@@ -21,7 +21,9 @@ const BODY_LAYER := 8
 const ZONE_LAYER := 4
 const BULLET_MASK := 1 | 2 | 4
 const RADIO_RANGE := 45.0
-const DEFAULT_MOVEMENT := preload("res://resources/player/default_movement.tres")
+## Loaded in _ready, not preloaded: a preload here can be resolved in the
+## middle of a dependency cycle and arrive without its script.
+const DEFAULT_MOVEMENT_PATH := "res://resources/player/default_movement.tres"
 const DEFAULT_PERCEPTION := preload("res://resources/ai/default_perception.tres")
 
 ## Toggled with F4: shows name, behavior, scores and emotions above NPCs.
@@ -35,7 +37,7 @@ static var debug_visible := false
 ## Joins the player's squad (if of the player's faction) when the level starts.
 @export var squad_member := false
 
-var movement: MovementConfig = DEFAULT_MOVEMENT
+var movement: MovementConfig
 var perception: PerceptionConfig = DEFAULT_PERCEPTION
 var vision: VisionSensor
 var squad: Squad
@@ -78,6 +80,8 @@ var _nav_check_left := 0.0
 
 func _ready() -> void:
 	add_to_group("npc")
+	if movement == null:
+		movement = load(DEFAULT_MOVEMENT_PATH) as MovementConfig
 	if identity == null:
 		identity = NpcIdentity.new()
 	rng.seed = rng_seed if rng_seed != 0 else hash(identity.id + String(name))
@@ -103,7 +107,7 @@ func _ready() -> void:
 	body = HumanoidBody.new()
 	body.name = "Body"
 	add_child(body)
-	body.build(health, Factions.COLORS.get(identity.faction, Color.GRAY), ZONE_LAYER)
+	body.build(health, Factions.COLORS.get(identity.faction, Color.GRAY), ZONE_LAYER, not is_civilian())
 
 	var wd := identity.weapon if identity.weapon else load("res://resources/weapons/ar_k7_kestrel.tres") as WeaponData
 	weapon_state = WeaponState.new(wd)
@@ -121,6 +125,7 @@ func _ready() -> void:
 	_shot_audio.stream = wd.shot_sound
 	_shot_audio.max_polyphony = 4
 	_shot_audio.unit_size = 20.0
+	_shot_audio.bus = &"SFX"
 	add_child(_shot_audio)
 	_shot_audio.tree_exiting.connect(_shot_audio.stop)
 
@@ -583,9 +588,9 @@ func _fire_at(aim_point: Vector3) -> void:
 	var end: Vector3 = hits[-1].position if not hits.is_empty() else origin + dir * minf(weapon_state.data.max_range, 400.0)
 	NoiseEvents.bullet(self, origin, end)
 	NoiseEvents.gunshot(self)
-	if _shot_audio and _shot_audio.stream:
+	if _shot_audio and weapon_state.data.shot_sound:
 		_shot_audio.pitch_scale = rng.randf_range(0.95, 1.05)
-		_shot_audio.play()
+		SpatialAudio.play_shot(_shot_audio, weapon_state.data.shot_sound, 0.0, own_rids())
 	fired.emit(origin)
 
 

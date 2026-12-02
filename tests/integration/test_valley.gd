@@ -151,3 +151,16 @@ func test_full_run_reveals_barn_and_qrf() -> void:
 	assert_eq(reports.size(), 1)
 	assert_true(reports[0].success, reports[0].to_text())
 	assert_eq(reports[0].enemies_killed, 6)
+
+
+func test_houses_reverb_and_soldier_gear() -> void:
+	await _load(6)
+	var areas := 0
+	for a in scene.find_children("Reverb", "Area3D", true, false):
+		if (a as Area3D).reverb_bus_enabled and (a as Area3D).reverb_bus_name == &"Interior":
+			areas += 1
+	assert_true(areas >= 8, "every house has interior reverb (%d)" % areas)
+	var soldier := scene.get_node("Village/CheckpointVeteran") as NpcAgent
+	var civ := scene.get_node("Civilians/Halim") as NpcAgent
+	assert_gt(soldier.find_children("Helmet", "", true, false).size(), 0, "soldiers wear helmets")
+	assert_eq(civ.find_children("Helmet", "", true, false).size(), 0, "civilians do not")

@@ -73,6 +73,23 @@ func _grid_mat(base: Color, line: Color) -> ShaderMaterial:
 	return m
 
 
+## PBR material from assets/textures/<tex>_albedo/_normal.png (M11),
+## projected in world space so boxes of any size keep the same texel
+## density. [param metres] is the size of one tile.
+func _tex_mat(tex: String, metres: float, tint := Color.WHITE, roughness := 0.9) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://assets/textures/%s_albedo.png" % tex)
+	m.albedo_color = tint
+	m.normal_enabled = true
+	m.normal_texture = load("res://assets/textures/%s_normal.png" % tex)
+	m.roughness = roughness
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE / metres
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
 func _materials() -> void:
 	mats["ground"] = _grid_mat(Color(0.36, 0.37, 0.31), Color(0.25, 0.26, 0.21))
 	mats["concrete"] = _grid_mat(Color(0.55, 0.54, 0.5), Color(0.4, 0.4, 0.37))
@@ -273,6 +290,27 @@ func _wall_with_opening(g: Node3D, name: String, at: Vector3, length: float, hei
 		door.add_child(cs)
 		door.set_script(load("res://scripts/world/door.gd"))
 		_own(door, hinge)
+
+
+## Interior reverb (M11): sounds made inside [param size] around
+## [param pos] also go to the "Interior" bus.
+func reverb_area(name: String, size: Vector3, pos: Vector3, parent: Node = null) -> void:
+	var a := Area3D.new()
+	a.name = name
+	a.position = pos
+	a.monitoring = false
+	a.collision_mask = 0
+	a.reverb_bus_enabled = true
+	a.reverb_bus_name = &"Interior"
+	a.reverb_bus_amount = 0.7
+	a.reverb_bus_uniformity = 0.4
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	var shape := BoxShape3D.new()
+	shape.size = size
+	cs.shape = shape
+	a.add_child(cs)
+	_own(a, parent)
 
 
 ## Bakes the NPC navmesh from the static colliders recorded while building.

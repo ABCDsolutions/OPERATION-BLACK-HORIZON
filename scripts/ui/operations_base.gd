@@ -3,7 +3,7 @@ extends Control
 ## the loadout and check the fire team, then deploy. Reports come back here.
 
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
-const MOVEMENT := preload("res://resources/player/default_movement.tres")
+const MOVEMENT_PATH := "res://resources/player/default_movement.tres"
 
 var session: BaseSession
 var operations: Array[MissionData] = []
@@ -132,8 +132,9 @@ func _deploy() -> void:
 func _refresh_loadout() -> void:
 	var l := session.loadout
 	var kg := l.weight_kg()
-	var ratio := clampf(kg / MOVEMENT.max_load_kg, 0.0, 1.0)
-	var speed_loss := MOVEMENT.load_speed_penalty * ratio * 100.0
+	var mv := load(MOVEMENT_PATH) as MovementConfig
+	var ratio := clampf(kg / mv.max_load_kg, 0.0, 1.0)
+	var speed_loss := mv.load_speed_penalty * ratio * 100.0
 	var w := l.weapon
 	_loadout_label.text = "\n".join([
 		"%s (%s, %d disparos/min)" % [w.display_name, w.ammo_type, int(w.rpm)],

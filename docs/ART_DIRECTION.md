@@ -24,6 +24,13 @@ ocre, gris piedra, verde seco), con acentos de color sólo para información (ob
 - Sonidos provisionales sintetizados por código (`tools/generate_sfx.py`); audio 3D sin oclusión.
 - Sin assets externos todavía.
 
+## 3b. Estado actual (M11)
+- Texturas propias generadas (`tools/generate_textures.py`): suelo, enlucido, piedra, hormigón, madera, corteza, hojas,
+  con normales; proyección triplanar en el valle. El campo de pruebas conserva la cuadrícula métrica.
+- Soldados con casco, chaleco y mochila; civiles sin equipo. Sin modelos ni esqueletos todavía.
+- Audio: ambientes en bucle, disparo lejano, radio; buses con reverberación exterior e interior y oclusión por muros.
+- Las librerías CC0 externas no son accesibles desde el entorno en la nube (red bloqueada).
+
 ## 4. Fuentes de assets permitidas
 Poly Haven (CC0), ambientCG (CC0), Kenney (CC0), OpenGameArt (filtrar CC0/CC-BY/CC-BY-SA, revisar cada asset),
 Godot Asset Library (MIT u otras compatibles), Sketchfab (sólo CC0/CC-BY, comprobar que no sean ripeos de juegos).

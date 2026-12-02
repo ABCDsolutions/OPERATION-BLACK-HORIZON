@@ -5,10 +5,12 @@ Registrar **cada** recurso externo antes del commit. Recursos propios también s
 | Archivo | Tipo | Origen | Autor | Licencia | URL | Notas |
 |---|---|---|---|---|---|---|
 | `assets/materials/prototype_grid.gdshader` | Shader | Propio | Proyecto OBH | Misma que el proyecto | — | Material greybox con cuadrícula métrica |
-| `assets/audio/sfx/*.wav` | Efectos de sonido | Propio, sintetizado por `tools/generate_sfx.py` (semilla fija) | Proyecto OBH | Misma que el proyecto | — | Provisionales (M11 los sustituirá) |
+| `assets/audio/sfx/*.wav` | Efectos de sonido y ambientes en bucle | Propio, sintetizado por `tools/generate_sfx.py` (semillas fijas) | Proyecto OBH | Misma que el proyecto | — | Incluye viento, pájaros, grillos, lluvia, disparo lejano y radio (M11). Sin grabaciones externas todavía |
+| `assets/textures/*.png` | Texturas (albedo + normal, 512 px, repetibles) | Propio, generado por `tools/generate_textures.py` (semilla fija) | Proyecto OBH | Misma que el proyecto | — | Suelo, enlucido, piedra, hormigón, madera, corteza, hojas (M11) |
+| `default_bus_layout.tres` | Buses de audio (reverberación) | Propio | Proyecto OBH | Misma que el proyecto | — | SFX, Interior, Ambient (M11) |
 | `resources/weapons/*.tres` | Datos de armas | Propio | Proyecto OBH | Misma que el proyecto | — | Armas y calibres (K5, K7) ficticios |
 | `icon.svg` | Icono | Propio | Proyecto OBH | Misma que el proyecto | — | Provisional |
-| Geometría de `scenes/maps/test_range.tscn` | Mallas primitivas | Generada por `tools/generate_test_range.gd` | Proyecto OBH | Misma que el proyecto | — | BoxMesh/PrismMesh de Godot |
+| Geometría de `scenes/maps/test_range.tscn` y `scenes/maps/valley.tscn` | Mallas primitivas | Generada por `tools/generate_test_range.gd` y `tools/generate_valley.gd` | Proyecto OBH | Misma que el proyecto | — | BoxMesh/PrismMesh/Cylinder/Sphere de Godot |
 
 ## Software de terceros
 | Componente | Licencia | Uso |

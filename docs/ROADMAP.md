@@ -15,7 +15,7 @@ Cada hito termina con un **build ejecutable**, pruebas en verde y documentación
 | M8 | Base de operaciones (briefing, equipamiento, estado del escuadrón) | Bucle base → misión → base | Hecho en código (sin prueba manual) |
 | M9 | Eventos dinámicos, clima, ciclo día/noche, variaciones procedurales | Operación rejugable con variaciones | Hecho en código (sin prueba manual) |
 | M10 | Campaña, progresión persistente, guardado/carga | Campaña corta con guardado | Hecho en código (sin prueba manual) |
-| M11 | Dirección artística y sonido (assets, audio espacial, animaciones) | Build "bonito" | Pendiente |
+| M11 | Dirección artística y sonido (assets, audio espacial, animaciones) | Build "bonito" | Parcial: texturas y audio propios generados (sin CC0 externos ni animaciones) |
 | M12 | Optimización y exportación (Linux primero) | Build distribuible | Pendiente |
 
 ## Riesgos principales

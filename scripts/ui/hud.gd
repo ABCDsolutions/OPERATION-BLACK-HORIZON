@@ -156,7 +156,9 @@ func _build() -> void:
 	if player:
 		squad = player.get_node_or_null("Squad") as Squad
 	if squad:
-		squad.callout.connect(func(who: String, text: String) -> void: show_message("%s: %s" % [who, text]))
+		squad.callout.connect(func(who: String, text: String) -> void:
+			show_message("%s: %s" % [who, text])
+			_radio_click())
 		squad.changed.connect(func() -> void: show_message("Escuadra: " + squad.summary()))
 
 	if player and player.equipment:
@@ -185,6 +187,19 @@ func _draw_scope() -> void:
 	for k in range(1, 4):
 		var y := c.y + 18 + k * 22
 		_scope.draw_line(Vector2(c.x - 10, y), Vector2(c.x + 10, y), line, 1.5)
+
+
+var _radio: AudioStreamPlayer
+
+
+## Squelch before radio traffic (M11).
+func _radio_click() -> void:
+	if _radio == null:
+		_radio = AudioStreamPlayer.new()
+		_radio.stream = preload("res://assets/audio/sfx/radio.wav")
+		_radio.volume_db = -6.0
+		add_child(_radio)
+	_radio.play()
 
 
 func show_message(text: String) -> void:
@@ -278,6 +293,7 @@ func _connect_mission() -> void:
 	mission.objectives_changed.connect(_refresh_objectives)
 	mission.message.connect(func(text: String) -> void:
 		show_message(text)
+		_radio_click()
 		_message_time = 4.5)
 	_refresh_objectives()
 

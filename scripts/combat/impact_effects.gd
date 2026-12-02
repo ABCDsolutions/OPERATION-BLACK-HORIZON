@@ -41,6 +41,7 @@ static func spawn(parent: Node, position: Vector3, normal: Vector3, material: St
 	sound.pitch_scale = randf_range(0.85, 1.15)
 	sound.volume_db = -6.0
 	sound.unit_size = 6.0
+	sound.bus = &"SFX"
 	sound.finished.connect(sound.queue_free)
 	sound.tree_exiting.connect(sound.stop)
 	parent.add_child(sound)

@@ -20,5 +20,6 @@
 | [0016](0016-base-de-operaciones.md) | Base de operaciones: `Loadout`, `Roster` puro y `BaseSession` estática sin autoload | Aceptado |
 | [0017](0017-condiciones-y-variaciones.md) | Hora y clima (`Conditions`) que afectan a la percepción; variantes y eventos por semilla | Aceptado |
 | [0018](0018-campana-y-guardado.md) | Campaña en orden, guardado JSON versionado con autoguardado, reservas de la escuadra | Aceptado |
+| [0019](0019-arte-y-audio-propios.md) | Texturas y audio propios generados, materiales triplanares, audio espacial con buses y oclusión | Aceptado |
 
 Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.

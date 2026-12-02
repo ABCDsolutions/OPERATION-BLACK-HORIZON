@@ -53,6 +53,32 @@ func apply(c: Conditions) -> void:
 		sun.light_energy = conditions.sun_energy()
 		sun.light_color = conditions.sun_color()
 	_set_rain(conditions.weather == Conditions.Weather.RAIN)
+	_set_ambience()
+
+
+var _ambience := {}
+
+
+## Ambience loops for the conditions (wind, birds or crickets, rain).
+func _set_ambience() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var layers := SpatialAudio.ambient_layers(conditions)
+	for k: String in _ambience.keys():
+		if not layers.has(k):
+			(_ambience[k] as AudioStreamPlayer).queue_free()
+			_ambience.erase(k)
+	for k: String in layers:
+		var p: AudioStreamPlayer = _ambience.get(k)
+		if p == null:
+			p = AudioStreamPlayer.new()
+			p.stream = load("res://assets/audio/sfx/%s.wav" % k)
+			p.bus = &"Ambient"
+			add_child(p)
+			p.tree_exiting.connect(p.stop)
+			_ambience[k] = p
+			p.play.call_deferred()
+		p.volume_db = float(layers[k])
 
 
 func set_weather(w: Conditions.Weather) -> void:
