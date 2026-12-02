@@ -1,0 +1,85 @@
+# Diseño de juego — Operation Black Horizon
+
+> Estado de cada sección: **[implementado]**, **[parcial]** o **[diseño, no implementado]**.
+
+## 1. Visión
+FPS táctico militar semirrealista, un jugador, offline. El jugador lidera un equipo de cuatro (él + tres NPC) en
+operaciones dentro de una región ficticia. La experiencia busca **tensión, decisión e identidad de escuadrón**:
+información incompleta, enemigos que reaccionan con lógica, compañeros con nombre e historia que sobreviven (o no)
+entre operaciones.
+
+Pilares:
+1. **Cada bala importa**: letalidad alta, heridas con consecuencias, poca información en HUD.
+2. **El escuadrón está vivo**: compañeros autónomos y creíbles; las órdenes son intención, no teleguiado.
+3. **El mundo no espera al jugador**: patrullas, civiles con rutinas, clima y hora del día que cambian la táctica.
+4. **Rejugabilidad con sentido**: variaciones procedurales sobre misiones diseñadas a mano, reproducibles por semilla.
+
+Fuera de alcance inicial: vehículos, multijugador, mundo abierto extenso.
+
+## 2. Mundo y narrativa [diseño, no implementado]
+- **Región**: la Meseta de Valdorra, zona fronteriza semirrural ficticia (granjas, aldeas de piedra, carreteras de grava,
+  una pequeña base aérea abandonada). Clima continental: niebla matinal, tormentas de verano.
+- **Facciones** (borrador):
+  - **TF Horizon** (jugador): grupo de tareas internacional de estabilización, recursos limitados.
+  - **Frente del Dorrak**: milicia insurgente local, bien armada, conoce el terreno.
+  - **Contratistas Sable**: seguridad privada que opera por su cuenta; relación ambigua.
+  - **Civiles de Valdorra**: población atrapada; su confianza cambia según las acciones del jugador.
+- **Escuadrón inicial** (nombres provisionales, personajes originales): Sgto. **Mara Ivek** (jefa de equipo, tiradora),
+  Cabo **Tomás "Brasa" Ferreira** (ametrallador), Soldado **Lena Okafor** (sanitaria).
+
+## 3. Jugador
+### 3.1 Movimiento [implementado — M1]
+| Estado | Velocidad base (m/s) | Ruido de pasos (0–1) |
+|---|---|---|
+| Trote (por defecto) | 3.4 | 0.55 |
+| Paso lento (X) | 1.6 | 0.20 |
+| Carrera (Shift, sólo hacia delante) | 5.6 | 1.00 |
+| Agachado / agachado lento | 1.9 / 1.0 | 0.25 / 0.12 |
+| Cuerpo a tierra | 0.65 | 0.10 |
+
+- Multiplicadores: lateral ×0.85, atrás ×0.65, agotado ×0.85, carga (18 kg por defecto) hasta −25 % a 45 kg.
+- **Inercia**: aceleración 10 m/s², frenado 12 m/s², carrera 5 m/s² (arranque pesado), cuerpo a tierra 3 m/s², aire 1.2 m/s².
+- **Posturas**: de pie 1.8 m, agachado 1.25 m, tumbado 0.6 m; transición a 3.2 m/s de altura; no se puede levantar sin espacio.
+  Saltar estando agachado/tumbado = levantarse. Correr estando agachado = levantarse si hay espacio.
+- **Salto** bajo (~0.66 m), cuesta estamina. Pendientes caminables hasta 46°.
+- **Inclinación** Q/E (0.32 m, 10°), se acorta si hay pared; no disponible corriendo ni tumbado.
+- **Cámara**: balanceo sutil al andar (desactivable), respiración visible con fatiga, FOV +4° en carrera, “golpe” al aterrizar.
+- Los pasos emiten la señal `footstep(posición, ruido)` que usará la percepción auditiva de la IA (M4).
+
+### 3.2 Estamina y fatiga [parcial — M1]
+- Estamina 0–100. Correr gasta 11/s (×1.0–1.6 según carga), saltar 12, aterrizaje duro 10.
+- Recuperación 9/s tras 1.3 s sin gastar; ×0.6 moviéndose; ×1.25 agachado; ×1.6 tumbado.
+- A 0 → **agotado**: no se puede correr ni saltar y se va más lento, hasta recuperar 30.
+- **Pendiente (M2+)**: fatiga a largo plazo (carga + tiempo de misión), efecto en el balanceo del arma, heridas que limitan.
+
+### 3.3 Salud y heridas [diseño, no implementado — M2]
+Zonas (cabeza, torso, brazos, piernas), sangrado, vendaje/torniquete, cojera, temblor de puntería, incapacitación
+(compañeros pueden reanimar). Sin regeneración automática.
+
+### 3.4 Armas [diseño, no implementado — M2]
+Tres armas ficticias configurables por `Resource` (fusil de asalto, carabina compacta, fusil de tirador designado):
+cadencia, retroceso con patrón + aleatoriedad, dispersión, balística con caída y penetración simple, cargadores
+individuales (se conserva la munición del cargador retirado), apuntado, modos de fuego.
+
+### 3.5 Equipamiento e inventario [diseño, no implementado — M2]
+Inventario por slots con peso → alimenta `MovementConfig.load_kg` (ya cableado en el movimiento).
+
+## 4. Escuadrón y órdenes [diseño, no implementado — M5]
+Menú radial (mantener tecla): seguir, mantener posición, moverse a, cubrir sector, formación (columna, cuña, línea),
+reglas de enfrentamiento (fuego libre / fuego a discreción / no disparar), reagrupar, curar. Detalle en NPC_AI_DESIGN.md.
+
+## 5. Misiones [diseño, no implementado — M6]
+Ver MISSION_SYSTEM.md. Diez tipos (reconocimiento, rescate, defensa, patrulla, escolta, recuperación, evacuación,
+investigación, supervivencia, infiltración), briefing → despliegue → objetivos → extracción → informe.
+
+## 6. Primera vertical slice (objetivo M7)
+Mapa semirrural ~400×400 m · 3 compañeros · 12 enemigos · 5 civiles · 3 armas · 1 misión completa con objetivos
+principales y secundarios · punto de extracción · menú de pausa · configuración gráfica · informe de resultados.
+
+## 7. HUD [parcial — M1]
+Minimalista: punto central, brújula en cinta con rumbo numérico, barra de estamina (sólo si no está llena), postura/paso.
+F3 muestra diagnóstico. Sin minimapa por defecto (decisión de inmersión; reconsiderar tras pruebas de juego).
+
+## 8. Preguntas abiertas
+- ¿Perma-muerte de compañeros o sólo heridas graves con baja temporal? (propuesta: baja temporal en dificultad normal).
+- ¿Guardado sólo entre misiones o también puntos de control? (propuesta: entre misiones + 1 checkpoint opcional).

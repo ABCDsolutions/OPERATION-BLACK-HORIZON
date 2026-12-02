@@ -1,0 +1,15 @@
+# Registro de decisiones de arquitectura (ADR)
+
+| ADR | Título | Estado |
+|---|---|---|
+| [0001](0001-motor-y-lenguaje.md) | Godot 4.5.1 + GDScript | Aceptado |
+| [0002](0002-renderer.md) | Renderer Forward+ por defecto y selección por benchmark | **Provisional** |
+| [0003](0003-fisica-jolt.md) | Jolt Physics | Aceptado |
+| [0004](0004-estructura-y-comunicacion.md) | Estructura, autoloads mínimos, señales | Aceptado |
+| [0005](0005-entrada-por-intenciones.md) | Controlador por intenciones | Aceptado |
+| [0006](0006-estrategia-de-pruebas.md) | Runner de pruebas propio | Aceptado |
+| [0007](0007-arquitectura-ia.md) | IA: Utility AI + HFSM + componentes | Aceptado (diseño) |
+| [0008](0008-misiones-como-datos.md) | Misiones como datos con semillas | Aceptado (diseño) |
+| [0009](0009-mapas-generados.md) | Mapas greybox generados por código | Aceptado |
+
+Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.

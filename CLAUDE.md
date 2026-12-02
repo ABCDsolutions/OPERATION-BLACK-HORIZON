@@ -1,0 +1,48 @@
+# CLAUDE.md — Instrucciones permanentes del proyecto
+
+Operation Black Horizon: FPS táctico militar semirrealista, un jugador, offline. Godot 4.5.1 + GDScript.
+Antes de trabajar, lee **PROJECT_STATE.md** (estado real y siguiente paso) y **docs/TASKS.md**.
+
+## Prioridades (en este orden)
+1. Jugabilidad 2. Inteligencia artificial 3. Inmersión 4. Estabilidad 5. Rendimiento 6. Calidad visual 7. Cantidad de contenido.
+
+## Reglas de trabajo
+- Nada existe sólo en documentación. Si un documento describe algo no implementado, debe marcarlo como **(diseño, no implementado)**.
+- **Nunca inventes resultados de pruebas.** Distingue siempre: pruebas automatizadas, comprobaciones estáticas, pruebas manuales pendientes.
+- "Funciona técnicamente" ≠ "es divertido". La diversión sólo se afirma tras prueba manual del usuario.
+- Cada hito termina con un build ejecutable, pruebas en verde y PROJECT_STATE.md + CHANGELOG.md actualizados.
+- Decisiones de arquitectura relevantes → nuevo ADR en `docs/adr/` (numeración correlativa, nunca reescribir uno aceptado: se sustituye con otro).
+- Evita sobreingeniería: sin capas ni abstracciones que no tengan un segundo uso real a la vista.
+- No copies propiedad intelectual (nombres, mapas, personajes, assets) de otros juegos.
+- Todo asset externo se registra en `docs/ASSET_LICENSES.md` **antes** del commit (origen, autor, licencia, URL).
+- Pide autorización antes de: instalar paquetes globales en la máquina del usuario, usar sudo, borrar archivos ajenos al proyecto, descargar recursos de procedencia dudosa, compras o acciones irreversibles.
+
+## Convenciones de código
+- Código, identificadores y comentarios de código en **inglés**; documentación y textos de UI en **español**.
+- GDScript con tipado estático (`var x := ...`, `-> void`, parámetros tipados).
+- `class_name` sólo para clases que otros scripts referencian.
+- Lógica pura (cálculos, reglas) en `RefCounted`/`Resource` sin dependencias de escena → testeable en unitarias.
+- Nodos leen datos de `Resource` configurables (`resources/`), no constantes mágicas.
+- Señales para comunicar hacia arriba/afuera; llamadas directas hacia abajo. Sin bus de eventos global hasta que haga falta (ver ADR-0004).
+- Autoloads mínimos: hoy sólo `InputBindings` y `GameSettings`.
+- Convención de mundo: 1 unidad = 1 m, norte = −Z, este = +X. Rumbos en grados horarios desde el norte (`Compass`).
+- Capas de colisión: 1 = mundo, 2 = jugador (ver ARCHITECTURE.md para la tabla completa).
+
+## Comandos
+```bash
+godot --headless --path . --import                                        # importar / refrescar caché de clases
+tools/run_tests.sh [filtro]                                               # pruebas (falla con errores del motor)
+godot --headless --path . --script res://tools/generate_test_range.gd    # regenerar el campo de pruebas
+godot --path . -- --range                                                 # jugar el campo de pruebas
+godot --path . -- --screenshot=/ruta/captura.png --view=x,y,z,rumbo,pitch # captura y salir
+godot --path . --rendering-method forward_plus -- --benchmark --preset=high
+tools/benchmark.sh                                                        # matriz completa (máquina objetivo)
+```
+En entornos sin GPU: `xvfb-run -a -s "-screen 0 1920x1080x24" godot ...` (renderiza por software con llvmpipe/lavapipe; útil para capturas, **no** para medir rendimiento).
+
+## Definición de "hecho"
+1. El proyecto arranca sin errores (`SCRIPT ERROR`/`ERROR:`) en el log.
+2. `tools/run_tests.sh` en verde (y la CI).
+3. Funcionalidad verificada (automática o, si no es posible, listada como prueba manual pendiente en TEST_PLAN.md).
+4. Documentación actualizada (PROJECT_STATE, CHANGELOG, TASKS y el documento de diseño afectado).
+5. Commit con mensaje descriptivo en una rama; PR hacia `main`.

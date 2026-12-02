@@ -1,0 +1,42 @@
+; Engine configuration file.
+; Operation Black Horizon — Godot 4.5
+
+config_version=5
+
+[application]
+
+config/name="Operation Black Horizon"
+config/description="FPS táctico militar para un jugador, offline."
+config/version="0.1.0-m1"
+run/main_scene="res://scenes/ui/main_menu.tscn"
+config/icon="res://icon.svg"
+config/features=PackedStringArray("4.5", "Forward Plus")
+
+[autoload]
+
+InputBindings="*res://scripts/core/input_bindings.gd"
+GameSettings="*res://scripts/core/game_settings.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=1
+
+[physics]
+
+common/physics_ticks_per_second=60
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+textures/default_filters/anisotropic_filtering_level=3
