@@ -17,6 +17,7 @@ var _loadout_label: Label
 var _squad_label: Label
 var _log_label: Label
 var _deploy_button: Button
+var _header: Label
 
 
 func _ready() -> void:
@@ -24,7 +25,10 @@ func _ready() -> void:
 	BaseSession.end_operation()
 	MissionManager.clear_requests()
 	session = BaseSession.ensure()
-	operations.assign(_load_all("res://resources/missions", "MissionData"))
+	if session.campaign:
+		operations.assign(session.campaign.operations)
+	else:
+		operations.assign(_load_all("res://resources/missions", "MissionData"))
 	weapons.assign(_load_all("res://resources/weapons", "WeaponData"))
 	_build()
 	if session.operation:
@@ -60,11 +64,32 @@ func select_operation(i: int) -> void:
 	for o in m.objectives:
 		if not o.hidden:
 			lines.append("  • %s%s" % [o.text, "" if o.primary else " (secundario)"])
+	if not session.is_unlocked(m):
+		lines.append_array(["", "BLOQUEADA: cumple antes la operación anterior de la campaña."])
 	if m.max_civilian_casualties > 0:
 		lines.append_array(["", "Reglas: la operación se cancela con %d víctimas civiles." % m.max_civilian_casualties])
 	_briefing.text = "\n".join(lines)
+	_refresh_operations()
+
+
+func _refresh_operations() -> void:
+	if operations.is_empty():
+		return
 	for c in _ops_list.get_child_count():
-		(_ops_list.get_child(c) as Button).modulate = UiStyle.ACCENT if c == selected else Color.WHITE
+		var b := _ops_list.get_child(c) as Button
+		var m := operations[c]
+		var mark := "  ✔" if session.completed.has(m.id) else ("" if session.is_unlocked(m) else "  (bloqueada)")
+		b.text = m.title + mark
+		b.modulate = UiStyle.ACCENT if c == selected else (Color(1, 1, 1, 0.45) if not session.is_unlocked(m) else Color.WHITE)
+	if _deploy_button:
+		_deploy_button.disabled = not session.is_unlocked(operations[selected])
+	if _header and session.campaign:
+		var done := 0
+		for m in session.campaign.operations:
+			if session.completed.has(m.id):
+				done += 1
+		_header.text = "Campaña: %s · %d/%d operaciones cumplidas%s" % [session.campaign.title, done,
+			session.campaign.operations.size(), " · CAMPAÑA COMPLETADA" if session.campaign.is_complete(session.completed) else ""]
 
 
 func select_weapon(i: int) -> void:
@@ -85,15 +110,21 @@ func change_bandages(delta: int) -> void:
 	_refresh_loadout()
 
 
-## Prepares the session for the selected operation; returns its map.
+## Prepares the session for the selected operation; returns its map, or
+## "" if the operation is still locked.
 func prepare_deploy() -> String:
 	var m := operations[selected]
+	if not session.is_unlocked(m):
+		return ""
 	session.deploy(m)
+	session.save()
 	return m.map
 
 
 func _deploy() -> void:
-	get_tree().change_scene_to_file(prepare_deploy())
+	var map := prepare_deploy()
+	if map != "":
+		get_tree().change_scene_to_file(map)
 
 
 # --- Panels ----------------------------------------------------------------------
@@ -128,6 +159,12 @@ func _refresh_squad() -> void:
 			st += " (se recupera tras %d operación)" % m.recovery
 		lines.append("%s «%s»\n   %s · %s · %d operaciones" % [ident.display_name, ident.callsign,
 			NpcIdentity.ROLE_NAMES[ident.role], st, m.operations])
+	if not session.new_arrivals.is_empty():
+		var names: PackedStringArray = []
+		for id in session.new_arrivals:
+			names.append((load("res://resources/npc/%s.tres" % id) as NpcIdentity).display_name)
+		lines.append("")
+		lines.append("Se incorporan de la reserva: " + ", ".join(names))
 	var fit := session.roster.available_ids().size()
 	lines.append("")
 	lines.append("Despliegan: %d de %d" % [fit, session.roster.members.size()])
@@ -156,6 +193,8 @@ func _build() -> void:
 	root.add_theme_constant_override("separation", 16)
 	margin.add_child(root)
 	root.add_child(UiStyle.label("BASE DE OPERACIONES · DESTACAMENTO HORIZON", 30, UiStyle.ACCENT))
+	_header = UiStyle.label("", 17, Color(1, 1, 1, 0.7))
+	root.add_child(_header)
 
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 20)
@@ -195,6 +234,7 @@ func _build() -> void:
 	root.add_child(bar)
 	_deploy_button = UiStyle.button("Desplegar", _deploy)
 	bar.add_child(_deploy_button)
+	_refresh_operations()
 	bar.add_child(UiStyle.button("Menú principal", func() -> void: get_tree().change_scene_to_file(MAIN_MENU)))
 	_deploy_button.grab_focus.call_deferred()
 

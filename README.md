@@ -18,7 +18,7 @@ godot --path .                      # menú principal
 godot --path . -- --range           # directo al campo de pruebas
 godot --path . -- --mission=ejercicio_cerrojo --seed=42   # misión directa (semilla opcional)
 godot --path . -- --mission=operacion_valle_seco          # vertical slice "Valle Seco" (misión rápida)
-# Menú principal → "Base de operaciones": equipo, escuadra y operaciones encadenadas (M8)
+# Menú principal → "Nueva campaña" / "Continuar campaña": base, equipo, escuadra y guardado (M8, M10)
 godot -e --path .                   # abrir en el editor
 ```
 

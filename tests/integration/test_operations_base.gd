@@ -9,6 +9,8 @@ var scene: Node
 
 
 func before_each() -> void:
+	BaseSession.save_path = "user://test_campaign.save"
+	DirAccess.remove_absolute(BaseSession.save_path)
 	BaseSession.current = null
 	BaseSession.end_operation()
 
@@ -17,6 +19,8 @@ func after_each() -> void:
 	MissionManager.clear_requests()
 	BaseSession.end_operation()
 	BaseSession.current = null
+	DirAccess.remove_absolute(BaseSession.save_path)
+	BaseSession.save_path = "user://campaign.save"
 	if scene:
 		scene.queue_free()
 	scene = null
@@ -99,7 +103,40 @@ func test_report_is_filed_at_the_base() -> void:
 	assert_eq(s.operations_log.size(), 1, "filed once")
 	assert_eq(s.roster.status("horizon_okafor"), Roster.Status.KIA)
 	assert_eq(s.roster.status("horizon_ferreira"), Roster.Status.WOUNDED)
-	assert_eq(s.roster.available_ids().size(), 0, "nobody fit for the next operation")
+	assert_eq(s.new_arrivals.size(), 2, "two reserves replace Ivek and Okafor")
+	assert_eq(s.roster.available_ids().size(), 2, "the two reserves are fit; Ferreira sits this one out")
+	assert_false(s.completed.has(CERROJO.id), "a failed operation does not count")
+	assert_true(BaseSession.has_save(), "autosaved after the report")
+	BaseSession.current = null
+	assert_true(BaseSession.load_saved())
+	assert_eq(BaseSession.current.roster.status("horizon_okafor"), Roster.Status.KIA, "loaded from disk")
+
+
+func test_reserves_deploy_and_locked_operation_refused() -> void:
+	var s := BaseSession.ensure()
+	s.roster.apply_outcome({"horizon_ivek": "dead"})
+	s.new_arrivals = s.roster.reinforce(BaseSession.RESERVE_IDS)
+	scene = load("res://scenes/ui/operations_base.tscn").instantiate()
+	tree.root.add_child(scene)
+	await tree.process_frame
+	var ops: Array = scene.get("operations")
+	scene.call("select_operation", 1)
+	assert_eq(scene.call("prepare_deploy"), "", "Valle Seco locked until Cerrojo is accomplished")
+	assert_false(BaseSession.in_operation)
+	scene.queue_free()
+	scene = null
+	await tree.process_frame
+	assert_eq(ops.size(), 2)
+	var player := await _deploy_to_range()
+	var sq := player.get_node("Squad") as Squad
+	var ids: Array[String] = []
+	for m in sq.members:
+		ids.append(m.identity.id)
+	assert_eq(sq.members.size(), 3, "a reserve fills the gap")
+	assert_true("horizon_reserve_duarte" in ids, str(ids))
+	assert_false("horizon_ivek" in ids)
+	var duarte := sq.members[ids.find("horizon_reserve_duarte")]
+	assert_lt(duarte.global_position.distance_to(player.global_position), 10.0, "joins next to the leader")
 
 
 func test_quick_mission_ignores_base_state() -> void:

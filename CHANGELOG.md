@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.10.0-m10] — 2026-12-02
+### Añadido
+- **Campaña "El paso de Dorrak"**: Ejercicio Cerrojo → Operación Valle Seco; cada operación se desbloquea al cumplir la
+  anterior. La base muestra el progreso y marca las operaciones cumplidas y bloqueadas.
+- **Guardado automático** de la campaña (escuadra, equipo, progreso, registro) en `user://campaign.save` tras cada
+  operación y al desplegar. Menú principal: "Continuar campaña" y "Nueva campaña" (con confirmación).
+- **Reservas**: Duarte, Nkemelu y Sorin sustituyen a los caídos y despliegan junto al jugador en cualquier mapa.
+- ADR-0018. 4 pruebas nuevas y 2 ampliadas (182 en total).
+
+### Cambiado
+- El menú principal ya no tiene "Base de operaciones": se entra por la campaña.
+
 ## [0.9.0-m9] — 2026-12-02
 ### Añadido
 - **Hora del día y clima** (despejado, nublado, lluvia, niebla) elegidos por la semilla de la operación: cielo, sol o

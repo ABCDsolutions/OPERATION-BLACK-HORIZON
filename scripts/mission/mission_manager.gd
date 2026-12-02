@@ -172,9 +172,19 @@ func _connect_world() -> void:
 			_after_change())
 	for n in get_tree().get_nodes_in_group("npc"):
 		_watch_npc(n as NpcAgent)
+	# NPCs added later (reserves joining the squad, scripted spawns).
+	if not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
+
+
+func _on_node_added(n: Node) -> void:
+	if running and n is NpcAgent:
+		_watch_npc(n as NpcAgent)
 
 
 func _watch_npc(npc: NpcAgent) -> void:
+	if npc.died.is_connected(_on_npc_died):
+		return
 	npc.died.connect(_on_npc_died)
 	npc.spotted.connect(_on_spotted)
 

@@ -48,7 +48,9 @@ func _build() -> void:
 
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 8)
-	_menu.add_child(UiStyle.button("Base de operaciones", _base))
+	if BaseSession.current or BaseSession.has_save():
+		_menu.add_child(UiStyle.button("Continuar campaña", _continue_campaign))
+	_menu.add_child(UiStyle.button("Nueva campaña", _new_campaign))
 	for f in DirAccess.get_files_at("res://resources/missions"):
 		if f.ends_with(".tres"):
 			var m := load("res://resources/missions/" + f) as MissionData
@@ -68,8 +70,27 @@ func _build() -> void:
 	(_menu.get_child(0) as Button).grab_focus()
 
 
-func _base() -> void:
-	get_tree().change_scene_to_file("res://scenes/ui/operations_base.tscn")
+const BASE := "res://scenes/ui/operations_base.tscn"
+var _confirm_new := false
+
+
+func _continue_campaign() -> void:
+	if BaseSession.current == null and not BaseSession.load_saved():
+		return
+	get_tree().change_scene_to_file(BASE)
+
+
+func _new_campaign() -> void:
+	# Starting over replaces the saved campaign: ask with a second click.
+	if (BaseSession.current or BaseSession.has_save()) and not _confirm_new:
+		_confirm_new = true
+		for b in _menu.get_children():
+			if b is Button and (b as Button).text == "Nueva campaña":
+				(b as Button).text = "¿Seguro? Se perderá la campaña actual (pulsa otra vez)"
+		return
+	BaseSession.current = BaseSession.new_campaign()
+	BaseSession.current.save()
+	get_tree().change_scene_to_file(BASE)
 
 
 func _play() -> void:

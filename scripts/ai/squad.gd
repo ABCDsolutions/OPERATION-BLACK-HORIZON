@@ -61,7 +61,28 @@ func adopt_members() -> void:
 				continue
 			members.append(npc)
 			npc.join_squad(self)
+	if session:
+		_deploy_reserves(available)
 	changed.emit()
+
+
+## Fit roster members the map does not place (reserves who replaced the
+## fallen) join next to the leader.
+func _deploy_reserves(available: PackedStringArray) -> void:
+	var present := {}
+	for m in members:
+		present[m.identity.id] = true
+	for id in available:
+		if present.has(id):
+			continue
+		var npc: NpcAgent = (load("res://scenes/npc/npc.tscn") as PackedScene).instantiate()
+		npc.identity = load("res://resources/npc/%s.tres" % id) as NpcIdentity
+		npc.name = "Reserve_" + id
+		npc.squad_member = true
+		leader().get_parent().add_child(npc)
+		npc.global_position = leader().global_position + _rotate(slot_offset(formation, members.size()), _leader_forward()) + Vector3(0, 0.05, 0)
+		members.append(npc)
+		npc.join_squad(self)
 
 
 func alive_members() -> Array[NpcAgent]:

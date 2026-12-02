@@ -1,6 +1,6 @@
 # ADR-0016: Base de operaciones y estado entre operaciones (M8)
 
-- Estado: Aceptado (2026-12-02).
+- Estado: Aceptado (2026-12-02). Ampliado por ADR-0018 (campaña, guardado y reservas).
 
 ## Contexto
 M8 cierra el bucle base → operación → base: elegir operación y leer su briefing, elegir equipo, ver el estado de la

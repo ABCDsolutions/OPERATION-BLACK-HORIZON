@@ -109,7 +109,7 @@ func test_identities_load_and_differ() -> void:
 			if id.role != NpcIdentity.Role.CIVILIAN:
 				assert_true(id.weapon != null, f + " has weapon")
 			count += 1
-	assert_eq(count, 12)
+	assert_eq(count, 15)
 	assert_lt(VET.reaction_time(), RECRUIT.reaction_time())
 	assert_lt(VET.aim_error_deg(), RECRUIT.aim_error_deg())
 	var ivek := load("res://resources/npc/horizon_ivek.tres") as NpcIdentity

@@ -8,6 +8,8 @@ enum Status { FIT, WOUNDED, KIA }
 const STATUS_NAMES := ["Apto", "Herido", "Caído en combate"]
 ## Operations a wounded member sits out.
 const RECOVERY_OPERATIONS := 1
+## Team size the roster tops up to with reserves after losses.
+const TEAM_SIZE := 3
 
 ## identity id -> {"status": Status, "recovery": int, "operations": int}
 var members := {}
@@ -52,6 +54,32 @@ func apply_outcome(outcome: Dictionary) -> void:
 			m.recovery -= 1
 			if m.recovery <= 0:
 				m.status = Status.FIT
+
+
+func add_member(id: String) -> void:
+	if not members.has(id):
+		members[id] = {"status": Status.FIT, "recovery": 0, "operations": 0}
+
+
+func alive_count() -> int:
+	var n := 0
+	for id: String in members:
+		if members[id].status != Status.KIA:
+			n += 1
+	return n
+
+
+## Brings the team back to [constant TEAM_SIZE] with the first unused
+## reserves. Returns the ids that joined.
+func reinforce(reserves: PackedStringArray) -> PackedStringArray:
+	var joined: PackedStringArray = []
+	for id in reserves:
+		if alive_count() >= TEAM_SIZE:
+			break
+		if not members.has(id):
+			add_member(id)
+			joined.append(id)
+	return joined
 
 
 func to_dict() -> Dictionary:

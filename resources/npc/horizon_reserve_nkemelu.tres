@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NpcIdentity" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/npc_identity.gd" id="1_id"]
+[ext_resource type="Resource" path="res://resources/weapons/cx11_lince.tres" id="2_w"]
+
+[resource]
+script = ExtResource("1_id")
+id = "horizon_reserve_nkemelu"
+weapon = ExtResource("2_w")
+display_name = "Cabo Ada Nkemelu"
+callsign = "Fénix"
+faction = 0
+role = 3
+magazines = 6
+aggression = 0.35
+caution = 0.65
+discipline = 0.6
+loyalty = 0.8
+experience = 0.3

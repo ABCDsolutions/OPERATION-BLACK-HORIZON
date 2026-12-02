@@ -138,6 +138,11 @@ frena) y **escuadra** (estado de Ivek, Ferreira y Okafor y registro de operacion
 Un miembro herido (menos del 60 % de salud o sangrando al terminar) se pierde la siguiente operación; uno caído no vuelve.
 Desde la base no se puede "repetir" una operación: las bajas cuentan.
 
+## 6b2. Campaña [implementado — M10, sin prueba manual]
+Campaña "El paso de Dorrak": Ejercicio Cerrojo y después Operación Valle Seco (se desbloquea al cumplir el ejercicio).
+Se guarda sola tras cada operación; "Continuar campaña" la recupera. Si cae un compañero, llega un relevo de la reserva
+(Duarte, Nkemelu, Sorin, por ese orden) hasta completar tres; agotada la reserva, se despliega con menos gente.
+
 ## 6c. Hora, clima y variaciones [implementado — M9, sin prueba manual]
 Cada operación define las horas y climas posibles; la **semilla** elige (Valle Seco: 06:00, 10:00, 15:00, 18:00 o 23:00;
 despejado, nublado, lluvia o niebla). Efectos jugables:

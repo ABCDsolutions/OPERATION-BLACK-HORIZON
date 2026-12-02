@@ -91,11 +91,19 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [Gameplay] Eventos con probabilidad y momento variables; cambio de clima por evento; patrulla errante
 - [x] [QA] 9 pruebas (4 unitarias + 5 en escena: noche/linterna, niebla, lluvia, determinismo, eventos)
 
-## Siguiente: M10 — Campaña y guardado
-- [ ] [Gameplay] Campaña: secuencia de operaciones que se desbloquean; estado de la base guardado en disco
-- [ ] [Gameplay] Guardar/cargar la campaña (base, escuadra, registro) en `user://`; versión del formato
-- [ ] [Gameplay] Reemplazos para la escuadra cuando hay caídos
-- [ ] [QA] Pruebas de ida y vuelta del guardado y de compatibilidad
+## Hecho (M10)
+- [x] [Architect] ADR-0018 campaña y guardado
+- [x] [Gameplay] Campaña "El paso de Dorrak" con desbloqueo en orden; progreso en la base
+- [x] [Gameplay] Guardado JSON versionado en `user://campaign.save`, autoguardado, continuar/nueva campaña
+- [x] [Gameplay] Reservas que sustituyen a los caídos y despliegan en cualquier mapa
+- [x] [QA] 4 pruebas nuevas y 2 ampliadas (ida y vuelta, versiones, desbloqueo, reservas, carga desde disco)
+
+## Siguiente: M11 — Arte y sonido
+- [ ] [Art] Sustituir sonidos sintetizados por grabaciones con licencia compatible (registrar en ASSET_LICENSES antes del commit)
+- [ ] [Art] Audio espacial: reverberación interior/exterior, atenuación por distancia y oclusión simple
+- [ ] [Art] Materiales y siluetas más legibles (soldados, casas, vegetación) sin abandonar el greybox generado
+- [ ] [AI] Voces/sonidos de aviso de los NPC
+- [ ] [QA] Comprobaciones de que todos los assets están registrados
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4

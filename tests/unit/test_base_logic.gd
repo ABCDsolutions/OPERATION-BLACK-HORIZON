@@ -47,6 +47,7 @@ func test_roster_round_trip() -> void:
 
 
 func test_session_files_reports() -> void:
+	BaseSession.save_path = "user://test_campaign_unit.save"
 	var s := BaseSession.new()
 	var rep := MissionReport.new()
 	rep.mission_id = "x"
@@ -56,4 +57,55 @@ func test_session_files_reports() -> void:
 	assert_eq(s.operations_log.size(), 1)
 	assert_eq(s.successes(), 1)
 	assert_eq(s.roster.status("horizon_okafor"), Roster.Status.KIA)
-	assert_eq(s.roster.available_ids().size(), 2)
+	assert_eq(s.new_arrivals, PackedStringArray(["horizon_reserve_duarte"]), "a reserve replaces the fallen")
+	assert_eq(s.roster.available_ids().size(), 3)
+	assert_eq(s.completed, PackedStringArray(["x"]))
+	assert_true(BaseSession.has_save(), "autosaved")
+	DirAccess.remove_absolute(BaseSession.save_path)
+	BaseSession.save_path = "user://campaign.save"
+
+
+func test_reserves_top_up_until_exhausted() -> void:
+	var r := Roster.with_members(["a", "b", "c"])
+	r.apply_outcome({"a": "dead", "b": "dead"})
+	assert_eq(r.reinforce(["r1", "r2", "r3"]), PackedStringArray(["r1", "r2"]))
+	assert_eq(r.alive_count(), 3)
+	r.apply_outcome({"c": "dead", "r1": "dead", "r2": "dead"})
+	assert_eq(r.reinforce(["r1", "r2", "r3"]), PackedStringArray(["r3"]), "only unused reserves")
+	assert_eq(r.alive_count(), 1)
+
+
+func test_campaign_unlocks_in_order() -> void:
+	var c := load("res://resources/campaign/campana_paso_dorrak.tres") as CampaignData
+	var first := c.operations[0]
+	var second := c.operations[1]
+	assert_true(c.is_unlocked(first, []))
+	assert_false(c.is_unlocked(second, []), "second locked at start")
+	assert_true(c.is_unlocked(second, [first.id]))
+	assert_false(c.is_complete([first.id]))
+	assert_true(c.is_complete([first.id, second.id]))
+
+
+func test_save_round_trip_and_versions() -> void:
+	var s := BaseSession.new_campaign()
+	s.loadout = Loadout.make(DMR, 7, 2)
+	s.roster.apply_outcome({"horizon_ivek": "wounded"})
+	s.completed = ["ejercicio_cerrojo"]
+	s.operation = s.campaign.operations[1]
+	s.operations_log.append({"mission": "ejercicio_cerrojo", "success": true, "seed": 4})
+	var text := JSON.stringify(s.to_dict())
+	var back := BaseSession.from_dict(JSON.parse_string(text))
+	assert_eq(back.campaign.id, "paso_dorrak")
+	assert_eq(back.loadout.weapon, DMR)
+	assert_eq(back.loadout.magazines, 7)
+	assert_eq(back.roster.status("horizon_ivek"), Roster.Status.WOUNDED)
+	assert_eq(back.completed, PackedStringArray(["ejercicio_cerrojo"]))
+	assert_eq(back.operation, s.campaign.operations[1])
+	assert_eq(back.operations_log.size(), 1)
+	assert_true(back.is_unlocked(back.campaign.operations[1]))
+	var future := s.to_dict()
+	future["version"] = BaseSession.SAVE_VERSION + 1
+	assert_eq(BaseSession.from_dict(future), null, "newer format refused")
+	var sparse := BaseSession.from_dict({"version": 1})
+	assert_eq(sparse.roster.members.size(), 3, "missing fields fall back to defaults")
+	assert_eq(sparse.loadout.weapon, AR)
