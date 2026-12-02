@@ -38,6 +38,7 @@ godot -e --path .                   # abrir en el editor
 | Modo de fuego | B |
 | Comprobar cargador | T |
 | Vendarse | H |
+| Linterna (te delata de noche) | L |
 | Interactuar (puertas, armeros, munición) | F |
 | Pausa | Esc |
 | Diagnóstico (FPS, velocidad, estamina) | F3 |

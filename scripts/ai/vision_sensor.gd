@@ -48,6 +48,9 @@ func update(npc: NpcAgent, delta: float) -> void:
 	var alert := npc.threat(npc.clock) != null
 	var nearest := INF
 	var present := {}
+	var world := WorldConditions.of(npc)
+	var light := world.light_level()
+	var visibility := world.visibility_m()
 
 	for node: Node in _candidates(npc):
 		var target := node as Node3D
@@ -64,13 +67,17 @@ func update(npc: NpcAgent, delta: float) -> void:
 		nearest = minf(nearest, dist)
 		var gain := 0.0
 		var height := float(node.call("perception_height")) if node.has_method("perception_height") else 1.8
-		if dist < config.sight_range:
+		# A target carrying a lit torch is as visible as in daylight.
+		var lit: bool = node.get("flashlight_on") == true
+		var target_light := 1.0 if lit else light
+		var range_m := config.effective_range(target_light, visibility)
+		if dist < range_m:
 			var to := target.global_position - npc.global_position
 			to.y = 0.0
 			var angle := rad_to_deg(forward.angle_to(to.normalized())) if to.length_squared() > 0.01 else 0.0
 			if angle <= config.peripheral_fov_deg * 0.5 and _line_of_sight(npc, space, eye, target, height):
 				var v: Vector3 = target.get("velocity") if target.get("velocity") != null else Vector3.ZERO
-				gain = config.sight_gain(dist, angle, height, Vector2(v.x, v.z).length(), alert, npc.identity.experience)
+				gain = config.sight_gain(dist, angle, height, Vector2(v.x, v.z).length(), alert, npc.identity.experience, target_light, range_m)
 		var level: float = levels.get(id, 0.0)
 		if gain > 0.0:
 			level = minf(level + gain * dt, 1.0)

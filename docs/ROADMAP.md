@@ -13,7 +13,7 @@ Cada hito termina con un **build ejecutable**, pruebas en verde y documentación
 | M6 | MissionManager, misiones como recursos, semillas, informe | Misión corta de prueba en el campo | ✅ Hecho en código y pruebas automáticas (2026-12-02); ⏳ prueba manual pendiente |
 | M7 | Primera operación completa (vertical slice: mapa 400×400 m, 3 compañeros, 12 enemigos, 5 civiles) | **Vertical slice jugable** | Hecho en código (sin prueba manual) |
 | M8 | Base de operaciones (briefing, equipamiento, estado del escuadrón) | Bucle base → misión → base | Hecho en código (sin prueba manual) |
-| M9 | Eventos dinámicos, clima, ciclo día/noche, variaciones procedurales | Operación rejugable con variaciones | Pendiente |
+| M9 | Eventos dinámicos, clima, ciclo día/noche, variaciones procedurales | Operación rejugable con variaciones | Hecho en código (sin prueba manual) |
 | M10 | Campaña, progresión persistente, guardado/carga | Campaña corta con guardado | Pendiente |
 | M11 | Dirección artística y sonido (assets, audio espacial, animaciones) | Build "bonito" | Pendiente |
 | M12 | Optimización y exportación (Linux primero) | Build distribuible | Pendiente |

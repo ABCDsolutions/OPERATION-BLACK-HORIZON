@@ -16,6 +16,7 @@ var shots_fired := 0
 var detected := false
 ## Squad member id -> "ok", "wounded" or "dead" (filed at the base, M8).
 var squad_status := {}
+var conditions := ""
 
 
 static func from_state(state: MissionState, used_seed: int, elapsed: float) -> MissionReport:
@@ -40,6 +41,8 @@ func to_text() -> String:
 	if not success and failure_reason != "":
 		lines.append("Motivo: " + failure_reason)
 	lines.append("Duración: %d:%02d · Semilla: %d" % [int(duration) / 60, int(duration) % 60, seed_value])
+	if conditions != "":
+		lines.append("Condiciones: " + conditions)
 	lines.append("")
 	for o in objectives:
 		var mark: String = {"DONE": "✔", "FAILED": "✘"}.get(o.status, "·")
@@ -54,4 +57,4 @@ func to_dict() -> Dictionary:
 	return {"mission": mission_id, "seed": seed_value, "success": success, "failure_reason": failure_reason,
 		"duration": snappedf(duration, 0.1), "objectives": objectives, "enemies_killed": enemies_killed,
 		"squad_losses": squad_losses, "civilians_killed": civilians_killed, "shots_fired": shots_fired, "detected": detected,
-		"squad_status": squad_status}
+		"squad_status": squad_status, "conditions": conditions}

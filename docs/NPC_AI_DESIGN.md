@@ -67,6 +67,11 @@ alto peso**, no sustituyen el cerebro: un compañero bajo fuego directo puede re
 - Búsqueda: van a la última posición conocida y revisan 3 puntos cercanos antes de olvidar.
 - **(diseño, no implementado)**: luz/noche y clima (M9), vegetación que oculta, ruido de NPC aliados del jugador (M5).
 
+### 4b. Luz y clima [implementado — M9, ADR-0017]
+Ganancia y alcance de la vista se multiplican por `light_factor(luz)` (0.3 a oscuras → 1 de día) y el alcance se limita
+a la visibilidad del clima. Un objetivo con linterna encendida cuenta como iluminado. La lluvia reduce el alcance de los
+pasos al 60 %. Los NPC no llevan linternas (diseño, no implementado).
+
 ## 5. Escuadrón aliado [implementado — M5, ADR-0013]
 - Implementado: seguir en formación (columna/cuña/línea) vigilando cada uno su sector, mantener, mover a (punto de mira),
   reagrupar, reglas de enfrentamiento (fuego libre / devolver fuego / no disparar), sanitario que cura al jugador,

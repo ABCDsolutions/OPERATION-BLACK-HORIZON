@@ -18,5 +18,6 @@
 | [0014](0014-sistema-de-misiones.md) | Misiones: estado puro, MissionManager en el mapa, anclas, semilla e informe | Aceptado |
 | [0015](0015-vertical-slice-y-civiles.md) | Mapa de la vertical slice sobre `map_builder.gd` y civiles con pánico | Aceptado |
 | [0016](0016-base-de-operaciones.md) | Base de operaciones: `Loadout`, `Roster` puro y `BaseSession` estática sin autoload | Aceptado |
+| [0017](0017-condiciones-y-variaciones.md) | Hora y clima (`Conditions`) que afectan a la percepción; variantes y eventos por semilla | Aceptado |
 
 Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.

@@ -11,7 +11,7 @@
 | **Rendimiento** | `--benchmark` / `tools/benchmark.sh` | **Sólo en la máquina objetivo** |
 | **Manual** | Sensaciones, diversión, legibilidad | Usuario, checklist §3 |
 
-## 2. Cobertura automatizada actual (M8) — 169 pruebas
+## 2. Cobertura automatizada actual (M9) — 178 pruebas
 - `test_movement_math` (5): aceleración gradual, alcanzar objetivo, frenado, inversión, conservar velocidad vertical.
 - `test_movement_config` (7): orden de velocidades, carrera sólo de pie, multiplicadores direccionales, penalización por carga, altura de ojos, ruido de pasos, recurso por defecto.
 - `test_stamina` (7): gasto, agotamiento y recuperación (tiempo esperado), retardo, regeneración por postura y movimiento, coste de salto, multiplicador.
@@ -37,6 +37,8 @@
 - `test_valley` (5, mapa real): 12 hostiles, 5 civiles desarmados, 3 compañeros, refugios, anclas y navmesh; nadie detecta a la escuadra en la inserción en 10 s; un disparo lejano no asusta y uno cercano lleva al civil a un refugio que no está hacia el tirador; dos civiles muertos fallan la misión; recorrido completo (granero oculto hasta la radio, llega la fuerza de reacción, extracción con éxito).
 - `test_base_logic` (4): peso y límites del equipo, estados de la escuadra (herido descansa una operación, caído no vuelve), ida y vuelta a diccionario, archivo de informes.
 - `test_operations_base` (4): la base lista operaciones y armas y edita el equipo; desplegar aplica arma/cargadores/vendas y deja en la base a los caídos; el informe archiva bajas y heridos una sola vez; la misión rápida ignora la base.
+- `test_conditions` (4): luz según la hora, efectos del clima, elección por semilla, luz y niebla en el modelo de vista.
+- `test_world_conditions` (5, física/mapa real): de noche tardan mucho más en verte y con linterna como de día; la niebla oculta a 95 m; la lluvia tapa los pasos que con buen tiempo se oyen; la semilla fija condiciones, variantes y eventos (12 milicianos en todas las variantes) y otras semillas varían; el evento de niebla y la patrulla errante.
 - `test_npc` (11, física): el NPC se construye solo, patrulla su ruta, no es omnisciente (ignora al jugador sin estímulos), recibir un disparo revela al tirador y avisa a aliados cercanos pero no lejanos, ataca y hiere al jugador, se cubre tras un muro, huye con la moral rota, la muerte de un aliado baja la moral, recarga al vaciar, una fuente neutral no es amenaza, zonas del jugador por altura.
 
 ## 3. Pruebas manuales pendientes (M1) — requieren al usuario
@@ -127,9 +129,17 @@
 | M8-03 | Perder a un compañero y volver | Aparece como caído y no despliega en la siguiente |
 | M8-04 | ¿Da ganas de cuidar a la escuadra? | Opinión del usuario |
 
-## 11. Regresión
+## 11. Pruebas manuales pendientes (M9) — requieren al usuario
+| # | Prueba | Criterio |
+|---|---|---|
+| M9-01 | Valle Seco con varias semillas | Se nota la diferencia de hora, clima y posiciones |
+| M9-02 | De noche sin y con linterna (L) | Sin ella se puede infiltrar; con ella te ven pronto |
+| M9-03 | Niebla y lluvia | Legibles en la GTX 1650; la lluvia no hunde el rendimiento |
+| M9-04 | ¿Merece la pena repetir la operación? | Opinión del usuario |
+
+## 12. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.
 
-## 12. Capturas de referencia (render por software)
-`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg`, `m5_*.jpg`, `m6_*.jpg`, `m7_*.jpg` y `m8_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
+## 13. Capturas de referencia (render por software)
+`docs/screenshots/m1_*.jpg`, `m2_*.jpg`, `m3_*.jpg`, `m4_*.jpg`, `m5_*.jpg`, `m6_*.jpg`, `m7_*.jpg`, `m8_*.jpg` y `m9_*.jpg` — tomadas con `--screenshot` bajo Xvfb + lavapipe (Forward+, preset Alta). Sirven para revisar
 composición/HUD, **no** representan la calidad ni el rendimiento en GPU real.

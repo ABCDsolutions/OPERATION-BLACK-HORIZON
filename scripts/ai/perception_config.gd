@@ -23,8 +23,9 @@ extends Resource
 @export var forget_rate := 0.2
 ## Detection level that makes the NPC suspicious (investigate).
 @export var suspicion_threshold := 0.35
-## 0..1 ambient visibility (1 = daylight). Night and weather come later.
-@export var light_level := 1.0
+## Sight factor (rate and range) left in total darkness; scales up to 1 with
+## the scene's light (see [method light_factor], [Conditions]).
+@export var dark_sight_factor := 0.3
 ## Interval between vision updates (s), close and far from any candidate.
 @export var sight_interval_near := 0.2
 @export var sight_interval_far := 0.45
@@ -44,8 +45,11 @@ extends Resource
 ## [param angle_deg] is between the NPC's forward and the target.
 ## [param target_height] is how tall the target stands (1.8 standing,
 ## ~1.2 crouched, ~0.4 prone); [param target_speed] in m/s.
-func sight_gain(distance: float, angle_deg: float, target_height: float, target_speed: float, alert: bool, experience: float) -> float:
-	if distance >= sight_range:
+## [param light] is the scene light on the target (0..1);
+## [param range_m] the effective range (night, weather), -1 = [member sight_range].
+func sight_gain(distance: float, angle_deg: float, target_height: float, target_speed: float, alert: bool, experience: float, light := 1.0, range_m := -1.0) -> float:
+	var max_range := sight_range if range_m < 0.0 else range_m
+	if distance >= max_range:
 		return 0.0
 	var angle := absf(angle_deg)
 	var angle_factor := 1.0
@@ -53,17 +57,27 @@ func sight_gain(distance: float, angle_deg: float, target_height: float, target_
 		return 0.0
 	if angle > fov_deg * 0.5:
 		angle_factor = peripheral_factor
-	var dist_factor := pow(1.0 - distance / sight_range, distance_exponent)
+	var dist_factor := pow(1.0 - distance / max_range, distance_exponent)
 	if distance < close_range:
 		dist_factor *= 4.0
 	var size_factor := clampf(target_height / 1.8, 0.2, 1.0)
 	# Still targets are hard to spot; movement draws the eye.
 	var motion_factor := 0.6 + 0.4 * minf(target_speed / 1.5, 2.5)
-	var g := sight_rate * dist_factor * angle_factor * size_factor * motion_factor * light_level
+	var g := sight_rate * dist_factor * angle_factor * size_factor * motion_factor * light_factor(light)
 	g *= lerpf(0.8, 1.2, clampf(experience, 0.0, 1.0))
 	if alert:
 		g *= alert_multiplier
 	return g
+
+
+## Sight multiplier for a light level (0 = dark, 1 = day).
+func light_factor(light: float) -> float:
+	return lerpf(dark_sight_factor, 1.0, clampf(light, 0.0, 1.0))
+
+
+## Effective sight range for the scene's light and the weather's visibility.
+func effective_range(light: float, visibility: float) -> float:
+	return minf(sight_range * light_factor(light), visibility)
 
 
 ## Certainty sent to memory for a detection level (0..1). Below full

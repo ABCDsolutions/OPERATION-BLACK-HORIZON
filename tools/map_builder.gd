@@ -139,6 +139,13 @@ func _environment() -> void:
 	_own(we)
 	we.set("sun", sun)
 
+	var wc := Node.new()
+	wc.name = "WorldConditions"
+	wc.set_script(load("res://scripts/world/world_conditions.gd"))
+	_own(wc)
+	wc.set("environment", we)
+	wc.set("sun", sun)
+
 
 ## Static box with mesh + collision. [param pos] is the box centre.
 func box(name: String, size: Vector3, pos: Vector3, mat: String, parent: Node = null, rot_deg := Vector3.ZERO, collide := true, visible := true) -> StaticBody3D:

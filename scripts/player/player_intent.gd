@@ -19,6 +19,7 @@ var fire_mode := false
 var check_mag := false
 var bandage := false
 var interact := false
+var flashlight := false
 
 
 func read_from_input() -> void:
@@ -36,6 +37,7 @@ func read_from_input() -> void:
 	check_mag = check_mag or Input.is_action_just_pressed("check_mag")
 	bandage = bandage or Input.is_action_just_pressed("bandage")
 	interact = interact or Input.is_action_just_pressed("interact")
+	flashlight = flashlight or Input.is_action_just_pressed("flashlight")
 
 
 func clear_triggers() -> void:
@@ -48,6 +50,7 @@ func clear_triggers() -> void:
 	check_mag = false
 	bandage = false
 	interact = false
+	flashlight = false
 
 
 func reset() -> void:

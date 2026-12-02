@@ -14,7 +14,7 @@ M7 pide un mapa semirrural de ~400×400 m con aldea, granja, bosque y colinas, 1
 - **`tools/generate_valley.gd` → `scenes/maps/valley.tscn`** ("Valle Seco"): suelo de 400×400 m, carretera norte–sur,
   aldea de 8 casas con puertas y ventanas, control en la entrada norte, granja con granero, loma de observación al sur,
   colina con torre de vigilancia al noroeste, muros de piedra entre campos. Árboles y arbustos con `MultiMeshInstance3D`
-  (una llamada de dibujo por tipo) y colisión simple por tronco; los arbustos tapan la vista pero no bloquean el paso.
+  (una llamada de dibujo por tipo) y colisión simple por tronco; los arbustos tienen una caja de colisión que tapa la vista y bloquea el paso.
   Malla de navegación horneada en el generador como en ADR-0012.
 - **Civiles** = `NpcAgent` con facción `CIVILIAN`, rol `CIVILIAN` y sin arma. Una sola conducta nueva, **`PanicBehavior`
   ("Refugiarse")**: corre al refugio más cercano (marcadores del grupo `refuge`) que no esté hacia el peligro y se agacha

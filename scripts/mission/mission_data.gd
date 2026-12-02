@@ -17,6 +17,12 @@ const TYPE_NAMES := ["Reconocimiento", "Rescate", "Defensa", "Patrulla", "Escolt
 @export var objectives: Array[ObjectiveData] = []
 @export var spawn_groups: Array[SpawnGroupData] = []
 @export var events: Array[MissionEventData] = []
+@export_group("Conditions")
+## Hours the operation may start at; the seed picks one (M9).
+@export var hours: PackedFloat32Array = [10.0]
+## Weathers ([enum Conditions.Weather]) the seed picks from; repeat one to
+## make it likelier.
+@export var weathers: PackedInt32Array = [0]
 @export_group("Failure")
 ## Mission fails when this many squad members are lost (0 = never).
 @export var max_squad_losses := 0

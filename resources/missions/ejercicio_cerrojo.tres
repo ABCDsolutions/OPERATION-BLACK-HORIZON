@@ -83,3 +83,5 @@ objectives = Array[ExtResource("2_od")]([SubResource("o_watch"), SubResource("o_
 spawn_groups = Array[ExtResource("3_sg")]([SubResource("g_qrf")])
 events = Array[ExtResource("4_ev")]([SubResource("e_start"), SubResource("e_watch"), SubResource("e_intel")])
 max_squad_losses = 2
+hours = PackedFloat32Array(10, 16.5)
+weathers = PackedInt32Array(0, 1)

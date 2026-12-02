@@ -1,0 +1,101 @@
+class_name WorldConditions
+extends Node
+## Applies [Conditions] to the map's sky, sun, fog and rain, and is where
+## NPC perception reads the light (group "world_conditions"). Missions set
+## the conditions at start; `--hour=` / `--weather=` override them (captures).
+
+const GROUP := "world_conditions"
+
+@export var environment: WorldEnvironment
+@export var sun: DirectionalLight3D
+
+var conditions := Conditions.new()
+var _rain: GPUParticles3D
+var _base_sun_yaw := -135.0
+var _override := {}
+
+
+## Conditions of the world [param node] is in (day, clear if the map has none).
+static func of(node: Node) -> Conditions:
+	var w: WorldConditions = null
+	if node and node.is_inside_tree():
+		w = node.get_tree().get_first_node_in_group(GROUP) as WorldConditions
+	# No static default: a static Resource would leak at exit.
+	return w.conditions if w else Conditions.new()
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	if sun:
+		_base_sun_yaw = sun.rotation_degrees.y
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--hour="):
+			_override["hour"] = arg.get_slice("=", 1).to_float()
+		elif arg.begins_with("--weather="):
+			_override["weather"] = arg.get_slice("=", 1).to_int()
+	apply(conditions)
+
+
+func apply(c: Conditions) -> void:
+	conditions = Conditions.make(float(_override.get("hour", c.hour)), int(_override.get("weather", c.weather)) as Conditions.Weather)
+	var env: Environment = environment.environment if environment else null
+	if env:
+		env.fog_density = conditions.fog_density()
+		env.ambient_light_energy = conditions.ambient_energy()
+		env.fog_light_color = conditions.sky_horizon()
+		var sky_mat: ProceduralSkyMaterial = (env.sky.sky_material as ProceduralSkyMaterial) if env.sky else null
+		if sky_mat:
+			sky_mat.sky_top_color = conditions.sky_top()
+			sky_mat.sky_horizon_color = conditions.sky_horizon()
+			sky_mat.ground_horizon_color = conditions.sky_horizon().darkened(0.2)
+	if sun:
+		sun.rotation_degrees = Vector3(conditions.light_pitch(), _base_sun_yaw, 0.0)
+		sun.light_energy = conditions.sun_energy()
+		sun.light_color = conditions.sun_color()
+	_set_rain(conditions.weather == Conditions.Weather.RAIN)
+
+
+func set_weather(w: Conditions.Weather) -> void:
+	_override.erase("weather")
+	apply(Conditions.make(conditions.hour, w))
+
+
+func _set_rain(on: bool) -> void:
+	if not on:
+		if _rain:
+			_rain.queue_free()
+			_rain = null
+		return
+	if _rain or DisplayServer.get_name() == "headless":
+		return
+	_rain = GPUParticles3D.new()
+	_rain.name = "Rain"
+	_rain.amount = 6000
+	_rain.lifetime = 1.2
+	_rain.visibility_aabb = AABB(Vector3(-25, -20, -25), Vector3(50, 40, 50))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(22, 0.5, 22)
+	pm.direction = Vector3(0.1, -1, 0)
+	pm.spread = 3.0
+	pm.initial_velocity_min = 16.0
+	pm.initial_velocity_max = 20.0
+	pm.gravity = Vector3(0, -9.8, 0)
+	_rain.process_material = pm
+	var drop := QuadMesh.new()
+	drop.size = Vector2(0.015, 0.5)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.75, 0.8, 0.85, 0.35)
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	drop.material = mat
+	_rain.draw_pass_1 = drop
+	add_child(_rain)
+
+
+func _process(_delta: float) -> void:
+	if _rain:
+		var cam := get_viewport().get_camera_3d()
+		if cam:
+			_rain.global_position = cam.global_position + Vector3(0, 12, 0)

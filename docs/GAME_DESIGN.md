@@ -138,6 +138,17 @@ frena) y **escuadra** (estado de Ivek, Ferreira y Okafor y registro de operacion
 Un miembro herido (menos del 60 % de salud o sangrando al terminar) se pierde la siguiente operación; uno caído no vuelve.
 Desde la base no se puede "repetir" una operación: las bajas cuentan.
 
+## 6c. Hora, clima y variaciones [implementado — M9, sin prueba manual]
+Cada operación define las horas y climas posibles; la **semilla** elige (Valle Seco: 06:00, 10:00, 15:00, 18:00 o 23:00;
+despejado, nublado, lluvia o niebla). Efectos jugables:
+- **Noche**: los NPC tardan mucho más en verte y su alcance de vista baja a ~45 m. La **linterna** (L) te devuelve la
+  visibilidad de día ante ellos.
+- **Niebla**: nadie ve más allá de ~80 m (ni tú ni ellos). **Lluvia**: los pasos se oyen a un 60 % de distancia.
+- **Variantes**: el tirador de la aldea cambia de casa, la dotación de la torre puede estar en un control de carretera al
+  norte y la patrulla de la granja cambia de ruta.
+- **Eventos**: con un 60 % llega una patrulla del bosque del oeste (entre 2:30 y 7:30 de operación); con un 25 % entra
+  niebla a mitad de operación.
+
 ## 7. HUD [parcial — M1]
 Minimalista: punto central (oculto al apuntar/correr), brújula en cinta con rumbo numérico, barra de estamina (sólo si no
 está llena), postura/paso, arma + modo + cargadores de repuesto, mensajes breves, indicación de interacción, estado de

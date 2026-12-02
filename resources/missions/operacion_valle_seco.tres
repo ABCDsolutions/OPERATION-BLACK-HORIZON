@@ -79,6 +79,31 @@ count_min = 3
 count_max = 4
 rally_anchor = "QrfRally"
 
+[sub_resource type="Resource" id="g_wander"]
+script = ExtResource("3_sg")
+tag = "wanderers"
+anchor = "WanderSpawn"
+identities = Array[ExtResource("5_rif")]([ExtResource("5_rif"), ExtResource("6_rec")])
+count_min = 2
+count_max = 2
+rally_anchor = "WanderRally"
+
+[sub_resource type="Resource" id="e_wander"]
+script = ExtResource("4_ev")
+trigger = "time:150"
+message = "Halcón: Movimiento en el bosque del oeste. Una patrulla de la milicia viene hacia la aldea."
+spawn_group = "wanderers"
+chance = 0.6
+time_jitter = 300.0
+
+[sub_resource type="Resource" id="e_fog"]
+script = ExtResource("4_ev")
+trigger = "time:240"
+message = "Halcón: Entra niebla desde el río. Nos verán menos... y los veremos menos."
+set_weather = 3
+chance = 0.25
+time_jitter = 360.0
+
 [sub_resource type="Resource" id="e_start"]
 script = ExtResource("4_ev")
 trigger = "start"
@@ -113,9 +138,11 @@ title = "Operación Valle Seco"
 type = 4
 map = "res://scenes/maps/valley.tscn"
 briefing = "La milicia Dorrak ha tomado la aldea de Valle Seco, en la carretera del paso. Desde allí controla las comunicaciones de la zona. Vuestro equipo entra a pie desde el sur: observad, expulsad a la milicia de la aldea y recuperad su libro de claves de radio. Después, extraed por la zona sureste."
-intel = "Unos doce milicianos repartidos entre el control de la entrada norte, las calles, la granja del este y una torre de vigilancia en la colina noroeste con un tirador. Quedan civiles en la aldea y en la granja."
+intel = "Unos doce milicianos repartidos entre el control de la entrada norte, las calles, la granja del este y una torre de vigilancia en la colina noroeste con un tirador. Quedan civiles en la aldea y en la granja. La hora y el tiempo de la inserción dependen de la ventana de vuelo: de noche, la linterna (L) os delata."
 objectives = Array[ExtResource("2_od")]([SubResource("o_overlook"), SubResource("o_unseen"), SubResource("o_village"), SubResource("o_radio"), SubResource("o_barn"), SubResource("o_farm"), SubResource("o_exfil")])
-spawn_groups = Array[ExtResource("3_sg")]([SubResource("g_qrf")])
-events = Array[ExtResource("4_ev")]([SubResource("e_start"), SubResource("e_overlook"), SubResource("e_radio"), SubResource("e_radio2"), SubResource("e_barn")])
+spawn_groups = Array[ExtResource("3_sg")]([SubResource("g_qrf"), SubResource("g_wander")])
+events = Array[ExtResource("4_ev")]([SubResource("e_start"), SubResource("e_overlook"), SubResource("e_radio"), SubResource("e_radio2"), SubResource("e_barn"), SubResource("e_wander"), SubResource("e_fog")])
+hours = PackedFloat32Array(6, 10, 15, 18, 23)
+weathers = PackedInt32Array(0, 0, 1, 2, 3)
 max_squad_losses = 2
 max_civilian_casualties = 2

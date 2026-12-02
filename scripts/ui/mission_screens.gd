@@ -72,6 +72,8 @@ func _on_started(m: MissionData) -> void:
 	lines.append_array(["", "Objetivos:"])
 	for o in manager.state.visible_objectives():
 		lines.append("  • %s%s" % [o.text, "" if o.primary else " (secundario)"])
+	if manager.conditions:
+		lines.append_array(["", "Condiciones: " + manager.conditions.describe()])
 	lines.append_array(["", "Semilla: %d" % manager.seed_value])
 	_body.text = "\n".join(lines)
 	_hint.text = "[Intro] Comenzar"

@@ -220,7 +220,7 @@ func _woods() -> void:
 	for i in 160:
 		bushes.append(Vector3(rng.randf_range(-185, 185), 0, rng.randf_range(-185, 185)))
 	for z: Array in [[Vector3(0, 0, 0), 42.0], [Vector3(0, 0, -45), 14.0], [Vector3(0, 0, 170), 16.0],
-			[Vector3(90, 0, 150), 12.0], [Vector3(0, 0, -183), 12.0]]:
+			[Vector3(90, 0, 150), 12.0], [Vector3(0, 0, -183), 12.0], [Vector3(-150, 0, 22), 8.0]]:
 		_clear_zones.append(z)
 	trees = _kept(trees)
 	bushes = _kept(bushes)
@@ -323,20 +323,42 @@ func _enemies() -> void:
 	npc("StreetPatrol", "dorrak_militia_recruit", Vector3(-6, 0, -36), village, {"patrol_route": loop})
 	npc("SquarePatrol", "dorrak_militia_rifleman", Vector3(-8, 0, -14), village, {"patrol_route": square})
 	npc("HouseGuard", "dorrak_militia_recruit", Vector3(16, 0, -24), village)
-	npc("WindowMarksman", "dorrak_militia_marksman", Vector3(-15, 0, 1), village)
+	# Seeded variation (M9): the marksman uses the west or the east house.
+	var post := variant_set("MarksmanPost", village)
+	npc("WindowMarksman", "dorrak_militia_marksman", Vector3(-15, 0, 1), post.get_child(0))
+	npc("WindowMarksman", "dorrak_militia_marksman", Vector3(15, 0, 1), post.get_child(1))
 
 	var farm := group("Farm")
 	var farm_route := markers("FarmRoute", [Vector3(96, 0, -58), Vector3(144, 0, -58), Vector3(144, 0, -12), Vector3(96, 0, -20)], farm)
 	npc("BarnVeteran", "dorrak_militia_veteran", Vector3(118, 0, -40), farm)
-	npc("FarmPatrol", "dorrak_militia_rifleman", Vector3(96, 0, -58), farm, {"patrol_route": farm_route})
+	var farm_road := markers("FarmRoadRoute", [Vector3(98, 0, -40), Vector3(30, 0, -40)], farm)
+	var rounds := variant_set("FarmPatrolRoute", farm)
+	npc("FarmPatrol", "dorrak_militia_rifleman", Vector3(96, 0, -58), rounds.get_child(0), {"patrol_route": farm_route})
+	npc("FarmPatrol", "dorrak_militia_rifleman", Vector3(98, 0, -40), rounds.get_child(1), {"patrol_route": farm_road})
 	npc("FarmhouseGuard", "dorrak_militia_recruit", Vector3(114, 0, -26), farm)
 
-	var tower := group("Tower")
-	npc("TowerMarksman", "dorrak_militia_marksman", Vector3(-90, 7.5, -110), tower)
-	npc("TowerRifleman", "dorrak_militia_rifleman", Vector3(-86, 2.5, -104), tower)
+	# The tower crew is either up the tower or manning a road block north.
+	var tower := variant_set("Tower", group("TowerCrew"))
+	npc("TowerMarksman", "dorrak_militia_marksman", Vector3(-90, 7.5, -110), tower.get_child(0))
+	npc("TowerRifleman", "dorrak_militia_rifleman", Vector3(-86, 2.5, -104), tower.get_child(0))
+	npc("TowerMarksman", "dorrak_militia_marksman", Vector3(-4, 0, -120), tower.get_child(1))
+	npc("TowerRifleman", "dorrak_militia_rifleman", Vector3(4, 0, -122), tower.get_child(1))
 
 	var north := group("NorthRoad")
 	npc("RoadSentry", "dorrak_militia_rifleman", Vector3(3, 0, -150), north)
+
+
+## Node in group "variant_set" with children A, B: the mission keeps one.
+func variant_set(name: String, parent: Node3D) -> Node3D:
+	var s := Node3D.new()
+	s.name = name
+	_own(s, parent)
+	s.add_to_group("variant_set", true)
+	for n in ["A", "B"]:
+		var o := Node3D.new()
+		o.name = n
+		_own(o, s)
+	return s
 
 
 func _civilians() -> void:
@@ -376,6 +398,11 @@ func _anchors() -> void:
 		m.name = n
 		m.position = points[n]
 		_own(m, g)
+	markers("WanderSpawn", [Vector3(-150, 0, 20), Vector3(-152, 0, 24), Vector3(-148, 0, 25)], g)
+	var rally := Marker3D.new()
+	rally.name = "WanderRally"
+	rally.position = Vector3(-30, 0, 10)
+	_own(rally, g)
 	markers("QrfSpawn", [Vector3(-8, 0, -185), Vector3(0, 0, -186), Vector3(8, 0, -185), Vector3(4, 0, -180)], g)
 	box("LzPole", Vector3(0.15, 3.0, 0.15), Vector3(90, 1.5, 150), "accent")
 	label3d("ZONA DE EXTRACCIÓN", Vector3(90, 3.6, 150))

@@ -83,12 +83,19 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [UI] Pantalla de base por código con `UiStyle`
 - [x] [QA] 8 pruebas (4 unitarias + 4 del bucle base → operación → base)
 
-## Siguiente: M9 — Eventos dinámicos, clima, día/noche, variaciones
-- [ ] [World] Hora del día y clima (despejado, nublado, lluvia, niebla) como datos; luz, cielo y niebla según ambos
-- [ ] [AI] La visión de los NPC depende de la luz y la niebla
-- [ ] [Gameplay] Variaciones por semilla: hora, clima, posiciones alternativas de patrullas
-- [ ] [Gameplay] Eventos dinámicos sencillos durante la operación
-- [ ] [QA] Pruebas de determinismo y del efecto de la luz en la detección
+## Hecho (M9)
+- [x] [Architect] ADR-0017 condiciones y variaciones
+- [x] [World] Hora del día y clima como datos (`Conditions`); cielo, sol/luna, niebla y lluvia (`WorldConditions`)
+- [x] [AI] Vista según luz y visibilidad; oído de pasos según lluvia; linterna del jugador
+- [x] [Gameplay] Variaciones por semilla: hora, clima, conjuntos de variantes (tirador, torre, ruta de la granja)
+- [x] [Gameplay] Eventos con probabilidad y momento variables; cambio de clima por evento; patrulla errante
+- [x] [QA] 9 pruebas (4 unitarias + 5 en escena: noche/linterna, niebla, lluvia, determinismo, eventos)
+
+## Siguiente: M10 — Campaña y guardado
+- [ ] [Gameplay] Campaña: secuencia de operaciones que se desbloquean; estado de la base guardado en disco
+- [ ] [Gameplay] Guardar/cargar la campaña (base, escuadra, registro) en `user://`; versión del formato
+- [ ] [Gameplay] Reemplazos para la escuadra cuando hay caídos
+- [ ] [QA] Pruebas de ida y vuelta del guardado y de compatibilidad
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
@@ -98,8 +105,10 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [ ] UI construida por código; migrar a escenas/tema cuando haya diseño visual definitivo (M11)
 - [ ] Zonas del jugador por altura del impacto (sin brazos); suficiente hasta tener modelo de cuerpo (M11)
 - [ ] Los NPC no abren puertas: interiores con puertas cerradas no son navegables para ellos
-- [ ] Percepción sin luz/noche ni vegetación (M9); sin voces/callouts (M5); caen con una animación simple sin ragdoll
+- [ ] Percepción sin ocultación parcial por vegetación; sin voces habladas; caen con una animación simple sin ragdoll
 - [ ] Los NPC reconocen los ruidos de aliados sin verlos (simplificación)
+- [ ] La hora no avanza durante una operación; sin visión nocturna ni bengalas (M9)
+- [ ] Ejecutar sólo `tools/run_tests.sh conditions` (unitarias + escena juntas) avisa de que `conditions.gd` sigue en uso al salir; la suite completa sale limpia. Causa sin identificar
 - [ ] Modelos de armas greybox y sin manos; animación procedural sin esqueleto (M11)
 - [ ] Mira telescópica como superposición 2D (sin imagen ampliada real con paralaje)
 - [ ] Sonidos sintetizados provisionales; sin oclusión ni reverberación de entorno (M11)

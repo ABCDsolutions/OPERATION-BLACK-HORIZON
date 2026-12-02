@@ -50,6 +50,10 @@ var enemies_killed := 0
 var civilians_killed := 0
 var squad_losses := 0
 var detected := false
+var conditions: Conditions
+## Event -> whether it happens this run / when a "time:" event fires.
+var _event_on := {}
+var _event_at := {}
 var _check_left := 0.0
 var _hold_time := {}
 var _fired_timers := {}
@@ -62,6 +66,8 @@ func _ready() -> void:
 		var m := requested
 		requested = null
 		start.call_deferred(m, requested_seed)
+	else:
+		resolve_variants(null)
 
 
 ## Starts [param m]. Seed 0 picks a random seed (shown in the report).
@@ -75,6 +81,20 @@ func start(m: MissionData, use_seed := 0) -> void:
 	elapsed = 0.0
 	running = true
 	_player = get_tree().get_first_node_in_group("player") as Node3D
+	# Separate streams so adding a variation does not reshuffle the others.
+	resolve_variants(_stream("variants"))
+	conditions = Conditions.pick(_stream("conditions"), m.hours, m.weathers)
+	var world := get_tree().get_first_node_in_group(WorldConditions.GROUP) as WorldConditions
+	if world:
+		world.apply(conditions)
+		conditions = world.conditions
+	var erng := _stream("events")
+	_event_on.clear()
+	_event_at.clear()
+	for e in m.events:
+		_event_on[e] = erng.randf() < e.chance
+		if e.trigger.begins_with("time:"):
+			_event_at[e] = float(e.trigger.substr(5)) + erng.randf() * e.time_jitter
 	var missing := missing_anchors(m)
 	if not missing.is_empty():
 		push_warning("Mission %s: missing anchors %s" % [m.id, missing])
@@ -86,6 +106,28 @@ func start(m: MissionData, use_seed := 0) -> void:
 	_fire_events("start")
 	started.emit(m)
 	objectives_changed.emit()
+
+
+func _stream(purpose: String) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("%d:%s" % [seed_value, purpose])
+	return r
+
+
+## Every node in group "variant_set" keeps one child, chosen by [param r]
+## (the first one when null: maps without a mission), and frees the rest.
+func resolve_variants(r: RandomNumberGenerator) -> void:
+	for set_node in get_tree().get_nodes_in_group("variant_set"):
+		var options := set_node.get_children()
+		if options.size() < 2:
+			continue
+		var keep := r.randi_range(0, options.size() - 1) if r else 0
+		for i in options.size():
+			if i != keep:
+				for n in options[i].find_children("*", "NpcAgent", true, false):
+					n.remove_from_group("npc")
+				set_node.remove_child(options[i])
+				options[i].queue_free()
 
 
 func missing_anchors(m: MissionData) -> PackedStringArray:
@@ -223,8 +265,8 @@ func targets_of(o: ObjectiveData) -> Array[NpcAgent]:
 
 
 func _check_timers() -> void:
-	for e in mission.events:
-		if e.trigger.begins_with("time:") and elapsed >= float(e.trigger.substr(5)):
+	for e: MissionEventData in _event_at:
+		if elapsed >= float(_event_at[e]):
 			_fire_event(e)
 
 
@@ -300,12 +342,19 @@ func _fire_event(e: MissionEventData) -> void:
 	if _fired_timers.has(e):
 		return
 	_fired_timers[e] = true
+	if not _event_on.get(e, true):
+		return
 	if e.message != "":
 		message.emit(e.message)
 	if e.reveal_objective != "":
 		state.reveal(e.reveal_objective)
 	if e.spawn_group != "":
 		spawn_group(e.spawn_group)
+	if e.set_weather >= 0:
+		var world := get_tree().get_first_node_in_group(WorldConditions.GROUP) as WorldConditions
+		if world:
+			world.set_weather(e.set_weather as Conditions.Weather)
+			conditions = world.conditions
 
 
 var _known_done := {}
@@ -331,6 +380,7 @@ func _after_change() -> void:
 		if eq:
 			report.shots_fired = int(eq.get("shots_fired"))
 		report.squad_status = squad_status()
+		report.conditions = conditions.describe() if conditions else ""
 		var session := BaseSession.deployed()
 		if session:
 			session.file_report(report)

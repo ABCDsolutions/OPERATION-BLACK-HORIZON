@@ -105,7 +105,7 @@ NPC lo llaman al dar pasos, disparar o pasar una bala cerca). Afinación en `Per
 `SettingsPanel` (compartido por menú y pausa), menú principal. UI construida por código con `UiStyle` (sin assets de tema).
 
 ### 3.5 Herramientas de desarrollo
-- `DevAutomation` (nodo en mapas): `--benchmark`, `--screenshot`, `--view`, `--weapon`, `--aim`, `--ai-debug`, `--preset`, `--duration`.
+- `DevAutomation` (nodo en mapas): `--benchmark`, `--screenshot`, `--view`, `--weapon`, `--aim`, `--ai-debug`, `--preset`, `--duration`. `WorldConditions` lee `--hour=` y `--weather=` (0–3).
 - `tools/generate_sfx.py`: genera los efectos de sonido provisionales (síntesis determinista, numpy).
 - `tools/map_builder.gd`: base común de los generadores (materiales, cajas, cuñas, muros, NPC, marcadores, navmesh).
 - `tools/generate_test_range.gd` y `tools/generate_valley.gd`: generan el campo de pruebas y el mapa "Valle Seco" de forma determinista.

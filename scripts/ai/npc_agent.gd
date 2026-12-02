@@ -269,7 +269,7 @@ func hear(source: Node3D, pos: Vector3, loudness: float, is_gunshot: bool) -> vo
 	# Friendly noises are recognised and ignored (simplification).
 	if not Factions.is_hostile(identity.faction, Factions.of(source)):
 		return
-	var base := loudness * (perception.gunshot_range if is_gunshot else perception.footstep_range)
+	var base := loudness * (perception.gunshot_range if is_gunshot else perception.footstep_range * WorldConditions.of(self).hearing_factor())
 	var eye := eye_position()
 	var dist := eye.distance_to(pos)
 	if dist > base:

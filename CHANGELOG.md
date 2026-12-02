@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.9.0-m9] — 2026-12-02
+### Añadido
+- **Hora del día y clima** (despejado, nublado, lluvia, niebla) elegidos por la semilla de la operación: cielo, sol o
+  luna, niebla y lluvia cambian, y también la **percepción de los NPC** (de noche ven peor y más cerca, la niebla corta
+  la vista, la lluvia tapa los pasos).
+- **Linterna** (L): ilumina, pero de noche te hace tan visible como de día.
+- **Variaciones por semilla** en Valle Seco: el tirador cambia de casa, la dotación de la torre puede estar en un control
+  de carretera y la patrulla de la granja cambia de ruta.
+- **Eventos dinámicos**: una patrulla puede llegar desde el bosque del oeste y la niebla puede entrar a mitad de la
+  operación; si ocurren y cuándo depende de la semilla.
+- Briefing e informe muestran las condiciones. `--hour=` y `--weather=` para capturas.
+- ADR-0017. 9 pruebas nuevas (178 en total).
+
 ## [0.8.0-m8] — 2026-12-02
 ### Añadido
 - **Base de operaciones** (menú principal → "Base de operaciones"): lista de operaciones con briefing, inteligencia y
