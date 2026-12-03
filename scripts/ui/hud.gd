@@ -168,7 +168,9 @@ func _build() -> void:
 		squad.callout.connect(func(who: String, text: String) -> void:
 			show_message("%s: %s" % [who, text])
 			_radio_click())
-		squad.changed.connect(func() -> void: show_message("Escuadra: " + squad.summary()))
+		squad.changed.connect(func() -> void:
+			if not squad.members.is_empty():
+				show_message("Escuadra: " + squad.summary()))
 
 	if player and player.equipment:
 		player.equipment.message.connect(show_message)

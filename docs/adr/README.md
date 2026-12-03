@@ -26,5 +26,6 @@
 | [0022](0022-terreno-terrain3d.md) | Terreno con Terrain3D 1.1 parcheado (geoclipmaps, mezcla, instanciador, navegación) | Aceptado |
 | [0023](0023-pipeline-de-arte-y-modelos.md) | Pipeline de arte con Blender por línea de comandos, NPC con esqueleto separados de la IA, arma con brazos | Aceptado |
 | [0024](0024-efectos-de-combate-y-hud-grafico.md) | Impactos y sangre con calcomanías y partículas, heridas en los huesos, props rompibles, HUD gráfico | Aceptado |
+| [0025](0025-props-sueltos-con-fisica.md) | Props sueltos con física (congelados hasta que se les dispara o pierden apoyo) y armas con materiales triplanar | Aceptado |
 
 Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.

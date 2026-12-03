@@ -137,6 +137,7 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [Art] Cielo HDRI, AgX, sol neutro; `WorldConditions` escala los valores del mapa
 - [x] [UI] HUD con paneles legibles
 - [x] [Gameplay/Art/UI] Sangre, heridas, impactos con calcomanías, props rompibles y HUD gráfico (ADR-0024)
+- [x] [Level/Gameplay/Art] Zona con 8 enemigos y jugador solo, props sueltos con física, recarga visible, armas texturizadas, tobillos sin huecos
 - [ ] [Director] **Aprobación visual del usuario** de la zona de prueba (bloquea todo lo siguiente)
 - [ ] [Performance] Benchmark de la zona de prueba en la GTX 1650 (`MAP=slice`)
 - [ ] [Level] Extender al valle y al campo de pruebas tras la aprobación

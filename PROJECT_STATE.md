@@ -52,6 +52,7 @@
 | Luz | HDRI + AgX + sol neutro; `WorldConditions` escala lo que define el mapa |
 | HUD | Gráfico (postura, muñeco de daño, salud, munición, marcador de impacto, dirección del daño); capturas con `tools/capture_fx.gd` |
 | Sangre, heridas, impactos, rompibles (ADR-0024) | Prueba automática `test_props_break_and_impacts_leave_marks` y capturas; pendiente valoración al jugar (TEST_PLAN OV-08) |
+| Combate en la zona (8 enemigos, jugador solo), props sueltos con física, armas texturizadas, recarga visible (ADR-0025) | Pruebas `test_alone_against_the_militia` y `test_loose_props_move_and_fall`; capturas. El usuario rechazó la ronda anterior el 2026-12-03; pendiente nueva valoración (TEST_PLAN OV-09) |
 | Rendimiento | **Sin medir** en la GTX 1650 (`MAP=slice tools/benchmark.sh`) |
 | Aspecto | **Pendiente de aprobación del usuario** (TEST_PLAN §14b) |
 

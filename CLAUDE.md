@@ -45,6 +45,7 @@ godot --headless --path . --script res://tools/generate_valley.gd        # regen
 godot --headless --path . --script res://tools/generate_slice.gd         # regenerar la zona de prueba visual (Terrain3D)
 python3 tools/generate_textures.py && python3 tools/generate_sfx.py          # regenerar texturas y sonidos propios
 python3 tools/generate_fx_textures.py                                         # regenerar texturas de sangre, impactos y partículas
+python3 tools/generate_weapon_textures.py                                      # regenerar texturas de metal, polímero y goma de las armas
 python3 tools/prepare_cc0_assets.py /ruta/originales                          # rehacer los assets CC0 desde los originales (ver docs/ASSET_LICENSES.md)
 godot --path . -- --range                                                 # jugar el campo de pruebas
 godot --path . -- --mission=<id> [--seed=N]                               # jugar una misión de resources/missions/

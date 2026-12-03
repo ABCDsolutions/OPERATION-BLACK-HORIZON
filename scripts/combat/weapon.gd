@@ -7,6 +7,7 @@ extends Node3D
 ## Firing rules live in PlayerEquipment.
 
 ## Sight line sits at the model origin, so ADS puts it on the camera axis.
+const WeaponMaterials := preload("res://scripts/combat/weapon_materials.gd")
 const HIP_POS := Vector3(0.15, -0.13, -0.3)
 const ADS_POS := Vector3(0.0, 0.0, -0.22)
 const SPRINT_POS := Vector3(0.12, -0.2, -0.26)
@@ -157,9 +158,15 @@ func animate(delta: float, look_delta: Vector2, move_speed: float, sprinting: bo
 
 	if state.is_reloading:
 		var p := 1.0 - state.reload_left / _reload_total
-		var r := sin(clampf(p, 0.0, 1.0) * PI) * (0.35 if _anim else 1.0)  # the clip does the hand work
-		pos += Vector3(-0.03, -0.07, 0.03) * r
-		rot += Vector3(-10.0, 8.0, 28.0) * r
+		# Ease in and hold: the rifle comes up and cants so the magazine well and the hands
+		# doing the clip's work are in view (the hip pose hides them below the screen).
+		var r := smoothstep(0.0, 0.18, p) * (1.0 - smoothstep(0.82, 1.0, p))
+		if _anim:
+			pos += Vector3(-0.07, 0.075, 0.035) * r
+			rot += Vector3(16.0, 16.0, 34.0) * r
+		else:
+			pos += Vector3(-0.03, -0.07, 0.03) * r
+			rot += Vector3(-10.0, 8.0, 28.0) * r
 
 	position = position.lerp(pos, 1.0 - exp(-20.0 * delta))
 	rotation_degrees = rotation_degrees.lerp(rot, 1.0 - exp(-20.0 * delta))
@@ -202,6 +209,7 @@ func _build_viewmodel() -> bool:
 	vm.rotation.y = PI  # the art pipeline exports characters facing +Z
 	vm.position = -(vm.basis * eye.position) + Vector3(0, 0, -EYE_RELIEF)
 	_model.add_child(vm)
+	WeaponMaterials.apply(vm)
 	_muzzle = vm.transform * muzzle.position
 	for n in vm.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D

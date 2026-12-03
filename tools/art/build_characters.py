@@ -561,11 +561,13 @@ def dress(arm, body, faction: str) -> list:
         return (world @ co).z
 
     out.append(shell(body, "Shirt", lambda i, g, co: g in UPPER or (g == "neck_01" and z(co) < 1.5), 0.016, mtop, 0.004, 4))
-    out.append(shell(body, "Trousers", lambda i, g, co: g in LOWER and z(co) > 0.17, 0.018, mbot, 0.004, 4))
+    # Trousers are tucked into the boots: the boot shaft sits outside the cuff and overlaps it by
+    # ~12 cm, so smoothing the open edges can never leave a gap at the ankle.
+    out.append(shell(body, "Trousers", lambda i, g, co: g in LOWER and z(co) > 0.2, 0.016, mbot, 0.004, 4))
     boots = material(f"{faction}_boots", color=(0.12, 0.1, 0.08, 1) if faction != "horizon" else (0.36, 0.29, 0.2, 1),
                      rough=0.7)
-    out.append(shell(body, "Boots", lambda i, g, co: g in FOOT or (g in {"calf_l", "calf_r"} and z(co) <= 0.3),
-                     0.016, boots, 0.008, 6))
+    out.append(shell(body, "Boots", lambda i, g, co: g in FOOT or (g in {"calf_l", "calf_r"} and z(co) <= 0.32),
+                     0.026, boots, 0.012, 3))
     if pal["gloves"]:
         gm = material(f"{faction}_gloves", color=(*pal["gloves"], 1), rough=0.8)
         out.append(shell(body, "Gloves", lambda i, g, co: g.startswith(HAND_PREFIX), 0.004, gm, 0.0))

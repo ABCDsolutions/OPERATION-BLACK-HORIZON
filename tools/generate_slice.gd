@@ -60,7 +60,7 @@ func _initialize() -> void:
 	_trees_and_rocks()
 	_ground_cover()
 	_people()
-	_player_and_squad()
+	_player()
 	_bounds()
 	_benchmark()
 	nav_bounds = AABB(Vector3(-PLAY_HALF - 2, -20, -PLAY_HALF - 2), Vector3(PLAY_HALF * 2 + 4, 60, PLAY_HALF * 2 + 4))
@@ -359,8 +359,17 @@ func _houses() -> void:
 	house("HouseE2", Vector3(16, 0, 0), 180.0, "house_b", false)
 
 
-## Props that break when shot: asset -> [kind, hit points] (see scripts/world/breakable.gd).
+## Loose props (see scripts/world/breakable.gd): asset -> [kind, hit points]. They move when shot
+## or when what holds them up breaks; INF hit points: they move but never break.
 const BREAKABLE := {
+	"painted_wooden_table": ["wood", 110.0], "painted_wooden_bench": ["wood", 90.0],
+	"painted_wooden_shelves": ["wood", 100.0], "vintage_wooden_drawer_01": ["wood", 120.0],
+	"painted_wooden_cabinet": ["wood", 140.0], "wooden_bookshelf_worn": ["wood", 140.0], "wooden_ladder": ["wood", 60.0],
+	"old_gas_mask": ["plastic", 10.0], "metal_toolbox": ["metal_light", 45.0], "ammo_box": ["metal_light", 50.0],
+	"compost_bag_02": ["cardboard", 20.0],
+	"metal_jerrycan_green": ["metal", INF], "barrel_03": ["metal", INF], "metal_trash_can": ["metal", INF],
+	"old_tyre": ["plastic", INF], "rusted_wheel_rim_01": ["metal", INF], "propane_tank": ["metal", INF],
+	"hand_truck": ["metal", INF],
 	"wooden_crate_01": ["wood", 60.0], "wooden_crate_02": ["wood", 60.0], "old_military_crate": ["wood", 90.0],
 	"ceramic_vase_01": ["ceramic", 1.0], "planter_pot_clay": ["ceramic", 1.0], "jug_01": ["ceramic", 1.0],
 	"wooden_bucket_02": ["wood", 25.0], "wicker_basket_01": ["wood", 15.0], "cardboard_box_01": ["cardboard", 10.0],
@@ -389,7 +398,7 @@ func place(path: String, pos: Vector3, yaw := 0.0, collide := true, parent: Node
 		collide = true  # breakables need a body to be shot
 	if collide:
 		var aabb := _bounds_of(inst)
-		var body := StaticBody3D.new()
+		var body: PhysicsBody3D = RigidBody3D.new() if BREAKABLE.has(asset) else StaticBody3D.new()
 		body.name = String(inst.name) + "Collision"
 		body.transform = Transform3D(inst.basis.orthonormalized(), inst.position)
 		var cs := CollisionShape3D.new()
@@ -403,6 +412,7 @@ func place(path: String, pos: Vector3, yaw := 0.0, collide := true, parent: Node
 			body.set_script(load("res://scripts/world/breakable.gd"))
 			body.set("kind", BREAKABLE[asset][0])
 			body.set("hit_points", BREAKABLE[asset][1])
+			body.set("freeze", true)
 		_own(body, holder)
 		if BREAKABLE.has(asset):
 			body.set("model", body.get_path_to(inst))
@@ -725,24 +735,42 @@ func _ground_cover() -> void:
 
 # --- People ------------------------------------------------------------------------
 
+## Eight Dorrak militia hold the street; the player comes in alone from the south.
 func _people() -> void:
 	var g := group("People")
 	var route := markers("SentryRoute", [Vector3(4, 0, -22), Vector3(-3, 0, -34), Vector3(6, 0, -40)], g)
 	npc("Sentry", "dorrak_militia_rifleman", Vector3(4, 0, -22), g, {"patrol_route": route})
-	npc("Varo", "civilian_varo", Vector3(-8.5, 0, 11.5), g)
+	var street := markers("StreetRoute", [Vector3(1, 0, -12), Vector3(-1, 0, 6), Vector3(2, 0, -2)], g)
+	npc("StreetPatrol", "dorrak_militia_rifleman", Vector3(1, 0, -12), g, {"patrol_route": street})
+	var yard := markers("YardRoute", [Vector3(-10, 0, -9), Vector3(-20, 0, -8), Vector3(-11, 0, -14)], g)
+	npc("YardPatrol", "dorrak_militia_recruit", Vector3(-10, 0, -9), g, {"patrol_route": yard})
+	npc("ShopGuard", "dorrak_militia_veteran", Vector3(9.2, 0, 1.6), g)
+	npc("ShopInside", "dorrak_militia_recruit", Vector3(17.5, 0, 1.2), g)
+	npc("HouseInside", "dorrak_militia_rifleman", Vector3(-17.5, 0, -1.0), g)
+	npc("WellGuard", "dorrak_militia_recruit", Vector3(-4.5, 0, 8.0), g)
+	npc("Lookout", "dorrak_militia_marksman", Vector3(-2, 0, -30), g)
 
 
-func _player_and_squad() -> void:
+func _player() -> void:
 	var spawn := Marker3D.new()
 	spawn.name = "PlayerSpawn"
-	spawn.position = Vector3(1.5, 0.05, 30)
+	# The player starts alone, ~60 m south of the militia, behind a tall L of dry-stone wall that
+	# hides them from the whole street (the lookout included); peek over the low end or round the side.
+	spawn.position = Vector3(1.5, 0.05, 52)
 	_own(spawn)
+	var cover := get_node_or_null_root("StartCover")
+	var front := place(M + "buildings/stone_wall.gltf", Vector3(1.5, 0, 49.5), 0.0, true, cover)
+	front.scale = Vector3(1.6, 1.85, 1.2)
+	_fix_collision(front, cover)
+	var side := place(M + "buildings/stone_wall.gltf", Vector3(-1.9, 0, 51.5), 90.0, true, cover)
+	side.scale = Vector3(1.0, 1.85, 1.2)
+	_fix_collision(side, cover)
+	place(M + "buildings/stone_wall.gltf", Vector3(6.6, 0, 49.8), -8.0, true, cover)
 	var player: Node3D = load("res://scenes/player/player.tscn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 	player.name = "Player"
 	player.position = spawn.position
 	scene_root.add_child(player)
 	player.owner = scene_root
-	npc("Ivek", "horizon_ivek", Vector3(-1.5, 0, 31.5), null, {"squad_member": true})
 	for p in ["res://scenes/ui/hud.tscn", "res://scenes/ui/pause_menu.tscn"]:
 		var n: Node = load(p).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 		scene_root.add_child(n)
