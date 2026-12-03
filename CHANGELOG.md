@@ -4,6 +4,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## Cambios locales pendientes de versión
 
+- **Puertas**: al abrirlas el colisionador se quedaba cerrado (sólo giraba la malla) y la puerta se abría hacia quien la usaba. Ahora la puerta gira su propio transform alrededor de la bisagra y se aleja del jugador; nueva prueba que entra en las dos casas de la zona de prueba. 190 pruebas.
 - Ajustados los bajos de la ropa, los puños y el volumen de la mochila Horizon. La pose agachada conserva el fusil en las manos.
 - Cada tiro muestra un fogonazo en el cañón y un impulso de retroceso en primera y tercera persona.
 
