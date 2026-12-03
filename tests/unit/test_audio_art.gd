@@ -1,6 +1,6 @@
 extends TestCase
 ## M11: gunshot propagation rules, ambience by conditions, audio buses,
-## generated textures, and that every asset file is registered.
+## generated and CC0 textures, and that every asset file is registered.
 
 
 func test_shot_propagation() -> void:
@@ -35,19 +35,25 @@ func test_audio_buses() -> void:
 	assert_gt(AudioServer.get_bus_effect_count(AudioServer.get_bus_index("Interior")), 0, "interior reverb")
 
 
+## Generated (M11) or CC0 (M11b, assets/textures/cc0) maps: all must repeat
+## without a visible seam, since the valley projects them triplanar.
 func test_textures_tile_seamlessly() -> void:
 	for n in ["ground", "plaster", "stone", "concrete", "wood", "bark", "leaves"]:
-		for kind in ["albedo", "normal"]:
-			var img := (load("res://assets/textures/%s_%s.png" % [n, kind]) as Texture2D).get_image()
+		var cc0 := ResourceLoader.exists("res://assets/textures/cc0/%s_albedo.jpg" % n)
+		var kinds := ["albedo", "normal", "roughness"] if cc0 else ["albedo", "normal"]
+		for kind: String in kinds:
+			var path := ("res://assets/textures/cc0/%s_%s.jpg" if cc0 else "res://assets/textures/%s_%s.png") % [n, kind]
+			var img := (load(path) as Texture2D).get_image()
 			if img.is_compressed():
 				img.decompress()
-			assert_eq(img.get_width(), 512, n)
+			var w := img.get_width()
+			assert_true(w in [512, 1024], "%s: %d px" % [path, w])
 			# Wrap-around step (last column -> first) must look like any other step.
 			var wrap := 0.0
 			var inner := 0.0
-			for y in range(0, 512, 8):
-				wrap += _diff(img.get_pixel(511, y), img.get_pixel(0, y))
-				inner += _diff(img.get_pixel(255, y), img.get_pixel(256, y))
+			for y in range(0, img.get_height(), 8):
+				wrap += _diff(img.get_pixel(w - 1, y), img.get_pixel(0, y))
+				inner += _diff(img.get_pixel((w >> 1) - 1, y), img.get_pixel(w >> 1, y))
 			assert_lt(wrap, inner * 3.0 + 0.5, "%s_%s tiles (wrap %.2f vs inner %.2f)" % [n, kind, wrap, inner])
 
 

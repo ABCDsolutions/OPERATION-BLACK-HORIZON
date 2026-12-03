@@ -11,7 +11,7 @@
 | **Rendimiento** | `--benchmark` / `tools/benchmark.sh` | **Sólo en la máquina objetivo** |
 | **Manual** | Sensaciones, diversión, legibilidad | Usuario, checklist §3 |
 
-## 2. Cobertura automatizada actual (M11) — 188 pruebas
+## 2. Cobertura automatizada actual (M12) — 189 pruebas
 - `test_movement_math` (5): aceleración gradual, alcanzar objetivo, frenado, inversión, conservar velocidad vertical.
 - `test_movement_config` (7): orden de velocidades, carrera sólo de pie, multiplicadores direccionales, penalización por carga, altura de ojos, ruido de pasos, recurso por defecto.
 - `test_stamina` (7): gasto, agotamiento y recuperación (tiempo esperado), retardo, regeneración por postura y movimiento, coste de salto, multiplicador.
@@ -154,6 +154,10 @@
 | M11-02 | Disparar dentro de una casa | Se nota la sala |
 | M11-03 | Ambiente de día, de noche y con lluvia | Bucles sin cortes audibles; volumen razonable |
 | M11-04 | Texturas del valle en la GTX 1650 | Sin repetición molesta ni parpadeo a distancia |
+| M11-05 | Disparos CC0 (0.12.1) del K7, CX11 y DMR30, cerca y a más de 150 m | Suenan a disparo real; el eco del DMR no molesta; volumen parecido entre armas |
+| M11-06 | Pasos en tierra, andando y corriendo | No se oye un roce o clic extraño al final de cada paso |
+| M11-07 | Ambientes CC0: día (pájaros+viento), noche (grillos), lluvia | Sin voces ni ruidos urbanos de fondo; el bucle no se nota |
+| M11-08 | Rendimiento con texturas 1K + rugosidad en la GTX 1650 (`MAP=valley tools/benchmark.sh`) | Sin pérdida apreciable frente a M12 |
 
 ## 14. Pruebas manuales pendientes (M12) — requieren al usuario
 | # | Prueba | Criterio |

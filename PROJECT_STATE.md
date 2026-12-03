@@ -2,8 +2,8 @@
 
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
-- **Última actualización**: 2026-12-02
-- **Versión**: 0.12.0-m12
+- **Última actualización**: 2026-12-03
+- **Versión**: 0.12.1 (assets CC0 reales sobre M12)
 - **Hito actual**: M12 (exportación Linux y optimización) en código y pruebas automáticas · **M0–M12 hechos en código; siguiente: pruebas manuales y benchmark en la GTX 1650**
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
@@ -54,7 +54,8 @@
 11. Base de operaciones con ratón real → TEST_PLAN.md §10.
 12. Noche/niebla/lluvia: legibilidad y rendimiento (partículas de lluvia) en la GTX 1650 → TEST_PLAN.md §11.
 13. Campaña completa con cierre y "Continuar" → TEST_PLAN.md §12.
-14. Audio y texturas de M11 → TEST_PLAN.md §13. Los dominios CC0 (polyhaven, ambientcg, kenney) están bloqueados en la nube.
+14. Audio y texturas de M11 → TEST_PLAN.md §13. Desde 0.12.1 los disparos, pasos, ambientes y texturas (salvo hojas) son CC0 reales
+    (descargados en un PC del usuario; `tools/prepare_cc0_assets.py`). **Nunca escuchados**: sólo se revisaron formas de onda.
 15. Build exportado y benchmark real → TEST_PLAN.md §14. Coste de script de 20 NPC medido sólo en el contenedor (~0.7 ms/fotograma).
 
 ## Cómo continuar (nueva sesión)

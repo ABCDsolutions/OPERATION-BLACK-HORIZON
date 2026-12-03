@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cffrdbfsar3ml"
-path.s3tc="res://.godot/imported/ground_normal.png-9d21db730381a625e42f5f55d2b8593e.s3tc.ctex"
+uid="uid://bfhrlfotqaxls"
+path.s3tc="res://.godot/imported/plaster_roughness.jpg-41b3751f9e345388ccb66ba117ee978c.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/ground_normal.png"
-dest_files=["res://.godot/imported/ground_normal.png-9d21db730381a625e42f5f55d2b8593e.s3tc.ctex"]
+source_file="res://assets/textures/cc0/plaster_roughness.jpg"
+dest_files=["res://.godot/imported/plaster_roughness.jpg-41b3751f9e345388ccb66ba117ee978c.s3tc.ctex"]
 
 [params]
 
@@ -22,7 +22,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

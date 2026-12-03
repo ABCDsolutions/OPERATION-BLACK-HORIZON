@@ -35,6 +35,7 @@ tools/run_tests.sh [filtro]                                               # prue
 godot --headless --path . --script res://tools/generate_test_range.gd    # regenerar el campo de pruebas
 godot --headless --path . --script res://tools/generate_valley.gd        # regenerar el mapa "Valle Seco"
 python3 tools/generate_textures.py && python3 tools/generate_sfx.py          # regenerar texturas y sonidos propios
+python3 tools/prepare_cc0_assets.py /ruta/originales                          # rehacer los assets CC0 desde los originales (ver docs/ASSET_LICENSES.md)
 godot --path . -- --range                                                 # jugar el campo de pruebas
 godot --path . -- --mission=<id> [--seed=N]                               # jugar una misión de resources/missions/
 godot --path . --fixed-fps 60 -- --screenshot=/ruta/captura.png --view=x,y,z,rumbo,pitch # captura (fixed-fps: con render lento la simulación no se adelanta)

@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdnbfos1k4o5s"
-path.s3tc="res://.godot/imported/bark_albedo.png-3d9706c7ff765da2efbd3e61765822dd.s3tc.ctex"
+uid="uid://haobps1v7dp6"
+path.s3tc="res://.godot/imported/plaster_albedo.jpg-b968709b94ece5dcf78aafb59ae966d2.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/bark_albedo.png"
-dest_files=["res://.godot/imported/bark_albedo.png-3d9706c7ff765da2efbd3e61765822dd.s3tc.ctex"]
+source_file="res://assets/textures/cc0/plaster_albedo.jpg"
+dest_files=["res://.godot/imported/plaster_albedo.jpg-b968709b94ece5dcf78aafb59ae966d2.s3tc.ctex"]
 
 [params]
 

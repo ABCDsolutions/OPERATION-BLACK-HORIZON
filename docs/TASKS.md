@@ -107,7 +107,9 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [x] [QA] Prueba de registro de assets, texturas repetibles, buses, reglas de propagación (6 pruebas)
 
 ## Pendiente de M11 (bloqueado o manual)
-- [ ] [Art] Grabaciones y texturas CC0 reales: los dominios (polyhaven, ambientcg, kenney) están bloqueados en el entorno en la nube
+- [x] [Art] Grabaciones y texturas CC0 reales: texturas ambientCG, disparos FFSL, pasos y ambientes de OpenGameArt (0.12.1)
+- [ ] [Art] Recarga, cerrojo, selector, impactos, puerta y vendaje siguen sintetizados (no hay grabaciones CC0 identificables sin escucharlas)
+- [ ] [Art] Texturas para armas y hojas (las armas siguen greybox)
 - [ ] [Art] Animaciones de personajes con esqueleto (sin modelos todavía)
 - [ ] [AI] Voces habladas de los NPC
 - [ ] [QA] Escuchar el audio (nunca escuchado)
