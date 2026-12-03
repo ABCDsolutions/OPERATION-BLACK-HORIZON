@@ -55,6 +55,7 @@ func _ready() -> void:
 	_shot_audio.volume_db = data.shot_volume_db
 	_shot_audio.max_polyphony = 6
 	_shot_audio.unit_size = 20.0
+	_shot_audio.bus = &"SFX"
 	add_child(_shot_audio)
 	_mech_audio = AudioStreamPlayer3D.new()
 	_mech_audio.volume_db = -8.0

@@ -35,6 +35,10 @@ var sprint_allowed := true
 var fov_multiplier := 1.0
 var look_multiplier := 1.0
 var alive := true
+## Weapon torch (L). Lights the way at night but makes the player as
+## visible to NPCs as in daylight (M9).
+var flashlight_on := false
+var _torch: SpotLight3D
 ## Optional sibling systems driven after locomotion each physics frame.
 var equipment: PlayerEquipment
 var _look_delta_accum := Vector2.ZERO
@@ -135,11 +139,29 @@ func _physics_process(delta: float) -> void:
 	intent.clear_triggers()
 
 
+func set_flashlight(on: bool) -> void:
+	flashlight_on = on
+	if on and _torch == null:
+		_torch = SpotLight3D.new()
+		_torch.name = "Torch"
+		_torch.spot_range = 40.0
+		_torch.spot_angle = 22.0
+		_torch.light_energy = 3.0
+		_torch.light_color = Color(1.0, 0.95, 0.85)
+		_torch.shadow_enabled = true
+		_torch.position = Vector3(0.15, -0.12, -0.3)
+		camera.add_child(_torch)
+	if _torch:
+		_torch.visible = on
+
+
 # --- Stance -----------------------------------------------------------------
 
 func _handle_stance_requests() -> void:
 	if intent.walk_toggle:
 		walk_mode = not walk_mode
+	if intent.flashlight:
+		set_flashlight(not flashlight_on)
 	if intent.crouch_toggle:
 		request_stance(Stance.STAND if stance == Stance.CROUCH else Stance.CROUCH)
 	if intent.prone_toggle:
@@ -166,6 +188,11 @@ func request_stance(new_stance: int) -> bool:
 	stance = new_stance
 	stance_changed.emit(stance)
 	return true
+
+
+## How tall the player appears to NPC eyes (m): standing, crouched or prone.
+func perception_height() -> float:
+	return current_height
 
 
 ## True if a capsule of [param height] fits at the current position.

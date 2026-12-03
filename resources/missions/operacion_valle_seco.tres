@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/mission/mission_data.gd" id="1_md"]
+[ext_resource type="Script" path="res://scripts/mission/objective_data.gd" id="2_od"]
+[ext_resource type="Script" path="res://scripts/mission/spawn_group_data.gd" id="3_sg"]
+[ext_resource type="Script" path="res://scripts/mission/mission_event_data.gd" id="4_ev"]
+[ext_resource type="Resource" path="res://resources/npc/dorrak_militia_rifleman.tres" id="5_rif"]
+[ext_resource type="Resource" path="res://resources/npc/dorrak_militia_recruit.tres" id="6_rec"]
+[ext_resource type="Resource" path="res://resources/npc/dorrak_militia_veteran.tres" id="7_vet"]
+
+[sub_resource type="Resource" id="o_overlook"]
+script = ExtResource("2_od")
+id = "overlook"
+text = "Observa la aldea desde la loma sur"
+kind = 0
+anchor = "Overlook"
+radius = 6.0
+
+[sub_resource type="Resource" id="o_unseen"]
+script = ExtResource("2_od")
+id = "unseen"
+text = "Llega a la loma sin ser detectado"
+kind = 5
+until_objective = "overlook"
+primary = false
+
+[sub_resource type="Resource" id="o_village"]
+script = ExtResource("2_od")
+id = "village"
+text = "Expulsa a la milicia de la aldea"
+kind = 1
+anchor = "Village"
+depends_on = PackedStringArray("overlook")
+
+[sub_resource type="Resource" id="o_radio"]
+script = ExtResource("2_od")
+id = "radio"
+text = "Recupera el libro de claves de la radio"
+kind = 2
+anchor = "RadioSet"
+object_name = "libro de claves"
+depends_on = PackedStringArray("overlook")
+
+[sub_resource type="Resource" id="o_barn"]
+script = ExtResource("2_od")
+id = "barn"
+text = "Registra el granero de la granja Halim"
+kind = 0
+anchor = "BarnSearch"
+radius = 6.0
+hidden = true
+depends_on = PackedStringArray("radio")
+
+[sub_resource type="Resource" id="o_farm"]
+script = ExtResource("2_od")
+id = "farm"
+text = "Neutraliza a la milicia de la granja"
+kind = 1
+anchor = "Farm"
+primary = false
+hidden = true
+depends_on = PackedStringArray("radio")
+
+[sub_resource type="Resource" id="o_exfil"]
+script = ExtResource("2_od")
+id = "exfil"
+text = "Extracción en la zona sureste"
+kind = 0
+anchor = "Extraction"
+radius = 8.0
+depends_on = PackedStringArray("village", "radio", "barn")
+
+[sub_resource type="Resource" id="g_qrf"]
+script = ExtResource("3_sg")
+tag = "qrf"
+anchor = "QrfSpawn"
+identities = Array[ExtResource("5_rif")]([ExtResource("5_rif"), ExtResource("6_rec"), ExtResource("7_vet")])
+count_min = 3
+count_max = 4
+rally_anchor = "QrfRally"
+
+[sub_resource type="Resource" id="g_wander"]
+script = ExtResource("3_sg")
+tag = "wanderers"
+anchor = "WanderSpawn"
+identities = Array[ExtResource("5_rif")]([ExtResource("5_rif"), ExtResource("6_rec")])
+count_min = 2
+count_max = 2
+rally_anchor = "WanderRally"
+
+[sub_resource type="Resource" id="e_wander"]
+script = ExtResource("4_ev")
+trigger = "time:150"
+message = "Halcón: Movimiento en el bosque del oeste. Una patrulla de la milicia viene hacia la aldea."
+spawn_group = "wanderers"
+chance = 0.6
+time_jitter = 300.0
+
+[sub_resource type="Resource" id="e_fog"]
+script = ExtResource("4_ev")
+trigger = "time:240"
+message = "Halcón: Entra niebla desde el río. Nos verán menos... y los veremos menos."
+set_weather = 3
+chance = 0.25
+time_jitter = 360.0
+
+[sub_resource type="Resource" id="e_start"]
+script = ExtResource("4_ev")
+trigger = "start"
+message = "Halcón: Aldea a 170 metros al norte. Subimos a la loma y miramos antes de tocar nada."
+
+[sub_resource type="Resource" id="e_overlook"]
+script = ExtResource("4_ev")
+trigger = "done:overlook"
+message = "Halcón: Control en la entrada norte, patrullas en la calle. Hay civiles: ojo con lo que disparas."
+
+[sub_resource type="Resource" id="e_radio"]
+script = ExtResource("4_ev")
+trigger = "done:radio"
+message = "Halcón: Las claves mencionan un depósito en el granero de la granja Halim, al este."
+reveal_objective = "barn"
+
+[sub_resource type="Resource" id="e_radio2"]
+script = ExtResource("4_ev")
+trigger = "done:radio"
+reveal_objective = "farm"
+
+[sub_resource type="Resource" id="e_barn"]
+script = ExtResource("4_ev")
+trigger = "done:barn"
+message = "Halcón: El depósito está vacío... ¡Vehículos por la carretera norte! Refuerzos. Vamos a la extracción."
+spawn_group = "qrf"
+
+[resource]
+script = ExtResource("1_md")
+id = "operacion_valle_seco"
+title = "Operación Valle Seco"
+type = 4
+map = "res://scenes/maps/valley.tscn"
+briefing = "La milicia Dorrak ha tomado la aldea de Valle Seco, en la carretera del paso. Desde allí controla las comunicaciones de la zona. Vuestro equipo entra a pie desde el sur: observad, expulsad a la milicia de la aldea y recuperad su libro de claves de radio. Después, extraed por la zona sureste."
+intel = "Unos doce milicianos repartidos entre el control de la entrada norte, las calles, la granja del este y una torre de vigilancia en la colina noroeste con un tirador. Quedan civiles en la aldea y en la granja. La hora y el tiempo de la inserción dependen de la ventana de vuelo: de noche, la linterna (L) os delata."
+objectives = Array[ExtResource("2_od")]([SubResource("o_overlook"), SubResource("o_unseen"), SubResource("o_village"), SubResource("o_radio"), SubResource("o_barn"), SubResource("o_farm"), SubResource("o_exfil")])
+spawn_groups = Array[ExtResource("3_sg")]([SubResource("g_qrf"), SubResource("g_wander")])
+events = Array[ExtResource("4_ev")]([SubResource("e_start"), SubResource("e_overlook"), SubResource("e_radio"), SubResource("e_radio2"), SubResource("e_barn"), SubResource("e_wander"), SubResource("e_fog")])
+hours = PackedFloat32Array(6, 10, 15, 18, 23)
+weathers = PackedInt32Array(0, 0, 1, 2, 3)
+max_squad_losses = 2
+max_civilian_casualties = 2

@@ -89,23 +89,70 @@ Fuera de alcance inicial: vehículos, multijugador, mundo abierto extenso.
 F con mensaje contextual a ≤2.2 m: puertas con bisagra (se abren alejándose de ti, las balas las atraviesan),
 cajas de munición, armeros. Base `prompt()/interact()` lista para objetos de misión (M6).
 
-### 3.7 Enemigos (base) [implementado — M3; percepción en M4]
-Puesto enemigo de la facción Dorrak en el campo de pruebas (4 NPC: veterano, fusilero, recluta, tirador; dos patrullan).
-Al recibir disparos estiman de dónde vienen (con error), avisan por radio a aliados a ≤45 m, buscan cobertura, disparan
-asomándose, recargan y huyen si la moral se rompe. La experiencia mejora reacción y puntería. Todavía **no ven ni oyen**:
-si no disparas, no saben que estás ahí (M4). El ajuste de dificultad y si el combate es divertido: prueba manual pendiente.
+### 3.7 Enemigos y sigilo [implementado — M3/M4]
+Puesto enemigo amurallado (muros de 2,4 m con entradas al sur, oeste y norte) con 4 milicianos Dorrak; dos patrullan.
+- **Te ven** de forma gradual: depende de la distancia, de si estás en su campo de visión, de tu postura (tumbado es mucho
+  más difícil de ver), de si te mueves y de su experiencia. Primero sospechan y se acercan a mirar; al confirmarte,
+  avisan por radio y combaten. Los muros bloquean la vista.
+- **Te oyen**: correr se oye a 30 m, el paso lento casi nada; las paredes amortiguan. Los disparos se oyen en todo el mapa
+  y atraen a investigar. Una bala que pasa cerca los estresa (supresión).
+- Si rompes el contacto, buscan en tu última posición conocida y acaban desistiendo.
+- Al recibir disparos estiman de dónde vienen, se cubren, disparan asomándose, recargan y huyen si se rompe la moral.
+- Ajuste de dificultad y si el sigilo es divertido: **prueba manual pendiente**.
 
-## 4. Escuadrón y órdenes [diseño, no implementado — M5]
-Menú radial (mantener tecla): seguir, mantener posición, moverse a, cubrir sector, formación (columna, cuña, línea),
-reglas de enfrentamiento (fuego libre / fuego a discreción / no disparar), reagrupar, curar. Detalle en NPC_AI_DESIGN.md.
+## 4. Escuadrón y órdenes [implementado — M5]
+Equipo Horizon: Sgto. Mara Ivek "Halcón" (jefa de equipo, DMR), Cabo Tomás Ferreira "Brasa" (ametrallador) y Sdo. Lena
+Okafor "Remedio" (sanitaria). Menú radial (mantener **V**, mover el ratón, soltar): seguir, mantener posición, mover a
+(donde miras), reagrupar, cambiar formación (columna, cuña, línea), reglas de enfrentamiento (fuego libre, devolver
+fuego, no disparar) y "sanitario: cúrame" (venda y +25 PV). Arriba a la derecha se ven la orden activa y el estado de
+cada uno; sus avisos salen como mensajes. Obedecen, pero no a ciegas: bajo fuego se cubren primero.
+Si se sienten útiles o estorban: **prueba manual pendiente**.
 
-## 5. Misiones [diseño, no implementado — M6]
+## 5. Misiones [implementado — M6, base]
+Menú principal → "Misión: …" → briefing (semilla visible) → objetivos en pantalla y marcador azul en la brújula →
+informe con resultado, objetivos, bajas, disparos y semilla ("R" repite con la misma). Fallan si caes o si pierdes
+demasiados compañeros. Misión de ejemplo en el campo de pruebas: **Ejercicio Cerrojo** (observar sin ser visto,
+neutralizar el puesto, recuperar el maletín —llegan refuerzos variables según la semilla— y extraer).
 Ver MISSION_SYSTEM.md. Diez tipos (reconocimiento, rescate, defensa, patrulla, escolta, recuperación, evacuación,
 investigación, supervivencia, infiltración), briefing → despliegue → objetivos → extracción → informe.
 
-## 6. Primera vertical slice (objetivo M7)
-Mapa semirrural ~400×400 m · 3 compañeros · 12 enemigos · 5 civiles · 3 armas · 1 misión completa con objetivos
-principales y secundarios · punto de extracción · menú de pausa · configuración gráfica · informe de resultados.
+## 6. Primera vertical slice [implementado — M7, sin prueba manual]
+Mapa semirrural "Valle Seco" (400×400 m) · 3 compañeros · 12 enemigos en 4 grupos · 5 civiles · 3 armas · operación
+completa con objetivos principales, secundarios y ocultos · fuerza de reacción variable por semilla · extracción ·
+informe con víctimas civiles.
+
+**Operación Valle Seco.** Inserción a pie desde el sur. 1) Observar la aldea desde la loma (secundario: llegar sin ser
+detectado). 2) Expulsar a la milicia de la aldea (control norte, dos patrullas, guardia de la casa de la radio, tirador
+en una ventana) y recuperar el libro de claves. 3) Las claves revelan el granero de la granja Halim (y, como secundario,
+la milicia de la granja). 4) Al registrar el granero llegan 3–4 milicianos por la carretera norte. 5) Extracción al
+sureste. La torre de la colina noroeste (tirador + fusilero) domina el acceso oeste: se puede evitar o neutralizar.
+
+**Civiles.** Cinco vecinos con nombre pasean por la aldea y la granja. Un disparo cercano, una bala que pasa cerca o una
+herida les hace correr al refugio más próximo que no esté hacia el tirador y agacharse. Cada civil muerto aparece en el
+informe; con dos la operación fracasa.
+
+## 6b. Base de operaciones [implementado — M8, sin prueba manual]
+Pantalla entre operaciones con tres paneles: **operaciones** (briefing, tipo, inteligencia, objetivos conocidos y reglas
+sobre civiles), **equipo** (arma principal entre las tres, 1–10 cargadores, 0–6 vendas; muestra el peso total y cuánto
+frena) y **escuadra** (estado de Ivek, Ferreira y Okafor y registro de operaciones). Tras el informe se vuelve a la base.
+Un miembro herido (menos del 60 % de salud o sangrando al terminar) se pierde la siguiente operación; uno caído no vuelve.
+Desde la base no se puede "repetir" una operación: las bajas cuentan.
+
+## 6b2. Campaña [implementado — M10, sin prueba manual]
+Campaña "El paso de Dorrak": Ejercicio Cerrojo y después Operación Valle Seco (se desbloquea al cumplir el ejercicio).
+Se guarda sola tras cada operación; "Continuar campaña" la recupera. Si cae un compañero, llega un relevo de la reserva
+(Duarte, Nkemelu, Sorin, por ese orden) hasta completar tres; agotada la reserva, se despliega con menos gente.
+
+## 6c. Hora, clima y variaciones [implementado — M9, sin prueba manual]
+Cada operación define las horas y climas posibles; la **semilla** elige (Valle Seco: 06:00, 10:00, 15:00, 18:00 o 23:00;
+despejado, nublado, lluvia o niebla). Efectos jugables:
+- **Noche**: los NPC tardan mucho más en verte y su alcance de vista baja a ~45 m. La **linterna** (L) te devuelve la
+  visibilidad de día ante ellos.
+- **Niebla**: nadie ve más allá de ~80 m (ni tú ni ellos). **Lluvia**: los pasos se oyen a un 60 % de distancia.
+- **Variantes**: el tirador de la aldea cambia de casa, la dotación de la torre puede estar en un control de carretera al
+  norte y la patrulla de la granja cambia de ruta.
+- **Eventos**: con un 60 % llega una patrulla del bosque del oeste (entre 2:30 y 7:30 de operación); con un 25 % entra
+  niebla a mitad de operación.
 
 ## 7. HUD [parcial — M1]
 Minimalista: punto central (oculto al apuntar/correr), brújula en cinta con rumbo numérico, barra de estamina (sólo si no

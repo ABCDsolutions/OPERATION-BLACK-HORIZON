@@ -20,6 +20,8 @@ scripts/ai/          (M3+) IA de NPC
 scripts/combat/      (M2) armas, balística, daño
 scripts/missions/    (M6) MissionManager y recursos de misión
 scripts/inventory/   (M2) inventario y equipo
+scripts/base/        (M8) base de operaciones: Loadout, Roster (puro), BaseSession (+ guardado JSON, M10)
+scripts/campaign/    (M10) CampaignData
 scenes/…             Escenas por dominio; maps/ contiene mapas (test_range generado)
 resources/…          Datos configurables (.tres)
 tests/unit|integration  Pruebas headless; tests/run_tests.gd es el runner
@@ -27,7 +29,7 @@ tools/               Generadores, scripts de pruebas y benchmark
 docs/                Diseño, arquitectura, ADR
 ```
 
-## 3. Sistemas implementados (M1–M3)
+## 3. Sistemas implementados (M1–M4)
 
 ### 3.1 Jugador
 ```
@@ -81,6 +83,17 @@ Npc (CharacterBody3D, NpcAgent)          capa 4, máscara 1|2|4; construido en _
 Lógica pura (RefCounted): `Factions`, `Stimulus`, `NpcMemory`, `EmotionalState`, `UtilityBrain`, `NpcBehavior` y conductas.
 `CoverFinder` hace consultas de rayos. Detalle en NPC_AI_DESIGN.md §0.
 
+Misiones (M6, ADR-0014): `scripts/mission/` — `MissionData`/`ObjectiveData`/`SpawnGroupData`/`MissionEventData`
+(Resources), `MissionState` y `MissionReport` (puros), `MissionManager` (nodo del mapa) y `MissionObject`. UI en
+`MissionScreens` y el HUD. Los mapas exponen anclas bajo un nodo `Anchors`.
+
+Escuadrón (M5, ADR-0013): `Squad` (nodo hijo del jugador) + conductas `FollowBehavior`, `HoldPositionBehavior`,
+`HealLeaderBehavior` que se añaden al cerebro de los miembros; `BandageBehavior` común. `OrderWheel` (HUD) da las órdenes.
+
+Percepción (M4, ADR-0012): `VisionSensor` (por NPC, rayos de línea de visión) y `NoiseEvents` (estático: el jugador y los
+NPC lo llaman al dar pasos, disparar o pasar una bala cerca). Afinación en `PerceptionConfig`. Navegación con
+`NavigationAgent3D` sobre la `NavigationRegion3D` "Navigation" que hornea el generador del mapa.
+
 ### 3.3 Configuración y entrada
 - `GameSettings` (autoload): presets Baja/Media/Alta/Ultra (MSAA, FXAA, escala 3D con FSR 1, atlas de sombras, LOD), FOV,
   sensibilidad, invertir Y, pantalla completa, vsync, balanceo de cámara; persistencia en `user://settings.cfg`.
@@ -93,9 +106,10 @@ Lógica pura (RefCounted): `Factions`, `Stimulus`, `NpcMemory`, `EmotionalState`
 `SettingsPanel` (compartido por menú y pausa), menú principal. UI construida por código con `UiStyle` (sin assets de tema).
 
 ### 3.5 Herramientas de desarrollo
-- `DevAutomation` (nodo en mapas): `--benchmark`, `--screenshot`, `--view`, `--weapon`, `--aim`, `--ai-debug`, `--preset`, `--duration`.
+- `DevAutomation` (nodo en mapas): `--benchmark`, `--screenshot`, `--view`, `--weapon`, `--aim`, `--ai-debug`, `--preset`, `--duration`. `WorldConditions` lee `--hour=` y `--weather=` (0–3).
 - `tools/generate_sfx.py`: genera los efectos de sonido provisionales (síntesis determinista, numpy).
-- `tools/generate_test_range.gd`: genera el mapa de pruebas de forma determinista.
+- `tools/map_builder.gd`: base común de los generadores (materiales, cajas, cuñas, muros, NPC, marcadores, navmesh).
+- `tools/generate_test_range.gd` y `tools/generate_valley.gd`: generan el campo de pruebas y el mapa "Valle Seco" de forma determinista.
 - `tests/run_tests.gd` + `tools/run_tests.sh`: runner propio (ADR-0006).
 
 ## 4. Capas de colisión
@@ -109,7 +123,6 @@ Lógica pura (RefCounted): `Factions`, `Stimulus`, `NpcMemory`, `EmotionalState`
 | 6 | Oclusión de visión de IA (M4, si hace falta separar) |
 
 ## 5. Arquitectura prevista (diseño, no implementado)
-- **NPC (M4–M5)**: sensores de vista/oído que generan `Stimulus`, `NavigationAgent3D` en la locomoción, escuadrón y órdenes.
 - **Misiones (M6)**: ver MISSION_SYSTEM.md: `MissionManager` independiente del mapa; misiones como `Resource`.
 - **Persistencia (M10)**: `SaveService` con `ConfigFile`/JSON versionado en `user://saves/`.
 - **Eventos globales**: sólo si aparecen ≥3 sistemas que necesitan escucharse sin conocerse (ADR-0004).

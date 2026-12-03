@@ -28,9 +28,11 @@ const DEFAULT_BINDINGS := {
 	"fire_mode": [[KEY, KEY_B]],
 	"check_mag": [[KEY, KEY_T]],
 	"bandage": [[KEY, KEY_H]],
+	"flashlight": [[KEY, KEY_L]],
 	"pause": [[KEY, KEY_ESCAPE]],
 	"toggle_debug": [[KEY, KEY_F3]],
 	"toggle_ai_debug": [[KEY, KEY_F4]],
+	"orders": [[KEY, KEY_V]],
 	"toggle_fullscreen": [[KEY, KEY_F11]],
 }
 

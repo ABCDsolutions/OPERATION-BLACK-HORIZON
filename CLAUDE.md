@@ -33,10 +33,14 @@ Antes de trabajar, lee **PROJECT_STATE.md** (estado real y siguiente paso) y **d
 godot --headless --path . --import                                        # importar / refrescar caché de clases
 tools/run_tests.sh [filtro]                                               # pruebas (falla con errores del motor)
 godot --headless --path . --script res://tools/generate_test_range.gd    # regenerar el campo de pruebas
+godot --headless --path . --script res://tools/generate_valley.gd        # regenerar el mapa "Valle Seco"
+python3 tools/generate_textures.py && python3 tools/generate_sfx.py          # regenerar texturas y sonidos propios
 godot --path . -- --range                                                 # jugar el campo de pruebas
-godot --path . -- --screenshot=/ruta/captura.png --view=x,y,z,rumbo,pitch # captura y salir
+godot --path . -- --mission=<id> [--seed=N]                               # jugar una misión de resources/missions/
+godot --path . --fixed-fps 60 -- --screenshot=/ruta/captura.png --view=x,y,z,rumbo,pitch # captura (fixed-fps: con render lento la simulación no se adelanta)
 godot --path . --rendering-method forward_plus -- --benchmark --preset=high
 tools/benchmark.sh                                                        # matriz completa (máquina objetivo)
+tools/export_linux.sh                                                     # build Linux en build/linux + prueba de humo
 ```
 En entornos sin GPU: `xvfb-run -a -s "-screen 0 1920x1080x24" godot ...` (renderiza por software con llvmpipe/lavapipe; útil para capturas, **no** para medir rendimiento).
 

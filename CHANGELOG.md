@@ -2,6 +2,114 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.12.0-m12] — 2026-12-02
+### Añadido
+- **Exportación Linux**: `export_presets.cfg` y `tools/export_linux.sh` (exporta y prueba el ejecutable en los dos mapas).
+- Distancia de vista y de vegetación por preset; la vegetación del valle se trocea en celdas de 64 m con fundido.
+- Opción "Interpolación de física" en ajustes (desactivada por defecto).
+- ADR-0020. 1 prueba nueva y 1 ampliada (189 en total).
+ — 2026-12-02
+### Añadido
+- **Texturas propias** (suelo, enlucido, piedra, hormigón, madera, corteza, hojas) generadas por
+  `tools/generate_textures.py`, con mapas de normales; el valle las usa con proyección triplanar.
+- **Audio espacial**: disparos lejanos con otra muestra, muros que amortiguan y filtran, reverberación exterior y de
+  interiores (cada casa), ambiente por hora y clima (viento, pájaros, grillos, lluvia), chasquido de radio en los avisos.
+- Soldados con casco, chaleco y mochila; civiles sin equipo.
+- `test_every_asset_is_registered`: ningún archivo de `assets/` sin registrar. ADR-0019. 6 pruebas nuevas (188 en total).
+
+### Corregido
+- Un `preload` de `default_movement.tres` en `NpcAgent` podía llegar sin script según el orden de carga.
+
+## [0.10.0-m10] — 2026-12-02
+### Añadido
+- **Campaña "El paso de Dorrak"**: Ejercicio Cerrojo → Operación Valle Seco; cada operación se desbloquea al cumplir la
+  anterior. La base muestra el progreso y marca las operaciones cumplidas y bloqueadas.
+- **Guardado automático** de la campaña (escuadra, equipo, progreso, registro) en `user://campaign.save` tras cada
+  operación y al desplegar. Menú principal: "Continuar campaña" y "Nueva campaña" (con confirmación).
+- **Reservas**: Duarte, Nkemelu y Sorin sustituyen a los caídos y despliegan junto al jugador en cualquier mapa.
+- ADR-0018. 4 pruebas nuevas y 2 ampliadas (182 en total).
+
+### Cambiado
+- El menú principal ya no tiene "Base de operaciones": se entra por la campaña.
+
+## [0.9.0-m9] — 2026-12-02
+### Añadido
+- **Hora del día y clima** (despejado, nublado, lluvia, niebla) elegidos por la semilla de la operación: cielo, sol o
+  luna, niebla y lluvia cambian, y también la **percepción de los NPC** (de noche ven peor y más cerca, la niebla corta
+  la vista, la lluvia tapa los pasos).
+- **Linterna** (L): ilumina, pero de noche te hace tan visible como de día.
+- **Variaciones por semilla** en Valle Seco: el tirador cambia de casa, la dotación de la torre puede estar en un control
+  de carretera y la patrulla de la granja cambia de ruta.
+- **Eventos dinámicos**: una patrulla puede llegar desde el bosque del oeste y la niebla puede entrar a mitad de la
+  operación; si ocurren y cuándo depende de la semilla.
+- Briefing e informe muestran las condiciones. `--hour=` y `--weather=` para capturas.
+- ADR-0017. 9 pruebas nuevas (178 en total).
+
+## [0.8.0-m8] — 2026-12-02
+### Añadido
+- **Base de operaciones** (menú principal → "Base de operaciones"): lista de operaciones con briefing, inteligencia y
+  objetivos conocidos; **equipo** (arma, cargadores, vendas) con peso total y efecto en la velocidad; **escuadra** con el
+  estado de cada miembro y registro de operaciones.
+- Bucle base → operación → informe → base. Los heridos se pierden la siguiente operación y los caídos no vuelven.
+- El informe incluye el estado de cada miembro de la escuadra.
+- ADR-0016. 8 pruebas nuevas (169 en total).
+
+### Cambiado
+- Las misiones del menú principal se llaman "Misión rápida" y no usan el estado de la base.
+
+## [0.7.0-m7] — 2026-12-02
+### Añadido
+- **Mapa "Valle Seco"** (400×400 m, generado): aldea de 8 casas con control en la entrada norte, granja con granero,
+  loma de observación, colina con torre de vigilancia, muros de piedra, bosques y arbustos, carretera.
+- **Operación Valle Seco**: observar, expulsar a la milicia de la aldea, recuperar el libro de claves de la radio,
+  registrar el granero (revelado por las claves; llega una fuerza de reacción) y extraer. 12 milicianos en cuatro grupos.
+- **Civiles** (5): pasean, entran en pánico con los disparos cercanos, corren a un refugio y se agachan. Matar civiles
+  sale en el informe y dos muertes fallan la misión.
+- `MAP=valley tools/benchmark.sh` y campo `map` en los resultados del benchmark.
+- ADR-0015. 5 pruebas nuevas (161 en total).
+
+### Cambiado
+- Los generadores de mapas comparten `tools/map_builder.gd` (el campo de pruebas no cambia).
+
+## [0.6.0-m6] — 2026-12-02
+### Añadido
+- **Sistema de misiones** por datos: objetivos (llegar, eliminar, interactuar, defender, sobrevivir, no ser detectado)
+  con dependencias, secundarios y ocultos; eventos (mensajes de radio, revelar objetivos, refuerzos); grupos de enemigos
+  que varían con la **semilla**; fallo por muerte, bajas o tiempo.
+- **Briefing**, objetivos en el HUD, **marcador del objetivo en la brújula** e **informe** final con "repetir con la
+  misma semilla".
+- Misión de ejemplo **Ejercicio Cerrojo** en el campo de pruebas. Menú principal con misiones; `--mission=` y `--seed=`.
+- ADR-0014. 13 pruebas nuevas (156 en total).
+
+## [0.5.0-m5] — 2026-12-02
+### Añadido
+- **Escuadra Horizon** (Ivek "Halcón", Ferreira "Brasa", Okafor "Remedio") que sigue al jugador en formación vigilando
+  cada uno su sector.
+- **Menú radial de órdenes** (V): seguir, mantener posición, mover a (donde miras), reagrupar, formación (columna, cuña,
+  línea), reglas de enfrentamiento (fuego libre, devolver fuego, no disparar) y pedir sanitario.
+- **Avisos por radio** en pantalla: contacto con rumbo y distancia, recargando, herido, baja, vendándose, fuego amigo.
+- Los NPC se vendan solos cuando sangran y están a salvo; la sanitaria cura al jugador.
+- Panel de escuadra en el HUD. ADR-0013. 14 pruebas nuevas (143 en total).
+
+### Cambiado
+- Ningún NPC dispara si un aliado está en la línea de tiro.
+
+## [0.4.0-m4] — 2026-12-02
+### Añadido
+- **Vista de NPC**: detección gradual con línea de visión (los muros la bloquean), cono de visión con periferia, alcance
+  diurno de 120 m; influyen la distancia, la postura (tumbado es mucho más difícil de ver), el movimiento, la
+  experiencia y si ya están alerta. Sospecha → investigan; confirmación → combaten y avisan por radio.
+- **Oído de NPC**: pasos según velocidad y postura, disparos audibles en todo el mapa, muros que amortiguan.
+- **Supresión**: las balas que pasan cerca estresan a los NPC y revelan la dirección aproximada del tirador.
+- **Navegación** con malla horneada en el generador del mapa; búsqueda en la última posición conocida (3 puntos).
+- Cadáveres de aliados generan sospecha. La depuración F4 muestra el % de detección.
+- **Mapa**: el puesto enemigo es ahora un recinto amurallado con tres entradas y sacos terreros (escenario de sigilo).
+- ADR-0012. 16 pruebas nuevas (129 en total).
+
+### Cambiado
+- Los NPC sólo atacan si tienen línea de tiro; si no, se acercan a investigar en lugar de disparar contra un muro.
+- Capturas con `--fixed-fps 60` para que la simulación no se adelante con render por software.
+
 ## [0.3.0-m3] — 2026-12-02
 ### Añadido
 - **NPC** (`NpcAgent`): cuerpo humanoide con zonas de impacto, salud por zonas, arma con la misma balística que el

@@ -3,7 +3,7 @@
 FPS táctico militar semirrealista para un jugador, completamente offline, hecho con **Godot 4.5 + GDScript**.
 Región ficticia, escuadrón de NPC autónomos, misiones rejugables con semillas reproducibles.
 
-> Estado: **M3 — Arquitectura base de NPC** (build de desarrollo `0.3.0-m3`).
+> Estado: **M6 — Sistema de misiones** (build de desarrollo `0.6.0-m6`).
 > Lo que existe hoy y lo que falta está en [PROJECT_STATE.md](PROJECT_STATE.md).
 
 ## Requisitos
@@ -16,6 +16,9 @@ Región ficticia, escuadrón de NPC autónomos, misiones rejugables con semillas
 ```bash
 godot --path .                      # menú principal
 godot --path . -- --range           # directo al campo de pruebas
+godot --path . -- --mission=ejercicio_cerrojo --seed=42   # misión directa (semilla opcional)
+godot --path . -- --mission=operacion_valle_seco          # vertical slice "Valle Seco" (misión rápida)
+# Menú principal → "Nueva campaña" / "Continuar campaña": base, equipo, escuadra y guardado (M8, M10)
 godot -e --path .                   # abrir en el editor
 ```
 
@@ -35,9 +38,11 @@ godot -e --path .                   # abrir en el editor
 | Modo de fuego | B |
 | Comprobar cargador | T |
 | Vendarse | H |
+| Linterna (te delata de noche) | L |
 | Interactuar (puertas, armeros, munición) | F |
 | Pausa | Esc |
 | Diagnóstico (FPS, velocidad, estamina) | F3 |
+| Órdenes al escuadrón (menú radial: mantener, apuntar con el ratón, soltar) | V |
 | Depuración de IA (conducta y utilidades sobre cada NPC) | F4 |
 | Pantalla completa | F11 |
 
@@ -55,6 +60,7 @@ La CI de GitHub Actions ejecuta lo mismo en cada push y PR.
 
 ```bash
 tools/benchmark.sh                                     # matriz renderer × preset (en la máquina objetivo)
+tools/export_linux.sh                                  # exportar el build Linux (build/linux) y probarlo
 godot --path . --rendering-method forward_plus -- --benchmark --preset=high
 ```
 
@@ -67,6 +73,7 @@ También hay un botón **Benchmark** en el menú principal.
 
 ```bash
 godot --headless --path . --script res://tools/generate_test_range.gd
+godot --headless --path . --script res://tools/generate_valley.gd
 ```
 
 No edites el `.tscn` a mano: cambia el generador.

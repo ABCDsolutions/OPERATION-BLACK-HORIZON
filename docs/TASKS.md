@@ -38,27 +38,106 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 
 ## Pendiente inmediato (necesita al usuario, en la máquina objetivo)
 - [ ] [Performance] Ejecutar `tools/benchmark.sh` en la GTX 1650 y registrar resultados en PROJECT_STATE.md → confirmar o cambiar ADR-0002
-- [ ] [QA] Prueba manual de movimiento (TEST_PLAN §3), combate (§4) y NPC (§5); ajustar `.tres`
+- [ ] [QA] Prueba manual de movimiento (TEST_PLAN §3), combate (§4), NPC (§5), sigilo (§6) y escuadra (§7); ajustar `.tres`
 
-## Siguiente: M4 — Percepción y navegación
-- [ ] [Architect] ADR de percepción (presupuesto de rayos, ticks escalonados, bus de ruido local del mapa)
-- [ ] [AI] `VisionSensor`: cono por postura, distancia, oclusión, detección gradual (sospecha → confirmado) → `Stimulus.SIGHT`
-- [ ] [AI] `HearingSensor`: `footstep`/`gunshot` atenuados por distancia y oclusión → `Stimulus.SOUND`
-- [ ] [AI] `NavigationAgent3D` + NavMesh del campo de pruebas; sustituir la locomoción directa
-- [ ] [AI] Búsqueda en la última posición conocida; puntos de cobertura pre-marcados
-- [ ] [Level] Escenario de sigilo en el campo de pruebas
-- [ ] [QA] Escenarios: no detecta tras un muro, oye carrera a 20 m pero no paso lento, busca en la última posición
+## Hecho (M4)
+- [x] [Architect] ADR-0012 percepción y navegación
+- [x] [AI] `VisionSensor`: cono, periferia, distancia, oclusión, detección gradual por postura/movimiento/experiencia/alerta
+- [x] [AI] Oído con `NoiseEvents`: pasos, disparos, muros que amortiguan; supresión por balas cercanas
+- [x] [AI] `NavigationAgent3D` + malla horneada en el generador; locomoción directa como respaldo
+- [x] [AI] Búsqueda en la última posición conocida con 3 puntos; cadáveres aliados generan sospecha
+- [x] [AI] Atacar sólo con línea de tiro; si no, acercarse a investigar
+- [x] [Level] Puesto enemigo amurallado (escenario de sigilo) y sacos terreros
+- [x] [QA] 16 pruebas nuevas (12 de percepción en escena, 2 de modelo, 1 de memoria, 1 del mapa)
+
+## Hecho (M5)
+- [x] [Architect] ADR-0013 escuadrón y órdenes
+- [x] [AI] `Squad`: seguir en formación (columna/cuña/línea) con sectores, mantener, mover a, reagrupar, ROE
+- [x] [AI] Sanitaria cura al jugador; todos los NPC se vendan; nunca disparan a través de un aliado
+- [x] [AI] Avisos: contacto (rumbo y distancia), recargando, herido, baja, fuego amigo
+- [x] [UI] Menú radial (V) y panel de escuadra en el HUD
+- [x] [Level] Ivek, Ferreira y Okafor junto al spawn del campo de pruebas
+- [x] [QA] 14 pruebas nuevas (4 unitarias + 10 de escuadrón en escena)
+
+## Hecho (M6)
+- [x] [Architect] ADR-0014 sistema de misiones
+- [x] [Gameplay] Datos de misión, objetivos (REACH, ELIMINATE, INTERACT, DEFEND_FOR, SURVIVE_FOR, AVOID_DETECTION), eventos, grupos con semilla
+- [x] [Gameplay] `MissionState` puro + `MissionManager` en el mapa; fallo por muerte, bajas o tiempo; informe
+- [x] [UI] Briefing, objetivos en HUD, marcador en la brújula, informe con repetir (misma semilla)
+- [x] [Level] Anclas en el campo de pruebas; misión "Ejercicio Cerrojo"; `--mission`/`--seed`
+- [x] [QA] 13 pruebas nuevas (6 unitarias + 7 de misión en el mapa real)
+
+## Hecho (M7)
+- [x] [Architect] ADR-0015; generadores sobre `tools/map_builder.gd`
+- [x] [Level] Mapa "Valle Seco" 400×400 m generado (aldea, granja, loma, torre, bosque/arbustos, carretera, muros)
+- [x] [Narrative] Operación Valle Seco con briefing, mensajes de radio y 5 civiles con nombre
+- [x] [AI] Civiles: facción neutral, pánico y refugio; matar civiles sale en el informe y falla la misión a las 2 muertes
+- [x] [Gameplay] 12 enemigos en 4 grupos (control, patrullas, granja, torre, centinela), 3 compañeros, misión completa
+- [x] [Performance] Árboles y arbustos con MultiMesh; recorrido de benchmark propio (`MAP=valley`) — **sin medir en GPU**
+- [x] [QA] 5 pruebas del valle (población y anclas, inserción sin detección, pánico, víctimas civiles, recorrido completo)
+
+## Hecho (M8)
+- [x] [Architect] ADR-0016 base de operaciones
+- [x] [Gameplay] Base: briefing de la operación elegida, selección de equipo (arma, cargadores, vendas) con peso
+- [x] [Gameplay] Estado del escuadrón entre operaciones (heridos se pierden una, caídos no vuelven) y vuelta a la base
+- [x] [UI] Pantalla de base por código con `UiStyle`
+- [x] [QA] 8 pruebas (4 unitarias + 4 del bucle base → operación → base)
+
+## Hecho (M9)
+- [x] [Architect] ADR-0017 condiciones y variaciones
+- [x] [World] Hora del día y clima como datos (`Conditions`); cielo, sol/luna, niebla y lluvia (`WorldConditions`)
+- [x] [AI] Vista según luz y visibilidad; oído de pasos según lluvia; linterna del jugador
+- [x] [Gameplay] Variaciones por semilla: hora, clima, conjuntos de variantes (tirador, torre, ruta de la granja)
+- [x] [Gameplay] Eventos con probabilidad y momento variables; cambio de clima por evento; patrulla errante
+- [x] [QA] 9 pruebas (4 unitarias + 5 en escena: noche/linterna, niebla, lluvia, determinismo, eventos)
+
+## Hecho (M10)
+- [x] [Architect] ADR-0018 campaña y guardado
+- [x] [Gameplay] Campaña "El paso de Dorrak" con desbloqueo en orden; progreso en la base
+- [x] [Gameplay] Guardado JSON versionado en `user://campaign.save`, autoguardado, continuar/nueva campaña
+- [x] [Gameplay] Reservas que sustituyen a los caídos y despliegan en cualquier mapa
+- [x] [QA] 4 pruebas nuevas y 2 ampliadas (ida y vuelta, versiones, desbloqueo, reservas, carga desde disco)
+
+## Hecho (M11)
+- [x] [Architect] ADR-0019 arte y audio propios
+- [x] [Art] Texturas propias generadas con normales; materiales triplanares en el valle
+- [x] [Art] Audio espacial: muestra lejana, oclusión por muros, reverberación exterior/interior, ambiente por condiciones
+- [x] [Art] Siluetas: casco, chaleco y mochila en soldados
+- [x] [UI] Chasquido de radio con avisos y mensajes
+- [x] [QA] Prueba de registro de assets, texturas repetibles, buses, reglas de propagación (6 pruebas)
+
+## Pendiente de M11 (bloqueado o manual)
+- [ ] [Art] Grabaciones y texturas CC0 reales: los dominios (polyhaven, ambientcg, kenney) están bloqueados en el entorno en la nube
+- [ ] [Art] Animaciones de personajes con esqueleto (sin modelos todavía)
+- [ ] [AI] Voces habladas de los NPC
+- [ ] [QA] Escuchar el audio (nunca escuchado)
+
+## Hecho (M12)
+- [x] [Architect] ADR-0020 exportación y rendimiento
+- [x] [Performance] Distancia de vista y de vegetación por preset; vegetación del valle en celdas de 64 m
+- [x] [Performance] Interpolación de física opcional (ajustes)
+- [x] [Build] `export_presets.cfg` Linux x86_64 y `tools/export_linux.sh` con prueba de humo del ejecutable
+- [x] [Performance] Medido el coste de script de 20 NPC en el contenedor (~0.7 ms/fotograma): sin LOD de IA por ahora
+
+## Pendiente de M12 (manual o máquina objetivo)
+- [ ] [Performance] `tools/benchmark.sh` y `MAP=valley tools/benchmark.sh` en la GTX 1650 (decide ADR-0002)
+- [ ] [QA] Ejecutar el build exportado en el PC del usuario
+- [ ] [Build] Exportación en la CI (requiere cachear ~1 GB de plantillas)
+- [ ] [Performance] LOD de IA o de sombras sólo si el benchmark real lo pide
 
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
 - [ ] Escaleras con rampa de colisión invisible (no hay *step-up* en CharacterBody3D)
-- [ ] Física a 60 Hz sin interpolación: posible micro-tirón en monitores >60 Hz → evaluar `physics_interpolation` (M12)
+- [ ] Interpolación de física disponible pero desactivada por defecto: probar en monitores >60 Hz (M12)
 - [ ] Aviso interno de Jolt "job system exceeded the maximum number of jobs" aparece una vez por ejecución de la suite headless (4 núcleos, no en el juego normal) — no afecta a resultados; vigilar
 - [ ] UI construida por código; migrar a escenas/tema cuando haya diseño visual definitivo (M11)
 - [ ] Zonas del jugador por altura del impacto (sin brazos); suficiente hasta tener modelo de cuerpo (M11)
-- [ ] NPC sin navegación: locomoción directa, pueden atascarse en geometría compleja (M4)
-- [ ] Los NPC no ven ni oyen (M4); sin voces/callouts (M5); caen con una animación simple sin ragdoll
+- [ ] Los NPC no abren puertas: interiores con puertas cerradas no son navegables para ellos
+- [ ] Percepción sin ocultación parcial por vegetación; sin voces habladas; caen con una animación simple sin ragdoll
+- [ ] Los NPC reconocen los ruidos de aliados sin verlos (simplificación)
+- [ ] La hora no avanza durante una operación; sin visión nocturna ni bengalas (M9)
+- [ ] Ejecutar sólo `tools/run_tests.sh conditions` (unitarias + escena juntas) avisa de que `conditions.gd` sigue en uso al salir; la suite completa sale limpia. Causa sin identificar
 - [ ] Modelos de armas greybox y sin manos; animación procedural sin esqueleto (M11)
 - [ ] Mira telescópica como superposición 2D (sin imagen ampliada real con paralaje)
-- [ ] Sonidos sintetizados provisionales; sin oclusión ni reverberación de entorno (M11)
+- [ ] Sonidos sintetizados propios (sin grabaciones reales); oclusión sólo para disparos de NPC
 - [ ] Sin arma secundaria, granadas ni slots de chaleco

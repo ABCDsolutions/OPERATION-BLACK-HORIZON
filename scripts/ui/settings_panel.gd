@@ -29,13 +29,14 @@ func _ready() -> void:
 	_row(v, "Campo de visión", _fov)
 	_sens = _slider(0.02, 0.3, 0.005)
 	_row(v, "Sensibilidad del ratón", _sens)
-	for key: String in ["fullscreen", "vsync", "head_bob", "invert_y", "show_fps"]:
+	for key: String in ["fullscreen", "vsync", "head_bob", "invert_y", "show_fps", "physics_interpolation"]:
 		var cb := CheckBox.new()
 		_checks[key] = cb
 		_row(v, {
 			"fullscreen": "Pantalla completa", "vsync": "Sincronización vertical",
 			"head_bob": "Balanceo de cámara", "invert_y": "Invertir eje Y",
 			"show_fps": "Mostrar diagnóstico (F3)",
+			"physics_interpolation": "Interpolación de física (experimental, >60 Hz)",
 		}[key], cb)
 
 	var buttons := HBoxContainer.new()

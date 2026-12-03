@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NpcIdentity" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/npc_identity.gd" id="1_id"]
+[ext_resource type="Resource" path="res://resources/weapons/ar_k7_kestrel.tres" id="2_w"]
+
+[resource]
+script = ExtResource("1_id")
+id = "horizon_reserve_duarte"
+weapon = ExtResource("2_w")
+display_name = "Sdo. Iker Duarte"
+callsign = "Grava"
+faction = 0
+role = 0
+magazines = 6
+aggression = 0.5
+caution = 0.5
+discipline = 0.6
+loyalty = 0.8
+experience = 0.3

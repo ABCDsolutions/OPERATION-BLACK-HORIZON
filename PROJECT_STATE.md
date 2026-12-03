@@ -3,8 +3,8 @@
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
 - **Última actualización**: 2026-12-02
-- **Versión**: 0.3.0-m3
-- **Hito actual**: M3 completo en código y pruebas automáticas · **siguiente: M4 (percepción y navegación)**
+- **Versión**: 0.12.0-m12
+- **Hito actual**: M12 (exportación Linux y optimización) en código y pruebas automáticas · **M0–M12 hechos en código; siguiente: pruebas manuales y benchmark en la GTX 1650**
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
 
@@ -25,7 +25,19 @@
 | NPC: identidad, facciones, memoria, emociones, cerebro Utility AI | 7 pruebas unitarias |
 | NPC: patrulla, no omnisciencia, aviso por radio, ataque, cobertura, huida, moral, recarga | 11 escenarios de integración física |
 | Puesto enemigo y depuración F4 | Capturas revisadas (render por software); prueba de estructura del mapa |
-| Suite completa | `tools/run_tests.sh` → **113 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
+| NPC: vista gradual, oído, supresión, búsqueda, navegación | 12 escenarios de percepción en escena + 3 unitarias |
+| Puesto amurallado: no detecta al jugador en el spawn | Prueba de integración sobre el mapa real (12 s) |
+| Escuadra: formación, órdenes, ROE, avisos, disciplina de fuego, sanitaria | 10 escenarios en escena + 4 unitarias |
+| Misiones: objetivos, eventos, semillas, fallo, informe | 6 unitarias + 7 en el mapa real |
+| Mapa "Valle Seco" 400×400 m, 12 enemigos, 5 civiles, Operación Valle Seco | 5 pruebas en el mapa real; capturas revisadas (render por software); generador determinista |
+| Civiles: pánico y refugio, penalización por víctimas | Pruebas en el mapa real |
+| Base de operaciones: equipo, escuadra entre operaciones, informe archivado | 4 unitarias + 4 de integración; captura revisada |
+| Hora y clima por semilla, efecto en la percepción, linterna, variantes, eventos | 4 unitarias + 5 en escena; capturas de noche, niebla y lluvia (render por software) |
+| Campaña, guardado JSON con autoguardado, reservas | 7 unitarias + 5 de integración (incluye recarga desde disco) |
+| Texturas propias, audio espacial, ambiente, equipo de soldados | 5 unitarias + 1 en el mapa; capturas revisadas; **audio nunca escuchado** |
+| Exportación Linux (`tools/export_linux.sh`) | Exportado en la nube (binario 70 MB + PCK 5 MB); el ejecutable arranca y completa un benchmark corto en ambos mapas (render por software) |
+| Distancias por preset, vegetación por celdas, interpolación opcional | 2 pruebas (ajustes y mapa real) |
+| Suite completa | `tools/run_tests.sh` → **189 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
 
 ## Qué NO está verificado (pendiente en la máquina objetivo)
 1. Rendimiento real en GTX 1650 → `tools/benchmark.sh` (decide ADR-0002).
@@ -34,26 +46,36 @@
 4. Audio: hay sonidos provisionales sintetizados, **nunca escuchados** (el contenedor no tiene salida de audio).
 5. Sensación de disparo (retroceso, peso, zoom) y si disparar es divertido → TEST_PLAN.md §4.
 6. Combate contra los NPC: dificultad, credibilidad, rendimiento con 4 NPC → TEST_PLAN.md §5.
+7. Sigilo: si la detección se siente justa → TEST_PLAN.md §6.
+8. Escuadra y menú radial → TEST_PLAN.md §7.
+9. Misión Ejercicio Cerrojo completa → TEST_PLAN.md §8.
+10. Operación Valle Seco: ritmo, dificultad, si es divertida, y su rendimiento (`MAP=valley tools/benchmark.sh`) → TEST_PLAN.md §9.
+    El ROADMAP pedía probarla a mano antes de M8; el usuario pidió seguir con M8–M12 sin esperar.
+11. Base de operaciones con ratón real → TEST_PLAN.md §10.
+12. Noche/niebla/lluvia: legibilidad y rendimiento (partículas de lluvia) en la GTX 1650 → TEST_PLAN.md §11.
+13. Campaña completa con cierre y "Continuar" → TEST_PLAN.md §12.
+14. Audio y texturas de M11 → TEST_PLAN.md §13. Los dominios CC0 (polyhaven, ambientcg, kenney) están bloqueados en la nube.
+15. Build exportado y benchmark real → TEST_PLAN.md §14. Coste de script de 20 NPC medido sólo en el contenedor (~0.7 ms/fotograma).
 
 ## Cómo continuar (nueva sesión)
-1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (sección "Siguiente: M4").
+1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (secciones "Pendiente").
 2. Instalar Godot 4.5.1 si no está (`godot --version`). En la nube sin GPU: también `xvfb-run` para capturas.
-3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 113/113.
-4. Empezar M4 por el ADR de percepción. Los sensores sólo deben producir `Stimulus` y llamar a `NpcAgent.receive_stimulus`
-   (ADR-0011); el cerebro y las conductas no deberían cambiar.
+3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 189/189.
+4. Todos los hitos M0–M12 están en código. Lo siguiente lo deciden las pruebas manuales (TEST_PLAN §3–§14) y el benchmark en la GTX 1650.
+5. Exportar: plantillas 4.5.1 en `~/.local/share/godot/export_templates/4.5.1.stable/` y `tools/export_linux.sh`.
 
 ## Puntos de extensión ya preparados
 - `PlayerController.footstep(pos, loudness)` y `PlayerEquipment.gunshot(pos, loudness)` → percepción auditiva (M4).
-- `NpcAgent.receive_stimulus(Stimulus)` con `Stimulus.Kind.SIGHT/SOUND` ya definidos → sensores (M4).
-- `NpcAgent.move_to(point, pace)` → sustituir el interior por `NavigationAgent3D` (M4).
+- Nuevas misiones = nuevos `.tres` en `resources/missions/` sobre cualquier mapa con las anclas necesarias.
+- Nuevos mapas: `tools/generate_*.gd` sobre `tools/map_builder.gd` (ADR-0015).
 - Identidades Horizon (`resources/npc/horizon_*.tres`) con relaciones → escuadrón (M5).
 - Interfaz `prompt(user)`/`interact(user)` → objetos de misión (M6).
 - `Compass.bearing()` → marcadores de objetivos (M6).
 - Capas de colisión en ARCHITECTURE.md §4 (capa 4 = cuerpos de NPC).
 
 ## Problemas conocidos
-Ver "Deuda técnica conocida" en `docs/TASKS.md` (colisión tumbado simplificada, escaleras con rampa, física 60 Hz sin
-interpolación, aviso esporádico de Jolt en headless, UI por código).
+Ver "Deuda técnica conocida" en `docs/TASKS.md` (colisión tumbado simplificada, escaleras con rampa, física 60 Hz con
+interpolación opcional, aviso esporádico de Jolt en headless, UI por código).
 
 ## Entorno en el que se construyó esta versión
 Contenedor en la nube Ubuntu 24.04, 4 CPU, 16 GB, **sin GPU**. Godot 4.5.1 descargado de las releases oficiales de GitHub;

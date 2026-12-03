@@ -53,9 +53,14 @@ func _ready() -> void:
 func _setup() -> void:
 	health = _player.get_node_or_null("HealthComponent") as HealthComponent
 	rng.randomize()
-	inventory.bandages = starting_bandages
-	if starting_weapon:
-		give_weapon(starting_weapon, starting_magazines)
+	var session := BaseSession.deployed()
+	if session and session.loadout.weapon:
+		inventory.bandages = session.loadout.bandages
+		give_weapon(session.loadout.weapon, session.loadout.magazines)
+	else:
+		inventory.bandages = starting_bandages
+		if starting_weapon:
+			give_weapon(starting_weapon, starting_magazines)
 	_player.landed.connect(_on_landed)
 	_player.footstep.connect(_on_footstep)
 	if health:
@@ -218,6 +223,9 @@ func _fire_one() -> void:
 	_pending_recovery += v * d.recoil_recovery
 	bloom += d.shot_bloom
 	weapon.on_fired(v / maxf(d.recoil_vertical, 0.01))
+	var end: Vector3 = hits[-1].position if not hits.is_empty() else cam.global_position + dir * minf(d.max_range, 400.0)
+	NoiseEvents.bullet(_player, cam.global_position, end)
+	NoiseEvents.gunshot(_player)
 	gunshot.emit(cam.global_position, 1.0)
 
 
@@ -297,6 +305,7 @@ func _on_landed(impact_speed: float) -> void:
 
 
 func _on_footstep(world_position: Vector3, loudness: float) -> void:
+	NoiseEvents.footstep(_player, world_position, loudness)
 	if _foot_audio == null or not _foot_audio.is_inside_tree():
 		return
 	_foot_audio.stream = FOOTSTEPS[rng.randi() % FOOTSTEPS.size()]

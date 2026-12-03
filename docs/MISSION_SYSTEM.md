@@ -1,6 +1,9 @@
 # Sistema de misiones
 
-> **Estado: diseño, no implementado** (M6). Decisión: ADR-0008.
+> **Estado: implementado en M6** (ADR-0008 y ADR-0014): datos, objetivos REACH/ELIMINATE/INTERACT/DEFEND_FOR/SURVIVE_FOR/
+> AVOID_DETECTION, eventos, grupos con semilla, briefing, objetivos en HUD y brújula, informe. **(diseño, no
+> implementado)**: ESCORT_TO, COLLECT múltiple, condiciones genéricas `ConditionData`, recompensas, clima/hora en las
+> variaciones y selección de equipo. Misión de ejemplo: `resources/missions/ejercicio_cerrojo.tres`.
 
 ## 1. Requisitos
 - `MissionManager` independiente del mapa: un mapa expone *anclas* (zonas, puntos, spawns) y la misión las referencia
@@ -30,7 +33,7 @@ VariationData: pools de spawns por ancla, rangos de cantidad, hora/clima posible
 ```
 
 ## 3. Flujo
-Briefing → selección de equipo (M8) → carga de mapa → `MissionManager.start(mission, seed)` → resuelve variaciones →
+Base: briefing + selección de equipo (M8, `operations_base.tscn`) → carga de mapa → `MissionManager.start(mission, seed)` → resuelve variaciones →
 instancia grupos → evalúa objetivos/condiciones por señales (no por polling cada frame) → extracción → `MissionReport`
 (objetivos, bajas, civiles, munición, tiempo, semilla, recompensas) → progresión persistente (M10).
 

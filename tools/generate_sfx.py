@@ -111,4 +111,87 @@ save("bandage", norm(highpass(lowpass(rng.standard_normal(len(tt)), 5000), 800) 
 
 # Ammo crate / pickup
 click("pickup", [600, 1100], 0.25, 0.06, 0.5)
+# --- M11: ambience loops, distant gunfire, radio --------------------------------
+# Separate generator so the sounds above stay byte-identical.
+amb = np.random.default_rng(20261204)
+ASR = 22050  # ambience at half rate: it has no content above 10 kHz
+
+
+def save_rate(name, x, rate):
+    OUT.mkdir(parents=True, exist_ok=True)
+    data = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(data.tobytes())
+
+
+def lp(x, cutoff, rate):
+    """One-pole low-pass, vectorised enough for long loops (block IIR)."""
+    a = np.exp(-2 * np.pi * cutoff / rate)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(len(x)):
+        acc = (1 - a) * x[i] + a * acc
+        y[i] = acc
+    return y
+
+
+def loop(x, fade_s, rate):
+    """Seamless loop: the tail is cross-faded into the head."""
+    f = int(fade_s * rate)
+    ramp = np.linspace(0, 1, f)
+    head = x[:f] * ramp + x[-f:] * (1 - ramp)
+    return np.concatenate([head, x[f:-f]])
+
+
+def ta(dur):
+    return np.arange(int(ASR * dur)) / ASR
+
+
+# Wind: low-passed noise with slow gusts.
+dur = 10.0
+tt = ta(dur + 1.0)
+gust = 0.55 + 0.45 * np.sin(2 * np.pi * 0.11 * tt + 1.3) * np.sin(2 * np.pi * 0.047 * tt)
+wind = lp(amb.standard_normal(len(tt)), 380, ASR) * gust
+save_rate("amb_wind", norm(loop(wind, 1.0, ASR), 0.5), ASR)
+
+# Day birds: sparse chirps (fast falling sine sweeps) over silence.
+x = np.zeros(len(tt))
+for _ in range(26):
+    start = amb.uniform(0, dur - 0.4)
+    f0 = amb.uniform(2600, 4800)
+    notes = amb.integers(2, 6)
+    for k in range(notes):
+        s0 = int((start + k * 0.09) * ASR)
+        nt = np.arange(int(0.07 * ASR)) / ASR
+        sweep = np.sin(2 * np.pi * (f0 * nt - 9000 * nt * nt))
+        x[s0:s0 + len(nt)] += sweep * np.exp(-nt / 0.03) * amb.uniform(0.2, 0.6)
+save_rate("amb_birds", norm(loop(x, 0.4, ASR), 0.35), ASR)
+
+# Night crickets: pulsed narrow tone around 4.5 kHz.
+pulse = (np.sin(2 * np.pi * 28 * tt) > 0.2).astype(float) * (np.sin(2 * np.pi * 0.7 * tt) > -0.3)
+cr = np.sin(2 * np.pi * 4500 * tt) * lp(pulse, 120, ASR)
+cr2 = np.sin(2 * np.pi * 4150 * tt) * lp((np.sin(2 * np.pi * 23 * tt + 1) > 0.4).astype(float), 120, ASR) * 0.6
+save_rate("amb_crickets", norm(loop(cr + cr2, 0.5, ASR), 0.25), ASR)
+
+# Rain: dense high noise plus random drops.
+rain = lp(amb.standard_normal(len(tt)), 3500, ASR) - lp(amb.standard_normal(len(tt)), 300, ASR) * 0.3
+drops = (amb.random(len(tt)) > 0.9985).astype(float) * amb.uniform(0.5, 1.0, len(tt))
+rain += lp(drops, 2000, ASR) * 4.0
+save_rate("amb_rain", norm(loop(rain, 1.0, ASR), 0.55), ASR)
+
+# Distant gunshot: muffled thump with a long rolling echo.
+dt = t(2.5)
+n = len(dt)
+thump = lowpass(amb.standard_normal(n), 300) * env(2.5, 0.004, 0.08)
+roll = lowpass(amb.standard_normal(n), 180) * env(2.5, 0.15, 0.7) * 0.6
+echo = np.roll(thump, int(0.45 * SR)) * 0.35
+save("shot_distant", norm(thump + roll + echo, 0.8))
+
+# Radio squelch: short noise burst with a band-passed click.
+rt = t(0.18)
+burst = highpass(lowpass(amb.standard_normal(len(rt)), 3500), 600) * env(0.18, 0.002, 0.06)
+save("radio", norm(burst, 0.45))
 print("sfx written to", OUT)

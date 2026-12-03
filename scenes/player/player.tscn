@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_ctrl"]
 [ext_resource type="Resource" path="res://resources/player/default_movement.tres" id="2_cfg"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="3_hp"]
 [ext_resource type="Script" path="res://scripts/player/player_equipment.gd" id="4_eq"]
 [ext_resource type="Resource" path="res://resources/weapons/ar_k7_kestrel.tres" id="5_wpn"]
+[ext_resource type="Script" path="res://scripts/ai/squad.gd" id="6_sq"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.3
@@ -42,3 +43,6 @@ script = ExtResource("3_hp")
 [node name="Equipment" type="Node" parent="."]
 script = ExtResource("4_eq")
 starting_weapon = ExtResource("5_wpn")
+
+[node name="Squad" type="Node" parent="."]
+script = ExtResource("6_sq")

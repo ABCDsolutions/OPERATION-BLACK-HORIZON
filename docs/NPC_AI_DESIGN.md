@@ -1,7 +1,7 @@
 # Diseño de IA de NPC
 
-> **Estado:** la arquitectura base (M3) está **implementada** (ver §0 y ADR-0011). Percepción y navegación (M4),
-> escuadrón y órdenes (M5), civiles y el resto de §4–§7: **(diseño, no implementado)**. Arquitectura: ADR-0007.
+> **Estado:** arquitectura base (M3), percepción/navegación (M4) y escuadrón/órdenes (M5) **implementados** (§0, §4, §5;
+> ADR-0011, 0012 y 0013). Civiles y §6–§7: **(diseño, no implementado)**. Arquitectura: ADR-0007.
 
 ## 0. Implementado en M3
 | Pieza | Archivo | Qué hace hoy |
@@ -15,9 +15,11 @@
 | `UtilityBrain` | `scripts/ai/utility_brain.gd` | Elige la conducta de mayor utilidad con histéresis 0.12, cada 0.3 s desfasado |
 | Conductas | `scripts/ai/behaviors/` | Patrullar, Vigilar, Investigar, Cubrirse, Atacar (apuntar/disparar/pausa/recargar), Huir |
 | `CoverFinder` | `scripts/ai/cover_finder.gd` | Muestreo en anillos 3–13 m; cubierto = rayo bloqueado desde altura agachado hacia la amenaza |
-| Depuración | F4 en juego, `--ai-debug` en capturas | Etiqueta sobre cada NPC: conducta, fase, utilidades, estrés/moral, contactos |
-
-Sin sensores aún: un NPC sólo reacciona a recibir disparos, a la radio de aliados en 45 m o a la muerte de un aliado.
+| Depuración | F4 en juego, `--ai-debug` en capturas | Etiqueta sobre cada NPC: conducta, utilidades, estrés/moral, % de detección, contactos |
+| `PerceptionConfig` | `scripts/ai/perception_config.gd`, `resources/ai/default_perception.tres` | Toda la afinación de vista y oído (M4) |
+| `VisionSensor` | `scripts/ai/vision_sensor.gd` | Detección gradual con línea de visión (M4) |
+| `NoiseEvents` | `scripts/ai/noise_events.gd` | Pasos, disparos y balas cercanas llegan a los NPC de la escena (M4) |
+| Navegación | `NavigationAgent3D` en `NpcAgent` | Sigue la malla del mapa si existe (M4) |
 
 ## 1. Objetivos
 - NPC creíbles y **no omniscientes**: sólo saben lo que han percibido, recordado o les han comunicado.
@@ -54,25 +56,37 @@ alto peso**, no sustituyen el cerebro: un compañero bajo fuego directo puede re
 | `Comms` | Mensajes tipados entre NPC (contacto, recargando, herido, moviéndome…) con latencia y alcance (voz/radio) |
 | `FactionRelations` | Tabla facción×facción (hostil/neutral/aliado) + modificadores dinámicos (civiles) |
 
-## 4. Percepción (M4)
-- Nada de `get_nodes_in_group("player")` para decidir: los sensores son la única vía de conocimiento.
-- Visión: actualización escalonada (no todos los NPC el mismo frame), presupuesto de raycasts por frame.
-- Detección gradual: barra interna 0→1 según distancia, postura del objetivo, movimiento, luz, clima. Umbrales: *sospecha*
-  (investigar) y *confirmado* (combate).
-- Oído: el bus de ruido será una utilidad local del mapa (`NoiseEmitter`/`NoiseListener`), no un autoload, salvo ADR.
+## 4. Percepción [implementado — M4, ADR-0012]
+- Los grupos sólo enumeran candidatos; lo que el NPC sabe lo deciden los rayos y la ganancia de detección.
+- Visión cada 0.2–0.45 s por NPC, desfasada. Cono de 110° (periferia hasta 180° a ¼ de velocidad), alcance 120 m de día.
+- Detección gradual 0→1: más rápida cerca, de frente, con el objetivo de pie y moviéndose, y si el NPC ya está alerta
+  o es veterano. **Sospecha** (≥0.35) → investigar; **confirmado** (1.0) → combate y aviso por radio.
+  Referencias medidas en pruebas: de pie y quieto a 25 m, confirmado en <4 s; tumbado a 70 m, ni siquiera sospecha en 3 s.
+- Oído: carrera a 30 m, trote ~16 m, paso lento 6 m, agachado 4–7 m, tumbado 3 m; un muro reduce a la mitad. Disparos a
+  250 m. Una bala a ≤2 m suprime. Las pistas de oído son inexactas (error ∝ distancia).
+- Búsqueda: van a la última posición conocida y revisan 3 puntos cercanos antes de olvidar.
+- **(diseño, no implementado)**: luz/noche y clima (M9), vegetación que oculta, ruido de NPC aliados del jugador (M5).
 
-## 5. Escuadrón aliado (M5)
-- Conductas: seguir en formación, cubrir sectores automáticamente, avisar contactos (voz + marcador opcional),
-  devolver fuego, reposicionarse, revivir/curar, pedir munición.
-- Órdenes vía **menú radial**: seguir, mantener, mover a, cubrir sector, formación, ROE, reagrupar, curar a.
+### 4b. Luz y clima [implementado — M9, ADR-0017]
+Ganancia y alcance de la vista se multiplican por `light_factor(luz)` (0.3 a oscuras → 1 de día) y el alcance se limita
+a la visibilidad del clima. Un objetivo con linterna encendida cuenta como iluminado. La lluvia reduce el alcance de los
+pasos al 60 %. Los NPC no llevan linternas (diseño, no implementado).
+
+## 5. Escuadrón aliado [implementado — M5, ADR-0013]
+- Implementado: seguir en formación (columna/cuña/línea) vigilando cada uno su sector, mantener, mover a (punto de mira),
+  reagrupar, reglas de enfrentamiento (fuego libre / devolver fuego / no disparar), sanitario que cura al jugador,
+  vendarse, avisos de contacto con rumbo y distancia, recargando, herido, baja y fuego amigo; nunca disparan a través
+  de un aliado. Menú radial con V.
+- **(diseño, no implementado)**: voz (M11), marcadores de contacto, revivir, pedir munición, cubrir sector explícito.
 - Identidad persistente: experiencia (mejora reacción/puntería), relaciones (confianza con el jugador y entre ellos,
   afecta frases y disposición a cumplir órdenes arriesgadas), heridas que pasan entre misiones.
 
 ## 6. Enemigos y civiles
 - Enemigos: patrullas, puestos fijos, investigación de ruidos, búsqueda en la última posición conocida, flanqueo,
   supresión, retirada por moral baja, rendición ocasional.
-- Civiles: rutinas (trabajar, caminar, refugiarse), pánico ante disparos, huida a refugios, pueden informar al enemigo
-  o al jugador según la confianza de la facción.
+- Civiles [parcial — M7, ADR-0015]: caminan por rutas, entran en pánico ante disparos oídos (60 % del alcance de un
+  disparo), balas cercanas o heridas, y huyen al refugio más cercano que no esté hacia el peligro (`PanicBehavior`).
+  **(diseño, no implementado)**: trabajar, informar al enemigo o al jugador según la confianza de la facción.
 
 ## 7. Interfaz opcional de IA generativa (futuro)
 ```gdscript

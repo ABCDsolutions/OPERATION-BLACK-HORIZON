@@ -23,11 +23,14 @@ func test_presets_scale_up() -> void:
 	var ultra: Dictionary = GameSettings.PRESETS[GameSettings.Quality.ULTRA]
 	assert_true(low["render_scale"] <= ultra["render_scale"])
 	assert_true(low["shadow_distance"] < ultra["shadow_distance"])
+	assert_true(low["view_distance"] < ultra["view_distance"], "view distance grows")
+	assert_true(low["vegetation_distance"] < ultra["vegetation_distance"], "vegetation fades later")
 
 
 func test_save_load_roundtrip() -> void:
 	var gs: Node = GameSettings
-	var saved := [gs.quality, gs.fov, gs.mouse_sensitivity, gs.invert_y]
+	var saved := [gs.quality, gs.fov, gs.mouse_sensitivity, gs.invert_y, gs.physics_interpolation]
+	gs.physics_interpolation = true
 	gs.set_quality(GameSettings.Quality.LOW)
 	gs.fov = 88.0
 	gs.mouse_sensitivity = 0.123
@@ -37,7 +40,9 @@ func test_save_load_roundtrip() -> void:
 	gs.fov = 70.0
 	gs.mouse_sensitivity = 0.05
 	gs.invert_y = false
+	gs.physics_interpolation = false
 	assert_eq(gs.load_settings(TMP), OK)
+	assert_true(gs.physics_interpolation, "physics interpolation persisted")
 	assert_eq(gs.quality, GameSettings.Quality.LOW)
 	assert_almost(gs.fov, 88.0)
 	assert_almost(gs.mouse_sensitivity, 0.123)
@@ -46,6 +51,7 @@ func test_save_load_roundtrip() -> void:
 	gs.fov = saved[1]
 	gs.mouse_sensitivity = saved[2]
 	gs.invert_y = saved[3]
+	gs.physics_interpolation = saved[4]
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP))
 
 

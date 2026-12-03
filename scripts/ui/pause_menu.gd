@@ -83,9 +83,12 @@ func _close_settings() -> void:
 
 func _restart() -> void:
 	get_tree().paused = false
+	MissionManager.request_restart()
 	get_tree().reload_current_scene()
 
 
 func _to_main_menu() -> void:
 	get_tree().paused = false
+	MissionManager.clear_requests()
+	BaseSession.end_operation()
 	get_tree().change_scene_to_file(MAIN_MENU)

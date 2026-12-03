@@ -13,5 +13,14 @@
 | [0009](0009-mapas-generados.md) | Mapas greybox generados por código | Aceptado |
 | [0010](0010-combate.md) | Combate: balística por segmentos, armas como datos, salud por zonas | Aceptado |
 | [0011](0011-estructura-npc.md) | Estructura del NPC: agente autoconstruido, estímulos como única fuente de conocimiento | Aceptado |
+| [0012](0012-percepcion-y-navegacion.md) | Percepción (vista gradual, oído por escena) y navegación con malla horneada | Aceptado |
+| [0013](0013-escuadron-y-ordenes.md) | Escuadrón del jugador: órdenes como conductas puntuadas, disciplina de fuego | Aceptado |
+| [0014](0014-sistema-de-misiones.md) | Misiones: estado puro, MissionManager en el mapa, anclas, semilla e informe | Aceptado |
+| [0015](0015-vertical-slice-y-civiles.md) | Mapa de la vertical slice sobre `map_builder.gd` y civiles con pánico | Aceptado |
+| [0016](0016-base-de-operaciones.md) | Base de operaciones: `Loadout`, `Roster` puro y `BaseSession` estática sin autoload | Aceptado |
+| [0017](0017-condiciones-y-variaciones.md) | Hora y clima (`Conditions`) que afectan a la percepción; variantes y eventos por semilla | Aceptado |
+| [0018](0018-campana-y-guardado.md) | Campaña en orden, guardado JSON versionado con autoguardado, reservas de la escuadra | Aceptado |
+| [0019](0019-arte-y-audio-propios.md) | Texturas y audio propios generados, materiales triplanares, audio espacial con buses y oclusión | Aceptado |
+| [0020](0020-exportacion-y-rendimiento.md) | Exportación Linux con prueba de humo, distancias de vista/vegetación por preset, vegetación por celdas, interpolación opcional | Aceptado |
 
 Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.

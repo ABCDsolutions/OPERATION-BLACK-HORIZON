@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/mission/mission_data.gd" id="1_md"]
+[ext_resource type="Script" path="res://scripts/mission/objective_data.gd" id="2_od"]
+[ext_resource type="Script" path="res://scripts/mission/spawn_group_data.gd" id="3_sg"]
+[ext_resource type="Script" path="res://scripts/mission/mission_event_data.gd" id="4_ev"]
+[ext_resource type="Resource" path="res://resources/npc/dorrak_militia_rifleman.tres" id="5_rif"]
+[ext_resource type="Resource" path="res://resources/npc/dorrak_militia_recruit.tres" id="6_rec"]
+
+[sub_resource type="Resource" id="o_watch"]
+script = ExtResource("2_od")
+id = "observe"
+text = "Observa el puesto desde la escalera exterior"
+kind = 0
+anchor = "Overwatch"
+radius = 2.5
+
+[sub_resource type="Resource" id="o_stealth"]
+script = ExtResource("2_od")
+id = "unseen"
+text = "Llega al punto de observación sin ser detectado"
+kind = 5
+until_objective = "observe"
+primary = false
+
+[sub_resource type="Resource" id="o_clear"]
+script = ExtResource("2_od")
+id = "clear"
+text = "Neutraliza la guarnición del puesto"
+kind = 1
+anchor = "EnemyPost"
+
+[sub_resource type="Resource" id="o_intel"]
+script = ExtResource("2_od")
+id = "intel"
+text = "Recupera el maletín de inteligencia"
+kind = 2
+anchor = "IntelCase"
+object_name = "maletín"
+
+[sub_resource type="Resource" id="o_exfil"]
+script = ExtResource("2_od")
+id = "exfil"
+text = "Llega a la zona de extracción"
+kind = 0
+anchor = "Extraction"
+radius = 6.0
+depends_on = PackedStringArray("clear", "intel")
+
+[sub_resource type="Resource" id="g_qrf"]
+script = ExtResource("3_sg")
+tag = "qrf"
+anchor = "ReinforcementSpawn"
+identities = Array[ExtResource("5_rif")]([ExtResource("5_rif"), ExtResource("6_rec")])
+count_min = 2
+count_max = 3
+rally_anchor = "ReinforcementRally"
+
+[sub_resource type="Resource" id="e_start"]
+script = ExtResource("4_ev")
+trigger = "start"
+message = "Halcón: Puesto Dorrak al norte. Primero ojos sobre él desde la escalera; nada de ruido."
+
+[sub_resource type="Resource" id="e_intel"]
+script = ExtResource("4_ev")
+trigger = "done:intel"
+message = "Halcón: Tenemos el maletín. ¡Movimiento al norte, llegan refuerzos!"
+spawn_group = "qrf"
+
+[sub_resource type="Resource" id="e_watch"]
+script = ExtResource("4_ev")
+trigger = "done:observe"
+message = "Halcón: Cuatro hostiles a la vista. Cuando quieras."
+
+[resource]
+script = ExtResource("1_md")
+id = "ejercicio_cerrojo"
+title = "Ejercicio Cerrojo"
+type = 10
+briefing = "Un puesto de la milicia Dorrak controla el patio de contenedores al norte del campo. Observadlo, neutralizad la guarnición, recuperad el maletín con sus planes de patrulla y extraed por la zona suroeste."
+intel = "Cuatro milicianos, dos de ellos de patrulla. Se espera una fuerza de reacción si dan la alarma o si desaparece el maletín."
+objectives = Array[ExtResource("2_od")]([SubResource("o_watch"), SubResource("o_stealth"), SubResource("o_clear"), SubResource("o_intel"), SubResource("o_exfil")])
+spawn_groups = Array[ExtResource("3_sg")]([SubResource("g_qrf")])
+events = Array[ExtResource("4_ev")]([SubResource("e_start"), SubResource("e_watch"), SubResource("e_intel")])
+max_squad_losses = 2
+hours = PackedFloat32Array(10, 16.5)
+weathers = PackedInt32Array(0, 1)
