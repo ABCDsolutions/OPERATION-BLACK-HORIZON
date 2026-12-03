@@ -50,7 +50,8 @@
 | Brazos y arma en primera persona | Reposo y recarga horneados por arma, punto rojo en el HUD al apuntar; capturas cadera/apuntado |
 | Correcciones de personajes y disparos | Capturas en la GT 1030 con pantalla virtual y audio desactivado: civil, muñeca en primera persona, aliado agachado y secuencias de disparo propio y del aliado. 189 pruebas aprobadas en tres ejecuciones (177 + 5 + 7). Pendiente valoración al jugar. |
 | Luz | HDRI + AgX + sol neutro; `WorldConditions` escala lo que define el mapa |
-| HUD | Paneles con fondo; capturas |
+| HUD | Gráfico (postura, muñeco de daño, salud, munición, marcador de impacto, dirección del daño); capturas con `tools/capture_fx.gd` |
+| Sangre, heridas, impactos, rompibles (ADR-0024) | Prueba automática `test_props_break_and_impacts_leave_marks` y capturas; pendiente valoración al jugar (TEST_PLAN OV-08) |
 | Rendimiento | **Sin medir** en la GTX 1650 (`MAP=slice tools/benchmark.sh`) |
 | Aspecto | **Pendiente de aprobación del usuario** (TEST_PLAN §14b) |
 

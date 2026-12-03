@@ -44,11 +44,13 @@ godot --headless --path . --script res://tools/generate_test_range.gd    # regen
 godot --headless --path . --script res://tools/generate_valley.gd        # regenerar el mapa "Valle Seco"
 godot --headless --path . --script res://tools/generate_slice.gd         # regenerar la zona de prueba visual (Terrain3D)
 python3 tools/generate_textures.py && python3 tools/generate_sfx.py          # regenerar texturas y sonidos propios
+python3 tools/generate_fx_textures.py                                         # regenerar texturas de sangre, impactos y partículas
 python3 tools/prepare_cc0_assets.py /ruta/originales                          # rehacer los assets CC0 desde los originales (ver docs/ASSET_LICENSES.md)
 godot --path . -- --range                                                 # jugar el campo de pruebas
 godot --path . -- --mission=<id> [--seed=N]                               # jugar una misión de resources/missions/
 godot --path . -- --map=slice                                             # jugar la zona de prueba de la reconstrucción visual
 godot --path . --fixed-fps 60 -- --screenshot=/ruta/captura.png --view=x,y,z,rumbo,pitch # captura (fixed-fps: con render lento la simulación no se adelanta; --frames=N, --aim, --weapon=<id>)
+xvfb-run -a godot --path . --fixed-fps 60 --script res://tools/capture_fx.gd -- --out=/ruta/fx  # capturas de impactos, sangre, rompibles y HUD
 godot --path . --rendering-method forward_plus -- --benchmark --preset=high
 tools/benchmark.sh                                                        # matriz completa (máquina objetivo)
 tools/export_linux.sh                                                     # build Linux en build/linux + prueba de humo

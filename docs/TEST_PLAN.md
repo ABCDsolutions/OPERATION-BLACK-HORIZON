@@ -177,6 +177,7 @@
 | OV-05 | `MAP=slice tools/benchmark.sh` en la GTX 1650 | ≥60 FPS de media en Alta |
 | OV-06 | Con el audio silenciado, observar un tiro propio y otro de un NPC a plena luz | Se aprecia el impulso de cada arma, el destello y la vuelta a la postura previa |
 | OV-07 | Seguir al civil y al aliado de cerca al cambiar de postura | Camiseta y cinturón se solapan, el guante cubre la muñeca y el fusil acompaña las manos al agacharse |
+| OV-08 | Disparar a paredes, barriles, cajas y cántaros, abatir al centinela y dejarse herir | Agujeros y polvo creíbles, los props se rompen, sangre y heridas visibles sin exagerar, el HUD se lee sin texto y la viñeta no tapa el centro |
 
 ## 15. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.

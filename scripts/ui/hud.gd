@@ -1,7 +1,8 @@
 class_name Hud
 extends CanvasLayer
-## Minimal HUD: centre dot, compass tape, stamina (only when not full),
-## stance/pace indicator and an F3 debug overlay. Text sits on dark,
+## HUD: centre dot, compass tape, graphic vitals (stance, health, body damage,
+## stamina, bleeding) and ammunition widgets, hit marker, damage direction and an
+## F3 debug overlay. Text sits on dark,
 ## translucent panels with an outline so it reads over a bright sky (A11).
 
 @export var player_path: NodePath
@@ -9,12 +10,10 @@ extends CanvasLayer
 var player: PlayerController
 var _compass: Control
 var _stamina_bar: ProgressBar
-var _stance_label: Label
 var _debug_label: Label
 var _crosshair: Control
 var _red_dot: Control
 var _debug_visible := false
-var _weapon_label: Label
 var _message_label: Label
 var _prompt_label: Label
 var _status_label: Label
@@ -31,7 +30,12 @@ var _hurt := 0.0
 var _last_health := 100.0
 ## Label -> PanelContainer that frames it (hidden while the label is empty).
 var _panels := {}
+var _vitals: W.Vitals
+var _ammo: W.Ammo
+var _hit_marker: W.HitMarker
+var _damage_dir: W.DamageDirection
 
+const W := preload("res://scripts/ui/hud_widgets.gd")
 const PANEL_BG := Color(0.04, 0.05, 0.06, 0.62)
 const ACCENT := Color(0.86, 0.72, 0.36)
 
@@ -87,15 +91,24 @@ func _build() -> void:
 	_stamina_bar.add_theme_stylebox_override("fill", fg)
 	root.add_child(_stamina_bar)
 
-	_stance_label = _make_label(20, Color(0.93, 0.93, 0.9))
-	_panel(root, _stance_label, Control.PRESET_BOTTOM_LEFT, Vector2(32, -32), false, true)
+	_vitals = W.Vitals.new()
+	_vitals.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_vitals.position = Vector2(28, -28 - _vitals.size.y)
+	root.add_child(_vitals)
+	_ammo = W.Ammo.new()
+	_ammo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_ammo.position = Vector2(-28 - _ammo.size.x, -28 - _ammo.size.y)
+	root.add_child(_ammo)
+	_hit_marker = W.HitMarker.new()
+	_hit_marker.set_anchors_preset(Control.PRESET_CENTER)
+	root.add_child(_hit_marker)
+	_damage_dir = W.DamageDirection.new()
+	_damage_dir.set_anchors_preset(Control.PRESET_CENTER)
+	root.add_child(_damage_dir)
 
 	_debug_label = _make_label(16, Color(0.7, 1.0, 0.7))
 	_panel(root, _debug_label, Control.PRESET_CENTER_TOP, Vector2(-330, 92), false, false)
 
-	_weapon_label = _make_label(22, Color(0.95, 0.95, 0.92))
-	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_panel(root, _weapon_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-32, -32), true, true)
 
 	_prompt_label = _make_label(21, Color(1, 1, 1))
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -106,7 +119,7 @@ func _build() -> void:
 	_panel(root, _message_label, Control.PRESET_CENTER_BOTTOM, Vector2(0, -150), false, true, true)
 
 	_status_label = _make_label(20, Color(1.0, 0.5, 0.4))
-	_panel(root, _status_label, Control.PRESET_BOTTOM_LEFT, Vector2(32, -86), false, true)
+	_panel(root, _status_label, Control.PRESET_BOTTOM_LEFT, Vector2(32, -150), false, true)
 
 	_vignette = ColorRect.new()
 	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -287,10 +300,22 @@ const VIGNETTE_SHADER := """
 shader_type canvas_item;
 uniform float hurt = 0.0;
 uniform float low = 0.0;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
 void fragment() {
 	vec2 p = UV - 0.5;
-	float v = smoothstep(0.25, 0.75, length(p * vec2(1.0, 0.75)) * 1.4);
-	COLOR = vec4(0.45, 0.0, 0.0, v * clamp(hurt + low * 0.6, 0.0, 0.85));
+	float edge = length(p * vec2(1.0, 0.75)) * 1.4;
+	// Blotchy blood creeping in from the edges, further with more damage.
+	float n = vnoise(UV * 7.0) * 0.6 + vnoise(UV * 19.0) * 0.4;
+	float amount = clamp(hurt + low * 0.6, 0.0, 1.0);
+	float reach = mix(0.98, 0.55, amount);
+	float blood = smoothstep(reach, reach + 0.2, edge + (n - 0.5) * 0.35);
+	float pulse = low * (0.5 + 0.5 * sin(TIME * 4.0));
+	vec3 col = mix(vec3(0.38, 0.0, 0.0), vec3(0.18, 0.0, 0.0), n);
+	COLOR = vec4(col, blood * clamp(amount * 0.8 + pulse * 0.15, 0.0, 0.78));
 }
 """
 
@@ -309,12 +334,14 @@ func _process(delta: float) -> void:
 	_stamina_bar.modulate.a = move_toward(_stamina_bar.modulate.a, target_alpha, 0.05)
 	_stamina_bar.self_modulate = Color(1, 0.45, 0.35) if player.stamina.is_exhausted else Color.WHITE
 
-	var text: String = PlayerController.STANCE_NAMES[player.stance]
-	if player.is_sprinting:
-		text += " · CARRERA"
-	elif player.walk_mode:
-		text += " · PASO"
-	_stance_label.text = text
+	_vitals.stance = player.stance
+	_vitals.sprinting = player.is_sprinting
+	_vitals.stamina = r
+	_vitals.exhausted = player.stamina.is_exhausted
+	_vitals.tick(delta)
+	_ammo.tick(delta)
+	_hit_marker.tick(delta)
+	_damage_dir.tick(delta, player.camera)
 	_crosshair.queue_redraw()
 	_update_squad_label()
 	_sync_panels()
@@ -334,6 +361,17 @@ func _process(delta: float) -> void:
 			player.config.load_kg,
 			player.equipment.current_spread() if player.equipment and player.equipment.weapon else 0.0,
 		]
+
+
+func _on_player_attacked(source: Node, hit_position: Vector3, direction: Vector3) -> void:
+	var from := -direction
+	if source is Node3D:
+		from = (source as Node3D).global_position - player.global_position
+	_damage_dir.add(from)
+	if hit_position.y > player.global_position.y + 1.45:
+		_vitals.head_hit = 1.0
+	else:
+		_vitals.torso_hit = 1.0
 
 
 func _connect_mission() -> void:
@@ -383,12 +421,23 @@ func _update_combat_hud(delta: float) -> void:
 	var eq := player.equipment
 	if eq == null:
 		return
+	_ammo.visible = eq.weapon != null
 	if eq.weapon:
 		var st := eq.weapon.state
-		var text := "%s\n%s · %d cargadores" % [eq.weapon.data.display_name, WeaponData.mode_name(st.fire_mode()), eq.inventory.magazine_count(eq.weapon.data.ammo_type)]
-		if st.is_reloading:
-			text += "\nRECARGANDO"
-		_weapon_label.text = text
+		var d := eq.weapon.data
+		_ammo.weapon_name = d.display_name
+		_ammo.rounds = st.rounds_in_mag
+		_ammo.capacity = d.magazine_size
+		_ammo.chambered = st.chambered
+		_ammo.magazines = eq.inventory.magazine_count(d.ammo_type)
+		_ammo.mode = st.fire_mode()
+		_ammo.modes = Array(d.fire_modes)
+		var total := d.reload_empty_time if st.rounds_in_mag == 0 else d.reload_time
+		_ammo.reloading = (1.0 - st.reload_left / maxf(total, 0.01)) if st.is_reloading else 0.0
+	if not eq.hit_confirmed.is_connected(_hit_marker.show_hit):
+		eq.hit_confirmed.connect(_hit_marker.show_hit)
+	if eq.health and not eq.health.attacked.is_connected(_on_player_attacked):
+		eq.health.attacked.connect(_on_player_attacked)
 	_prompt_label.text = eq.interaction_prompt()
 	var scoped := eq.weapon != null and eq.weapon.is_scoped() and player.alive
 	if scoped != _scope.visible:
@@ -397,22 +446,18 @@ func _update_combat_hud(delta: float) -> void:
 	var hp := eq.health
 	if hp:
 		if hp.health < _last_health - 0.5:
-			_hurt = minf(_hurt + (_last_health - hp.health) / 40.0, 1.0)
+			_hurt = minf(_hurt + (_last_health - hp.health) / 60.0, 1.0)
 		_last_health = hp.health
 		_hurt = move_toward(_hurt, 0.0, delta * 0.8)
 		var low := clampf(1.0 - hp.ratio() / 0.5, 0.0, 1.0)
 		(_vignette.material as ShaderMaterial).set_shader_parameter("hurt", _hurt)
 		(_vignette.material as ShaderMaterial).set_shader_parameter("low", low)
-		var status: PackedStringArray = []
-		if hp.is_bleeding():
-			status.append("SANGRANDO — [H] vendar (%d)" % eq.inventory.bandages)
-		if eq.bandage_left > 0.0:
-			status.append("Vendando… %.1f s" % eq.bandage_left)
-		if hp.injury[HealthComponent.Zone.LEGS] > 0.3:
-			status.append("Pierna herida")
-		if hp.injury[HealthComponent.Zone.ARMS] > 0.3:
-			status.append("Brazo herido")
-		_status_label.text = "\n".join(status)
+		_vitals.health = hp.ratio()
+		_vitals.bleeding = hp.bleed_rate
+		_vitals.arms = hp.injury[HealthComponent.Zone.ARMS]
+		_vitals.legs = hp.injury[HealthComponent.Zone.LEGS]
+		_vitals.bandaging = (1.0 - eq.bandage_left / maxf(hp.bandage_time, 0.01)) if eq.bandage_left > 0.0 else 0.0
+		_status_label.text = ("Sin vendas" if hp.is_bleeding() and eq.inventory.bandages == 0 else "")
 	_crosshair.visible = not player.is_sprinting and not eq.is_aiming and player.alive
 	_red_dot.visible = eq.weapon != null and eq.weapon.shows_red_dot() and player.alive
 	_compass.visible = not scoped

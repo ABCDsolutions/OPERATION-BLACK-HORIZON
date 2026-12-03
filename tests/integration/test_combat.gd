@@ -218,7 +218,9 @@ func test_door_interaction() -> void:
 	player.intent.interact = true
 	await physics_frames(60)
 	assert_true(door.is_open)
-	assert_gt(absf(hinge.rotation_degrees.y), 90.0, "door swung open")
+	assert_gt(absf(door.get("angle")), 90.0, "door swung open")
+	var body := PhysicsServer3D.body_get_state(door.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM) as Transform3D
+	assert_gt(body.origin.distance_to(hinge.global_position + Vector3(0.5, 1.05, 0)), 0.5, "the collider swung with the mesh")
 	assert_eq(door.get_meta("material"), "wood")
 
 

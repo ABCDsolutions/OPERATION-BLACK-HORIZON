@@ -598,7 +598,7 @@ func _fire_at(aim_point: Vector3) -> void:
 		elif col and col.has_method("on_bullet_hit"):
 			h["source"] = self
 			col.on_bullet_hit(h)
-		ImpactEffects.spawn(get_parent(), h.position, h.normal, h.material)
+		ImpactEffects.spawn(get_parent(), h.position, h.normal, h.material, dir)
 	var end: Vector3 = hits[-1].position if not hits.is_empty() else origin + dir * minf(weapon_state.data.max_range, 400.0)
 	NoiseEvents.bullet(self, origin, end)
 	NoiseEvents.gunshot(self)
