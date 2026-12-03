@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1d45dhbay1d1"
-path.s3tc="res://.godot/imported/wood_albedo.png-df7cfe04033296b8dbf6ba00ea5a5c64.s3tc.ctex"
+uid="uid://cfv0026envm6p"
+path.s3tc="res://.godot/imported/concrete_albedo.jpg-b2aebc489a7c926b2d61ff607d1c7bc5.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/wood_albedo.png"
-dest_files=["res://.godot/imported/wood_albedo.png-df7cfe04033296b8dbf6ba00ea5a5c64.s3tc.ctex"]
+source_file="res://assets/textures/cc0/concrete_albedo.jpg"
+dest_files=["res://.godot/imported/concrete_albedo.jpg-b2aebc489a7c926b2d61ff607d1c7bc5.s3tc.ctex"]
 
 [params]
 
