@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckdiybwinrm0h"
-path.s3tc="res://.godot/imported/ground_albedo.png-34beca367367046683fbfeda1e18c74f.s3tc.ctex"
+uid="uid://cp5wnumteshr3"
+path.s3tc="res://.godot/imported/concrete_normal.jpg-5e737c08e5fdbf3349f6f9e57e850219.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/ground_albedo.png"
-dest_files=["res://.godot/imported/ground_albedo.png-34beca367367046683fbfeda1e18c74f.s3tc.ctex"]
+source_file="res://assets/textures/cc0/concrete_normal.jpg"
+dest_files=["res://.godot/imported/concrete_normal.jpg-5e737c08e5fdbf3349f6f9e57e850219.s3tc.ctex"]
 
 [params]
 
@@ -22,7 +22,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

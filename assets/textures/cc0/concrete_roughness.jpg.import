@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn5um5omkg2ha"
-path.s3tc="res://.godot/imported/plaster_albedo.png-9c0b0305daa4e174de804570a7a1b50b.s3tc.ctex"
+uid="uid://ddhnx8nvfxess"
+path.s3tc="res://.godot/imported/concrete_roughness.jpg-bc1cc69f1ddbf153120469cbeae49b1e.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/plaster_albedo.png"
-dest_files=["res://.godot/imported/plaster_albedo.png-9c0b0305daa4e174de804570a7a1b50b.s3tc.ctex"]
+source_file="res://assets/textures/cc0/concrete_roughness.jpg"
+dest_files=["res://.godot/imported/concrete_roughness.jpg-bc1cc69f1ddbf153120469cbeae49b1e.s3tc.ctex"]
 
 [params]
 

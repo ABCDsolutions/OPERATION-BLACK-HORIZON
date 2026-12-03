@@ -73,16 +73,24 @@ func _grid_mat(base: Color, line: Color) -> ShaderMaterial:
 	return m
 
 
-## PBR material from assets/textures/<tex>_albedo/_normal.png (M11),
-## projected in world space so boxes of any size keep the same texel
-## density. [param metres] is the size of one tile.
+## PBR material projected in world space so boxes of any size keep the same
+## texel density. [param metres] is the size of one tile. Uses the CC0 set in
+## assets/textures/cc0/<tex>_albedo/_normal/_roughness.jpg when there is one
+## (M11b), else the generated assets/textures/<tex>_albedo/_normal.png (M11).
 func _tex_mat(tex: String, metres: float, tint := Color.WHITE, roughness := 0.9) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = load("res://assets/textures/%s_albedo.png" % tex)
+	var cc0 := "res://assets/textures/cc0/%s_%s.jpg"
+	var own := "res://assets/textures/%s_%s.png"
+	var path := cc0 if ResourceLoader.exists(cc0 % [tex, "albedo"]) else own
+	m.albedo_texture = load(path % [tex, "albedo"])
 	m.albedo_color = tint
 	m.normal_enabled = true
-	m.normal_texture = load("res://assets/textures/%s_normal.png" % tex)
+	m.normal_texture = load(path % [tex, "normal"])
 	m.roughness = roughness
+	if path == cc0:
+		# Roughness map in the red channel; [param roughness] scales it.
+		m.roughness_texture = load(cc0 % [tex, "roughness"])
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = true
 	m.uv1_scale = Vector3.ONE / metres

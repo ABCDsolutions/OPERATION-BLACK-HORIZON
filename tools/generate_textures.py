@@ -16,6 +16,9 @@ from PIL import Image
 N = 512
 OUT = Path(__file__).resolve().parent.parent / "assets" / "textures"
 rng = np.random.default_rng(20261203)
+# Replaced by CC0 textures in assets/textures/cc0 (tools/prepare_cc0_assets.py,
+# M11b): still computed, so the random sequence does not change, but not saved.
+CC0 = {"ground", "plaster", "stone", "concrete", "wood", "bark"}
 
 
 def noise(scale, power=2.0):
@@ -67,6 +70,8 @@ def normal_map(h, strength):
 
 
 def save(name, albedo, height, strength):
+    if name in CC0:
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     a = np.clip(albedo * 255, 0, 255).astype(np.uint8)
     Image.fromarray(a, "RGB").save(OUT / f"{name}_albedo.png", optimize=True)

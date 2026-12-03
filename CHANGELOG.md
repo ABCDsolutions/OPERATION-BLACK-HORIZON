@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.12.1] — 2026-12-03
+### Cambiado
+- **Assets CC0 reales** (registrados en `docs/ASSET_LICENSES.md`):
+  - Texturas PBR 1K de ambientCG (color, normal, rugosidad) para suelo, enlucido, piedra, hormigón, madera y corteza
+    en `assets/textures/cc0/`; el valle las usa con mapa de rugosidad. Las hojas siguen siendo propias.
+  - Disparos grabados de The Free Firearm Sound Library (fusil, carabina, DMR y disparo lejano), pasos en tierra de
+    Fantozzi y ambientes (viento, pájaros, grillos, lluvia) de OpenGameArt. Recarga, cerrojo, impactos, puerta,
+    vendaje y radio siguen siendo sintetizados.
+- `tools/prepare_cc0_assets.py` rehace los recortes y niveles desde los originales descargados; los generadores
+  propios ya no sobrescriben los archivos CC0.
+- `test_textures_tile_seamlessly` comprueba también las texturas CC0 (incluida la rugosidad). 189 pruebas.
+
 ## [0.12.0-m12] — 2026-12-02
 ### Añadido
 - **Exportación Linux**: `export_presets.cfg` y `tools/export_linux.sh` (exporta y prueba el ejecutable en los dos mapas).
