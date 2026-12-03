@@ -14,6 +14,10 @@ import numpy as np
 SR = 44100
 OUT = Path(__file__).resolve().parent.parent / "assets" / "audio" / "sfx"
 rng = np.random.default_rng(20261202)
+# Replaced by CC0 recordings (tools/prepare_cc0_assets.py, M11b): still
+# synthesised, so the random sequence of the others does not change, but not saved.
+CC0 = {"shot_rifle", "shot_carbine", "shot_dmr", "shot_distant", "amb_wind", "amb_birds",
+       "amb_crickets", "amb_rain"} | {f"footstep_{i}" for i in range(4)}
 
 
 def t(dur):
@@ -46,6 +50,8 @@ def norm(x, peak=0.9):
 
 
 def save(name, x):
+    if name in CC0:
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     data = (np.clip(x, -1, 1) * 32767).astype(np.int16)
     with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
@@ -118,6 +124,8 @@ ASR = 22050  # ambience at half rate: it has no content above 10 kHz
 
 
 def save_rate(name, x, rate):
+    if name in CC0:
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     data = (np.clip(x, -1, 1) * 32767).astype(np.int16)
     with wave.open(str(OUT / f"{name}.wav"), "wb") as w:

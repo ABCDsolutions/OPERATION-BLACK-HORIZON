@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtfiwn0dxkygf"
-path.s3tc="res://.godot/imported/concrete_normal.png-208dd87f18aa35757d38f9dd5bc41b4b.s3tc.ctex"
+uid="uid://cokn7k8r8dcpr"
+path.s3tc="res://.godot/imported/stone_roughness.jpg-c9b4b0b0b29172cde7dd7b5330b111dc.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/concrete_normal.png"
-dest_files=["res://.godot/imported/concrete_normal.png-208dd87f18aa35757d38f9dd5bc41b4b.s3tc.ctex"]
+source_file="res://assets/textures/cc0/stone_roughness.jpg"
+dest_files=["res://.godot/imported/stone_roughness.jpg-c9b4b0b0b29172cde7dd7b5330b111dc.s3tc.ctex"]
 
 [params]
 
@@ -22,7 +22,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
