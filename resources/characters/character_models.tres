@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterModels" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/character_models.gd" id="1_cm"]
+[ext_resource type="PackedScene" path="res://assets/characters/soldier_horizon.glb" id="2_h"]
+[ext_resource type="PackedScene" path="res://assets/characters/soldier_dorrak.glb" id="3_d"]
+[ext_resource type="PackedScene" path="res://assets/characters/civilian.glb" id="4_c"]
+
+[resource]
+script = ExtResource("1_cm")
+horizon = ExtResource("2_h")
+dorrak = ExtResource("3_d")
+civilian = ExtResource("4_c")

@@ -9,10 +9,12 @@ extends Node
 ##   --duration=<seconds>     benchmark length (default 40)
 ##   --screenshot=<file.png>  save a frame after warm-up and quit
 ##   --view=x,y,z,yaw,pitch   place the player before the screenshot
+##   --frames=<n>             frames to wait before the screenshot (default 120)
 ##   --weapon=<id>            equip resources/weapons/<id>*.tres (screenshot)
 ##   --aim                    aim down sights (screenshot)
 ##   --ai-debug               show NPC debug labels (screenshot)
 ##   --mission=<id>           play resources/missions/<id>.tres (--seed=N to reproduce)
+##   --map=<name>             play scenes/maps/<name>.tscn without a mission (e.g. --map=slice)
 
 const PRESET_NAMES := {"low": 0, "medium": 1, "high": 2, "ultra": 3}
 const WARMUP_SEC := 3.0
@@ -45,13 +47,15 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 
 static func wants_direct_launch() -> bool:
 	var a := parse_args(OS.get_cmdline_user_args())
-	return a.has("range") or a.has("benchmark") or a.has("screenshot") or a.has("mission")
+	return a.has("range") or a.has("benchmark") or a.has("screenshot") or a.has("mission") or a.has("map")
 
 
 ## Loads the mission named by --mission (and --seed) and requests it.
 ## Returns the map to load, or "" if there is none.
 static func mission_from_args() -> String:
 	var a := parse_args(OS.get_cmdline_user_args())
+	if a.has("map"):
+		return "res://scenes/maps/%s.tscn" % a["map"]
 	if not a.has("mission"):
 		return ""
 	var m := load("res://resources/missions/%s.tres" % a["mission"]) as MissionData
@@ -195,7 +199,7 @@ func _take_screenshot(path: String) -> void:
 					player.equipment.give_weapon(load("res://resources/weapons/" + f), 4)
 		player.intent.aim = _args.has("aim")
 	NpcAgent.debug_visible = _args.has("ai-debug")
-	for i in 120:
+	for i in int(_args.get("frames", "120")):
 		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
 	var err := img.save_png(path)

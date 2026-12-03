@@ -3,8 +3,10 @@
 > Documento para retomar el desarrollo **sin historial de conversación**. Actualizar al cerrar cada sesión de trabajo.
 
 - **Última actualización**: 2026-12-03
-- **Versión**: 0.12.1 (assets CC0 reales sobre M12)
-- **Hito actual**: M12 (exportación Linux y optimización) en código y pruebas automáticas · **M0–M12 hechos en código; siguiente: pruebas manuales y benchmark en la GTX 1650**
+- **Versión**: 0.13.0-overhaul (reconstrucción visual: zona de prueba)
+- **Hito actual**: **Reconstrucción visual** (rama `overhaul/visual-quality`). El usuario revocó la aceptación visual de
+  M11/M12 y suspendió las funciones nuevas. Hecha la zona de prueba de 60×60 m (`--map=slice`);
+  **siguiente: aprobación visual del usuario** y benchmark en la GTX 1650. No extender a otros mapas antes.
 - **Motor**: Godot 4.5.1-stable (estándar). Renderer Forward+ (provisional, ADR-0002). Física Jolt.
 - **Repositorio**: el repo es el proyecto Godot (sin subcarpeta `BlackHorizon/`).
 
@@ -39,6 +41,22 @@
 | Distancias por preset, vegetación por celdas, interpolación opcional | 2 pruebas (ajustes y mapa real) |
 | Suite completa | `tools/run_tests.sh` → **189 passed, 0 failed**, log sin `SCRIPT ERROR`/`ERROR:` |
 
+## Reconstrucción visual (0.13.0-overhaul)
+| Pieza | Estado y verificación |
+|---|---|
+| Auditoría | `docs/VISUAL_AUDIT.md` |
+| Zona de prueba `scenes/maps/slice.tscn` (`tools/generate_slice.gd`) | Terreno Terrain3D con valle, calle de tierra, cunetas; 2 casas con interior, pozo, muros, props, árboles, rocas, hierba. Capturas revisadas (render por software) |
+| Personajes con esqueleto (aliado Horizon, centinela Dorrak, civil) | Andan y miran con `AnimationTree`; capturas. Suite de IA sin cambios de comportamiento |
+| Brazos y arma en primera persona | Reposo y recarga horneados por arma, punto rojo en el HUD al apuntar; capturas cadera/apuntado |
+| Luz | HDRI + AgX + sol neutro; `WorldConditions` escala lo que define el mapa |
+| HUD | Paneles con fondo; capturas |
+| Rendimiento | **Sin medir** en la GTX 1650 (`MAP=slice tools/benchmark.sh`) |
+| Aspecto | **Pendiente de aprobación del usuario** (TEST_PLAN §14b) |
+
+Limitaciones conocidas de la zona: la manga del antebrazo izquierdo asoma abajo a la izquierda en cadera; la hierba
+alta es escasa vista de cerca; Terrain3D sólo con binarios Linux; mapas antiguos (campo de pruebas, valle) siguen con
+el arte anterior salvo personajes, arma con brazos, HUD y luz, que son compartidos.
+
 ## Qué NO está verificado (pendiente en la máquina objetivo)
 1. Rendimiento real en GTX 1650 → `tools/benchmark.sh` (decide ADR-0002).
 2. Sensaciones de control con ratón/teclado reales (inercia, sensibilidad, balanceo) → TEST_PLAN.md §3.
@@ -62,7 +80,8 @@
 1. Leer `CLAUDE.md`, `AGENTS.md`, este archivo y `docs/TASKS.md` (secciones "Pendiente").
 2. Instalar Godot 4.5.1 si no está (`godot --version`). En la nube sin GPU: también `xvfb-run` para capturas.
 3. `godot --headless --path . --import` y `tools/run_tests.sh` → debe dar 189/189.
-4. Todos los hitos M0–M12 están en código. Lo siguiente lo deciden las pruebas manuales (TEST_PLAN §3–§14) y el benchmark en la GTX 1650.
+4. Todos los hitos M0–M12 están en código. En curso la reconstrucción visual: esperar la aprobación del usuario de la
+   zona de prueba (`godot --path . -- --map=slice`) antes de extender el arte nuevo (ver CLAUDE.md, ADR-0022/0023).
 5. Exportar: plantillas 4.5.1 en `~/.local/share/godot/export_templates/4.5.1.stable/` y `tools/export_linux.sh`.
 
 ## Puntos de extensión ya preparados

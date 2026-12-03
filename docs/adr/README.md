@@ -23,5 +23,7 @@
 | [0019](0019-arte-y-audio-propios.md) | Texturas y audio propios generados, materiales triplanares, audio espacial con buses y oclusión | Aceptado |
 | [0020](0020-exportacion-y-rendimiento.md) | Exportación Linux con prueba de humo, distancias de vista/vegetación por preset, vegetación por celdas, interpolación opcional | Aceptado |
 | [0021](0021-assets-cc0-externos.md) | Texturas ambientCG y grabaciones CC0 (disparos, pasos, ambientes) con registro y script reproducible | Aceptado |
+| [0022](0022-terreno-terrain3d.md) | Terreno con Terrain3D 1.1 parcheado (geoclipmaps, mezcla, instanciador, navegación) | Aceptado |
+| [0023](0023-pipeline-de-arte-y-modelos.md) | Pipeline de arte con Blender por línea de comandos, NPC con esqueleto separados de la IA, arma con brazos | Aceptado |
 
 Plantilla: Contexto → Decisión → Consecuencias. Un ADR aceptado no se reescribe: se sustituye con uno nuevo.
