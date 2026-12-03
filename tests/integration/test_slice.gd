@@ -38,4 +38,31 @@ func test_houses_enterable_through_door() -> void:
 			info += " touching " + str((player.get_slide_collision(i).get_collider() as Node).name)
 		assert_lt(closest, 1.0, "walked to the middle of the house; " + info)
 		scene.queue_free()
-		await tree.process_frame
+		await physics_frames(5)
+
+
+## Shooting a breakable prop removes it and leaves physical fragments; impacts leave marks.
+func test_props_break_and_impacts_leave_marks() -> void:
+	var scene := await _load_slice()
+	var crates := scene.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n is Breakable)
+	assert_gt(crates.size(), 5, "the zone has breakable props")
+	var b := crates[0] as Breakable
+	var model := b.get_node(b.model) as Node3D
+	var at := b.global_position + Vector3.UP * 0.3
+	for i in 6:
+		b.on_bullet_hit({"damage": 50.0, "position": at})
+		if b.is_broken:
+			break
+	assert_true(b.is_broken, "broke after enough damage")
+	await physics_frames(2)
+	assert_false(is_instance_valid(model), "the intact model is gone")
+	assert_false(is_instance_valid(b), "its collider is gone")
+	var debris := scene.find_child("Debris", true, false)
+	assert_true(debris != null and debris.get_child_count() > 0, "fragments were spawned")
+	ImpactEffects.spawn(scene, Vector3(12.0, 1.5, 0.0), Vector3.LEFT, "concrete", Vector3.RIGHT)
+	ImpactEffects.spawn(scene, Vector3(10.0, 1.2, 0.0), Vector3.LEFT, "flesh", Vector3.RIGHT)
+	await physics_frames(2)
+	assert_gt(scene.get_node("ImpactMarks").get_child_count(), 0, "bullet hole decal")
+	assert_true(scene.has_node("BloodMarks"), "blood decals")
+	scene.queue_free()
+	await physics_frames(5)

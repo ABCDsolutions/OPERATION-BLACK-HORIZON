@@ -4,6 +4,8 @@ extends Node
 ## inventory and load, health effects, bandaging and interaction.
 ## Driven by PlayerController.physics_step after locomotion each frame.
 
+## A bullet hit a body part (for the HUD hit marker); [param lethal] if it killed.
+signal hit_confirmed(lethal: bool)
 signal message(text: String)
 ## Gunfire noise for AI hearing (M4). Loudness 0..1.
 signal gunshot(world_position: Vector3, loudness: float)
@@ -203,11 +205,14 @@ func _fire_one() -> void:
 	for h: Dictionary in hits:
 		var col: Object = h.collider
 		if col is HitZone:
-			(col as HitZone).apply_hit(h.damage, h.position, dir, _player)
+			var hz := col as HitZone
+			var was_dead := hz.health != null and hz.health.is_dead
+			hz.apply_hit(h.damage, h.position, dir, _player)
+			hit_confirmed.emit(hz.health != null and hz.health.is_dead and not was_dead)
 		elif col and col.has_method("on_bullet_hit"):
 			h["source"] = _player
 			col.on_bullet_hit(h)
-		ImpactEffects.spawn(scene, h.position, h.normal, h.material)
+		ImpactEffects.spawn(scene, h.position, h.normal, h.material, dir)
 
 	# Recoil: kick the view; part of the vertical kick recovers afterwards.
 	var stance_mult := 1.0

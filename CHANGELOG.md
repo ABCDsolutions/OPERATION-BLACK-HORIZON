@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## Cambios locales pendientes de versión
 
+- **Sangre y heridas**: cada impacto en un cuerpo lanza niebla y salpicadura, mancha la pared de detrás y gotea en el
+  suelo; la herida queda pegada al hueso alcanzado y el caído deja un charco que crece. Texturas propias
+  (`tools/generate_fx_textures.py`). ADR-0024.
+- **Impactos**: agujeros con relieve, polvo, esquirlas y chispas según el material.
+- **Objetos rompibles** en la zona de prueba (29: cajas, cántaros, cubos, cestas, sillas, latas…): se rompen a tiros en
+  fragmentos con su propio material, con polvo y sonido.
+- **HUD gráfico** en vez de texto: silueta de postura, muñeco con el daño por zonas, salud en segmentos, aguante, gota de
+  sangrado, munición en muescas con cargadores y modo de fuego, marcador de impacto (rojo si mata), arcos de dirección
+  del daño y viñeta de sangre. `tools/capture_fx.gd` hace capturas de referencia de todo ello. 191 pruebas.
 - **Puertas**: al abrirlas el colisionador se quedaba cerrado (sólo giraba la malla) y la puerta se abría hacia quien la usaba. Ahora la puerta gira su propio transform alrededor de la bisagra y se aleja del jugador; nueva prueba que entra en las dos casas de la zona de prueba. 190 pruebas.
 - Ajustados los bajos de la ropa, los puños y el volumen de la mochila Horizon. La pose agachada conserva el fusil en las manos.
 - Cada tiro muestra un fogonazo en el cañón y un impulso de retroceso en primera y tercera persona.

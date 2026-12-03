@@ -36,12 +36,15 @@ func setup(npc: NpcAgent, scene: PackedScene, weapon_id: String) -> void:
 	for n in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		var nm := String(mi.name)
+		mi.layers = ImpactEffects.CHARACTER_LAYER  # wound decals touch only characters
 		if nm.begins_with("Weapon_") or nm.begins_with("Magazine_"):
 			mi.visible = armed and nm.ends_with("_" + weapon_id)
 		if armed and nm == "Weapon_" + weapon_id:
 			_flash = Flash.new()
 			_flash.position = Vector3(0, 0.053, mi.get_aabb().end.z + 0.025)
 			mi.add_child(_flash)
+	if npc.health:
+		npc.health.attacked.connect(_on_attacked)
 	if armed and _skeleton:
 		_recoil = ShotRecoil.new()
 		_skeleton.add_child(_recoil)
@@ -193,8 +196,21 @@ func play_hit() -> void:
 		tree.set("parameters/hit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
+func _on_attacked(_source: Node, hit_position: Vector3, direction: Vector3) -> void:
+	ImpactEffects.wound(_skeleton, hit_position, direction)
+
+
 func _on_died(_npc: NpcAgent) -> void:
 	if _recoil:
 		_recoil.active = false
 	if tree:
 		tree.set("parameters/life/transition_request", "dead")
+	# Blood pools under the body once it has fallen. A tween (not a timer) so it dies with the node.
+	create_tween().tween_callback(_pool_blood).set_delay(1.2)
+
+
+func _pool_blood() -> void:
+	if is_inside_tree() and _skeleton:
+		var hips := _skeleton.find_bone("pelvis")
+		var at := _skeleton.global_transform * _skeleton.get_bone_global_pose(hips).origin if hips >= 0 else global_position
+		ImpactEffects.blood_pool(agent.get_parent(), at)

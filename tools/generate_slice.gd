@@ -359,6 +359,17 @@ func _houses() -> void:
 	house("HouseE2", Vector3(16, 0, 0), 180.0, "house_b", false)
 
 
+## Props that break when shot: asset -> [kind, hit points] (see scripts/world/breakable.gd).
+const BREAKABLE := {
+	"wooden_crate_01": ["wood", 60.0], "wooden_crate_02": ["wood", 60.0], "old_military_crate": ["wood", 90.0],
+	"ceramic_vase_01": ["ceramic", 1.0], "planter_pot_clay": ["ceramic", 1.0], "jug_01": ["ceramic", 1.0],
+	"wooden_bucket_02": ["wood", 25.0], "wicker_basket_01": ["wood", 15.0], "cardboard_box_01": ["cardboard", 10.0],
+	"plastic_crate_01": ["plastic", 30.0], "plastic_monobloc_chair_01": ["plastic", 35.0],
+	"painted_wooden_chair_01": ["wood", 45.0], "painted_wooden_stool": ["wood", 35.0],
+	"russian_food_cans_01": ["metal_light", 1.0], "medical_box": ["plastic", 15.0],
+}
+
+
 ## Static model with an optional box collider fitted to its bounds.
 func place(path: String, pos: Vector3, yaw := 0.0, collide := true, parent: Node3D = null, on_ground := true, scale := 1.0) -> Node3D:
 	var holder := parent if parent else get_node_or_null_root("Props")
@@ -373,6 +384,9 @@ func place(path: String, pos: Vector3, yaw := 0.0, collide := true, parent: Node
 	inst.scale = Vector3.ONE * scale
 	holder.add_child(inst)
 	inst.owner = scene_root
+	var asset := path.get_file().get_basename().trim_suffix("_1k").trim_suffix("_2k")
+	if BREAKABLE.has(asset):
+		collide = true  # breakables need a body to be shot
 	if collide:
 		var aabb := _bounds_of(inst)
 		var body := StaticBody3D.new()
@@ -385,7 +399,13 @@ func place(path: String, pos: Vector3, yaw := 0.0, collide := true, parent: Node
 		cs.shape = shape
 		cs.position = aabb.get_center()
 		body.add_child(cs)
+		if BREAKABLE.has(asset):
+			body.set_script(load("res://scripts/world/breakable.gd"))
+			body.set("kind", BREAKABLE[asset][0])
+			body.set("hit_points", BREAKABLE[asset][1])
 		_own(body, holder)
+		if BREAKABLE.has(asset):
+			body.set("model", body.get_path_to(inst))
 		var m := BoxMesh.new()
 		m.size = aabb.size
 		nav_sources.append([cs, m])
