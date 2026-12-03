@@ -88,7 +88,7 @@ static func make_decal(texture: Texture2D, size: Vector2, depth: float, normal: 
 
 
 static func _hole(holder: Node3D, position: Vector3, normal: Vector3, tint: Color, soft_ground: bool) -> void:
-	var s := randf_range(0.11, 0.15) * (1.5 if soft_ground else 1.0)
+	var s := randf_range(0.15, 0.2) * (1.4 if soft_ground else 1.0)
 	var d := make_decal(HOLE, Vector2(s, s), 0.3, normal, tint)
 	if not soft_ground:
 		d.texture_normal = HOLE_NORMAL
@@ -214,7 +214,7 @@ static func blood_pool(parent: Node, position: Vector3) -> void:
 	if not hit:
 		return
 	var holder := _holder(parent, "BloodMarks")
-	var d := make_decal(POOL, Vector2(0.2, 0.2), 0.3, hit.normal)
+	var d := make_decal(POOL, Vector2(0.2, 0.2), 0.3, hit.normal, Color(0.72, 0.58, 0.56))
 	holder.add_child(d)
 	d.global_position = hit.position
 	var final_size := randf_range(1.5, 2.0)

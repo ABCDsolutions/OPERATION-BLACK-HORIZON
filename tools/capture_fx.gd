@@ -34,7 +34,7 @@ func _run() -> void:
 	var eye := _player.camera.global_position
 	# Wall, shutters and barrels, then the props under the awning.
 	for t in [Vector3(12.0, 1.6, -1.2), Vector3(12.0, 1.9, -0.9), Vector3(12.0, 1.3, 1.3), Vector3(10.5, 0.6, -2.1),
-			Vector3(11.4, 0.25, -3.8), Vector3(10.9, 0.5, 0.8), Vector3(10.9, 0.45, 0.8), Vector3(12.2, 0.5, 3.5),
+			Vector3(11.4, 0.25, -3.8), Vector3(12.2, 0.5, 3.5),
 			Vector3(5.2, 0.15, -2.0)]:
 		_shoot(eye, t)
 		await _frames(2)
