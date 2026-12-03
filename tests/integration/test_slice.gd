@@ -20,6 +20,14 @@ func test_alone_against_the_militia() -> void:
 	var hostile := agents.filter(func(n: Node) -> bool: return (n as NpcAgent).identity.faction == Factions.Id.DORRAK)
 	assert_gt(hostile.size(), 6, "at least seven enemies")
 	assert_eq(agents.size(), hostile.size(), "no squad mates or civilians")
+	# The start is out of every enemy's line of sight (behind the wall, standing).
+	var player := scene.get_node("Player") as PlayerController
+	var eye := player.camera.global_position
+	var space := player.get_world_3d().direct_space_state
+	for n: NpcAgent in hostile:
+		var q := PhysicsRayQueryParameters3D.create(n.global_position + Vector3.UP * 1.6, eye, 1)
+		assert_true(not space.intersect_ray(q).is_empty(), "%s cannot see the start" % n.name)
+	assert_gt(eye.distance_to((hostile[0] as Node3D).global_position), 40.0, "the start is well away from the militia")
 	scene.queue_free()
 	await physics_frames(5)
 

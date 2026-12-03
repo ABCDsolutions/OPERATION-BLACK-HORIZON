@@ -754,8 +754,18 @@ func _people() -> void:
 func _player() -> void:
 	var spawn := Marker3D.new()
 	spawn.name = "PlayerSpawn"
-	spawn.position = Vector3(1.5, 0.05, 30)
+	# The player starts alone, ~60 m south of the militia, behind a tall L of dry-stone wall that
+	# hides them from the whole street (the lookout included); peek over the low end or round the side.
+	spawn.position = Vector3(1.5, 0.05, 52)
 	_own(spawn)
+	var cover := get_node_or_null_root("StartCover")
+	var front := place(M + "buildings/stone_wall.gltf", Vector3(1.5, 0, 49.5), 0.0, true, cover)
+	front.scale = Vector3(1.6, 1.85, 1.2)
+	_fix_collision(front, cover)
+	var side := place(M + "buildings/stone_wall.gltf", Vector3(-1.9, 0, 51.5), 90.0, true, cover)
+	side.scale = Vector3(1.0, 1.85, 1.2)
+	_fix_collision(side, cover)
+	place(M + "buildings/stone_wall.gltf", Vector3(6.6, 0, 49.8), -8.0, true, cover)
 	var player: Node3D = load("res://scenes/player/player.tscn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 	player.name = "Player"
 	player.position = spawn.position

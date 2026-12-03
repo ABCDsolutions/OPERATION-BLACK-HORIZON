@@ -5,7 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ## Cambios locales pendientes de versión
 
 - **Zona de prueba como combate**: 8 milicianos Dorrak (patrullas, guardias dentro de las casas y un tirador) y el
-  jugador solo, sin escuadra ni civil.
+  jugador solo, sin escuadra ni civil. El jugador empieza a ~60 m al sur, tras un muro de piedra en L que lo oculta
+  de toda la calle (prueba de línea de visión).
 - **Física de props** (ADR-0025): los props sueltos (barriles, bidones, cubos de basura, neumáticos…) se mueven al dispararles;
   lo que estaba encima de algo que se rompe cae en vez de quedarse flotando. Más de 30 props se rompen (también mesas,
   bancos, estanterías, cajones, escalera, caja de herramientas, máscara de gas, munición). Los fragmentos se
