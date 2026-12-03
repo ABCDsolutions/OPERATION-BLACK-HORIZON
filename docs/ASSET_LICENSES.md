@@ -10,6 +10,7 @@ Registrar **cada** recurso externo antes del commit. Recursos propios también s
 | `default_bus_layout.tres` | Buses de audio (reverberación) | Propio | Proyecto OBH | Misma que el proyecto | — | SFX, Interior, Ambient (M11) |
 | `resources/weapons/*.tres` | Datos de armas | Propio | Proyecto OBH | Misma que el proyecto | — | Armas y calibres (K5, K7) ficticios |
 | `assets/effects/muzzle_flash.svg` | Fogonazo | Propio | Proyecto OBH | Misma que el proyecto | — | Destello compartido por armas de jugador y NPC |
+| `assets/textures/weapons/*.png` | Texturas de armas (metal, polímero, goma: color, rugosidad, normal; repetibles) | Propio, generado por `tools/generate_weapon_textures.py` (semilla fija) | Proyecto OBH | Misma que el proyecto | — | Se proyectan en triplanar sobre los modelos de armas |
 | `assets/effects/*.png` | Texturas de efectos: salpicaduras y charco de sangre, herida, agujero de bala (+ normal), polvo, gota, chispa y esquirla | Propio, generado por `tools/generate_fx_textures.py` (semilla fija) | Proyecto OBH | Misma que el proyecto | — | Calcomanías e impactos de la zona de prueba visual |
 | `icon.svg` | Icono | Propio | Proyecto OBH | Misma que el proyecto | — | Provisional |
 | Geometría de `scenes/maps/test_range.tscn` y `scenes/maps/valley.tscn` | Mallas primitivas | Generada por `tools/generate_test_range.gd` y `tools/generate_valley.gd` | Proyecto OBH | Misma que el proyecto | — | BoxMesh/PrismMesh/Cylinder/Sphere de Godot |

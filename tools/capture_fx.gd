@@ -27,7 +27,11 @@ func _run() -> void:
 	# Stand in the street, looking at the militia shop (HouseE2) and its stockpile.
 	_player.global_position = Vector3(3.5, 0.05, 5.0)
 	_face(Vector3(12.0, 1.0, -0.5))
-	var sentry := _scene.get_node("People/Sentry") as NpcAgent
+	# Only the shop guard stays: the rest of the militia would join the fight.
+	var sentry := _scene.get_node("People/ShopGuard") as NpcAgent
+	for n in _scene.get_node("People").get_children():
+		if n != sentry:
+			n.queue_free()
 	sentry.global_position = Vector3(9.2, 0.0, 1.6)
 	sentry.set_physics_process(false)
 	await _frames(30)

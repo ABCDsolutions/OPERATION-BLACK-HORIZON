@@ -5,6 +5,7 @@ extends Node3D
 ## weapon state, death); the AI never depends on it, so models can change
 ## without touching the AI. Hit zones stay on HumanoidBody (gameplay).
 
+const WeaponMaterials := preload("res://scripts/combat/weapon_materials.gd")
 const UPPER_BODY := ["spine_01", "spine_02", "spine_03", "neck_01", "Head", "clavicle_l", "clavicle_r",
 	"upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "weapon", "magazine"]
 const AIM_BEHAVIORS := ["Atacar"]
@@ -33,6 +34,8 @@ func setup(npc: NpcAgent, scene: PackedScene, weapon_id: String) -> void:
 	model.rotation.y = PI  # the art pipeline exports characters facing +Z
 	add_child(model)
 	_skeleton = model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if armed:
+		WeaponMaterials.apply(model)
 	for n in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		var nm := String(mi.name)

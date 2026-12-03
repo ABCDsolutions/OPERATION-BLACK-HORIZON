@@ -4,6 +4,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## Cambios locales pendientes de versión
 
+- **Zona de prueba como combate**: 8 milicianos Dorrak (patrullas, guardias dentro de las casas y un tirador) y el
+  jugador solo, sin escuadra ni civil.
+- **Física de props** (ADR-0025): los props sueltos (barriles, bidones, cubos de basura, neumáticos…) se mueven al dispararles;
+  lo que estaba encima de algo que se rompe cae en vez de quedarse flotando. Más de 30 props se rompen (también mesas,
+  bancos, estanterías, cajones, escalera, caja de herramientas, máscara de gas, munición). Los fragmentos se
+  desploman donde estaba el objeto en vez de salir volando.
+- **Sangre legible a distancia**: nube roja hacia el tirador, gotas más grandes y heridas el doble de grandes.
+- **Recarga visible**: el arma sube y se inclina para que se vean las manos cambiando el cargador.
+- **Arma con materiales**: metal con arañazos, polímero punteado y goma (texturas propias,
+  `tools/generate_weapon_textures.py`), proyectadas en triplanar porque los modelos no tienen UV. También en los NPC.
+- **Personajes**: el pantalón va metido en la bota; ya no quedan huecos en los tobillos.
+- El HUD no anuncia la escuadra cuando vas solo. 193 pruebas.
 - **Sangre y heridas**: cada impacto en un cuerpo lanza niebla y salpicadura, mancha la pared de detrás y gotea en el
   suelo; la herida queda pegada al hueso alcanzado y el caído deja un charco que crece. Texturas propias
   (`tools/generate_fx_textures.py`). ADR-0024.

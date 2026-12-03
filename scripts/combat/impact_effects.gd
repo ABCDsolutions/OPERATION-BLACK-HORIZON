@@ -170,10 +170,12 @@ static func _burst(parent: Node, position: Vector3, normal: Vector3, look: Array
 
 static func _blood_hit(parent: Node, position: Vector3, normal: Vector3, direction: Vector3) -> void:
 	var dir := direction.normalized() if direction.length() > 0.01 else -normal
-	# Exit mist along the bullet and a smaller back-spray towards the shooter.
-	emit(parent, position, dir, DROPLET, Color(0.42, 0.02, 0.02, 0.95), 22, Vector2(0.012, 0.03), Vector2(1.5, 4.5), 22.0, 9.8, 0.6)
-	emit(parent, position, dir, PUFF, Color(0.45, 0.03, 0.03, 0.55), 5, Vector2(0.1, 0.22), Vector2(0.6, 1.5), 25.0, 0.5, 0.55)
-	emit(parent, position, -dir, DROPLET, Color(0.4, 0.02, 0.02, 0.9), 8, Vector2(0.01, 0.022), Vector2(0.8, 2.0), 35.0, 9.8, 0.45)
+	# Exit spray along the bullet, and a puff back towards the shooter: the part the shooter sees,
+	# sized to read at combat distance (20–40 m), not just up close.
+	emit(parent, position, dir, DROPLET, Color(0.5, 0.03, 0.02, 0.95), 34, Vector2(0.03, 0.07), Vector2(1.8, 5.0), 24.0, 9.8, 0.7)
+	emit(parent, position, dir, PUFF, Color(0.55, 0.04, 0.03, 0.75), 7, Vector2(0.25, 0.55), Vector2(0.8, 2.0), 25.0, 0.4, 0.7)
+	emit(parent, position, -dir, PUFF, Color(0.6, 0.05, 0.04, 0.85), 6, Vector2(0.22, 0.5), Vector2(0.4, 1.2), 40.0, 0.3, 0.6)
+	emit(parent, position, -dir, DROPLET, Color(0.5, 0.03, 0.02, 0.95), 14, Vector2(0.025, 0.055), Vector2(1.0, 2.6), 40.0, 9.8, 0.55)
 	var world := (parent as Node3D).get_world_3d() if parent is Node3D else null
 	if world == null:
 		return
@@ -246,12 +248,12 @@ static func wound(skeleton: Skeleton3D, position: Vector3, direction: Vector3) -
 	if att.get_child_count() >= 4:
 		att.get_child(0).queue_free()
 	var normal := -direction.normalized() if direction.length() > 0.01 else Vector3.UP
-	var d := make_decal(WOUND, Vector2(0.09, 0.09) * randf_range(0.8, 1.2), 0.25, normal)
+	var d := make_decal(WOUND, Vector2(0.14, 0.14) * randf_range(0.85, 1.2), 0.25, normal)
 	d.cull_mask = CHARACTER_LAYER
 	att.add_child(d)
 	d.global_position = position
 	# A smear running down from the wound.
-	var smear := make_decal(SPLATS[randi() % SPLATS.size()], Vector2(0.16, 0.16), 0.25, normal, Color(1, 1, 1, 0.85))
+	var smear := make_decal(SPLATS[randi() % SPLATS.size()], Vector2(0.3, 0.3), 0.25, normal, Color(1, 1, 1, 0.9))
 	smear.cull_mask = CHARACTER_LAYER
 	att.add_child(smear)
 	smear.global_position = position + Vector3.DOWN * 0.05
