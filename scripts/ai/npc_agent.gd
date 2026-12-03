@@ -25,6 +25,7 @@ const RADIO_RANGE := 45.0
 ## middle of a dependency cycle and arrive without its script.
 const DEFAULT_MOVEMENT_PATH := "res://resources/player/default_movement.tres"
 const DEFAULT_PERCEPTION := preload("res://resources/ai/default_perception.tres")
+const CHARACTER_MODELS_PATH := "res://resources/characters/character_models.tres"
 
 ## Toggled with F4: shows name, behavior, scores and emotions above NPCs.
 static var debug_visible := false
@@ -43,6 +44,8 @@ var vision: VisionSensor
 var squad: Squad
 var health: HealthComponent
 var body: HumanoidBody
+## Rigged model + animation (presentation only; may be null).
+var visual: NpcVisual
 var memory := NpcMemory.new()
 var emotion := EmotionalState.new()
 var brain := UtilityBrain.new()
@@ -110,6 +113,13 @@ func _ready() -> void:
 	body.build(health, Factions.COLORS.get(identity.faction, Color.GRAY), ZONE_LAYER, not is_civilian())
 
 	var wd := identity.weapon if identity.weapon else load("res://resources/weapons/ar_k7_kestrel.tres") as WeaponData
+	var models := load(CHARACTER_MODELS_PATH) as CharacterModels
+	var scene := models.for_faction(identity.faction) if models else null
+	if scene:
+		visual = NpcVisual.new()
+		add_child(visual)
+		visual.setup(self, scene, "" if is_civilian() else wd.id)
+		body.set_meshes_visible(false)
 	weapon_state = WeaponState.new(wd)
 	var auto := wd.fire_modes.find(WeaponData.FireMode.AUTO)
 	if auto >= 0:
@@ -401,6 +411,10 @@ func look_at_point(p: Vector3) -> void:
 	_look_target = p
 
 
+func crouched_amount() -> float:
+	return _crouch_amount
+
+
 func set_crouched(value: bool) -> void:
 	crouched = value
 
@@ -622,6 +636,8 @@ func _on_attacked(source: Node, hit_position: Vector3, direction: Vector3) -> vo
 
 func _on_damaged(amount: float, _zone: int) -> void:
 	emotion.on_damaged(amount, identity)
+	if visual:
+		visual.play_hit()
 	if squad and not health.is_dead:
 		squad.say(self, "¡Me han dado!")
 

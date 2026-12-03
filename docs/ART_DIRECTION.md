@@ -31,10 +31,26 @@ ocre, gris piedra, verde seco), con acentos de color sólo para información (ob
 - Audio: ambientes en bucle, disparo lejano, radio; buses con reverberación exterior e interior y oclusión por muros.
 - Las librerías CC0 externas no son accesibles desde el entorno en la nube (red bloqueada).
 
+## 3c. Reconstrucción visual (overhaul, 2026-12-03)
+Tras la auditoría (`docs/VISUAL_AUDIT.md`) se rehace la presentación en una **zona de prueba de 60×60 m**
+(`scenes/maps/slice.tscn`, `godot --path . -- --map=slice`) antes de tocar el resto de mapas:
+- **Primitivas sólo como colisión o depuración.** Todo lo visible es glTF PBR (Poly Haven CC0, Quaternius CC0) o
+  modelado por script en `tools/art/` con texturas Poly Haven.
+- **Terreno** Terrain3D con valle, cunetas, camino en tierra y mezcla de 6 texturas (ADR-0022); hierba, arbustos y
+  piedras dispersos con el instanciador.
+- **Luz de día neutra**: cielo HDRI (Kloofendal, Poly Haven) con el sol recortado, sol 2,2 de energía casi blanco,
+  tonemapping AgX, niebla ligera con perspectiva aérea. `WorldConditions` escala esos valores base por hora y clima.
+- **Arquitectura**: dos casas (tejado a dos aguas de teja / azotea con pretil y toldo de chapa), marcos, alféizares,
+  contraventanas, zócalo, interiores con mobiliario; pozo y muros de piedra seca.
+- **Personajes** Quaternius con esqueleto, uniforme por facción y `AnimationTree` (ADR-0023); **brazos en primera
+  persona** con reposo y recarga horneados por arma.
+- **HUD**: paneles oscuros con borde de acento, texto 19–22 px con contorno, brújula neutra.
+- Pendiente de aprobación visual del usuario antes de extender al valle y al campo de pruebas.
+
 ## 4. Fuentes de assets permitidas
 Poly Haven (CC0), ambientCG (CC0), Kenney (CC0), OpenGameArt (filtrar CC0/CC-BY/CC-BY-SA, revisar cada asset),
 Godot Asset Library (MIT u otras compatibles), Sketchfab (sólo CC0/CC-BY, comprobar que no sean ripeos de juegos).
-Cada asset se registra en `docs/ASSET_LICENSES.md` antes del commit. Prohibido: assets extraídos de juegos comerciales,
+Licencias admitidas: CC0 y CC-BY (con créditos). Cada asset se registra en `docs/ASSET_LICENSES.md` antes del commit. Prohibido: assets extraídos de juegos comerciales,
 marcas reales, uniformes/insignias reales identificables.
 
 ## 5. Presupuestos (GTX 1650, 1080p, 60 FPS)

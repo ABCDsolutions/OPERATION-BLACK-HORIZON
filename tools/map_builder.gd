@@ -10,6 +10,12 @@ var scene_root: Node3D
 var mats := {}
 ## [CollisionShape3D, Mesh] pairs whose faces feed the navmesh bake.
 var nav_sources: Array = []
+## Extra world-space triangles for the navmesh bake (e.g. Terrain3D geometry).
+var nav_faces: Array[PackedVector3Array] = []
+## When false, walls with openings only get colliders (a detailed model is the visual).
+var visual_walls := true
+## Limits the navmesh bake when it has a size (large terrains).
+var nav_bounds := AABB()
 
 
 ## Packs [member scene_root] into [param out] and frees it.
@@ -264,16 +270,16 @@ func _wall_with_opening(g: Node3D, name: String, at: Vector3, length: float, hei
 	holder.rotation_degrees = rot
 	_own(holder, g)
 	if open_w <= 0.0:
-		box("Solid", Vector3(length, height, thick), Vector3(0, height * 0.5, 0), "wall", holder)
+		box("Solid", Vector3(length, height, thick), Vector3(0, height * 0.5, 0), "wall", holder, Vector3.ZERO, true, visual_walls)
 		return
 	var side := (length - open_w) * 0.5
-	box("Left", Vector3(side, height, thick), Vector3(-(open_w + side) * 0.5, height * 0.5, 0), "wall", holder)
-	box("Right", Vector3(side, height, thick), Vector3((open_w + side) * 0.5, height * 0.5, 0), "wall", holder)
+	box("Left", Vector3(side, height, thick), Vector3(-(open_w + side) * 0.5, height * 0.5, 0), "wall", holder, Vector3.ZERO, true, visual_walls)
+	box("Right", Vector3(side, height, thick), Vector3((open_w + side) * 0.5, height * 0.5, 0), "wall", holder, Vector3.ZERO, true, visual_walls)
 	var top := height - sill - open_h
 	if top > 0.01:
-		box("Lintel", Vector3(open_w, top, thick), Vector3(0, sill + open_h + top * 0.5, 0), "wall", holder)
+		box("Lintel", Vector3(open_w, top, thick), Vector3(0, sill + open_h + top * 0.5, 0), "wall", holder, Vector3.ZERO, true, visual_walls)
 	if sill > 0.01:
-		box("Sill", Vector3(open_w, sill, thick), Vector3(0, sill * 0.5, 0), "wall", holder)
+		box("Sill", Vector3(open_w, sill, thick), Vector3(0, sill * 0.5, 0), "wall", holder, Vector3.ZERO, true, visual_walls)
 	if with_door:
 		var hinge := Node3D.new()
 		hinge.name = "DoorHinge"
@@ -338,6 +344,10 @@ func _navigation() -> void:
 		var cs: CollisionShape3D = e[0]
 		var mesh: Mesh = e[1]
 		src.add_faces(mesh.get_faces(), _xform_in_scene(cs))
+	for f in nav_faces:
+		src.add_faces(f, Transform3D.IDENTITY)
+	if nav_bounds.size != Vector3.ZERO:
+		nm.filter_baking_aabb = nav_bounds
 	NavigationServer3D.bake_from_source_geometry_data(nm, src)
 	var region := NavigationRegion3D.new()
 	region.name = "Navigation"

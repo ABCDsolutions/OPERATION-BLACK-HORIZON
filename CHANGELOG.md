@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## [0.13.0-overhaul] — 2026-12-03
+### Cambiado (reconstrucción visual; aceptación visual de M11/M12 revocada por el usuario)
+- **Auditoría visual** en `docs/VISUAL_AUDIT.md`.
+- **Zona de prueba de 60×60 m** (`scenes/maps/slice.tscn`, `tools/generate_slice.gd`, `--map=slice`): terreno
+  Terrain3D con valle, calle de tierra y cunetas (ADR-0022); dos casas con tejado a dos aguas y azotea, marcos,
+  contraventanas e interiores; pozo, muros de piedra seca, props, árboles, rocas, hierba y arbustos de Poly Haven.
+- **Personajes con esqueleto** (Quaternius CC0) y `AnimationTree` en todos los NPC mediante `NpcVisual`, separado de
+  la IA (ADR-0023). Las zonas de impacto siguen en `HumanoidBody`, ahora invisibles cuando hay modelo.
+- **Arma en primera persona con brazos**: modelos propios de las 3 armas, reposo y recarga animados, cristal de la
+  óptica transparente y punto rojo al apuntar (sin óptica de aumento).
+- **Luz**: cielo HDRI, AgX, sol neutro; `WorldConditions` escala los valores base del mapa en vez de imponerlos.
+- **HUD**: paneles oscuros con borde, texto más grande con contorno, brújula neutra.
+- Pipeline de arte reproducible con Blender por línea de comandos (`tools/art/`); todos los assets en
+  `docs/ASSET_LICENSES.md`. `DevAutomation`: `--map=<nombre>` y `--frames=<n>`. `MAP=slice tools/benchmark.sh`.
+- Pendiente: aprobación visual del usuario y benchmark en la GTX 1650.
+
 ## [0.12.1] — 2026-12-03
 ### Cambiado
 - **Assets CC0 reales** (registrados en `docs/ASSET_LICENSES.md`):

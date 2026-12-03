@@ -1,14 +1,25 @@
 class_name Weapon
 extends Node3D
-## First-person weapon: holds the WeaponState, builds a procedural
-## viewmodel from WeaponData and animates it (hip/ADS, sway, bob, recoil,
-## reload, wall avoidance). Firing rules live in PlayerEquipment.
+## First-person weapon: holds the WeaponState, shows the viewmodel (gloved
+## arms holding the rifle model, VIEWMODEL) and animates it: procedural
+## hip/ADS, sway, bob, recoil and wall avoidance on top of the baked idle and
+## reload clips. Falls back to a procedural model for weapons without art.
+## Firing rules live in PlayerEquipment.
 
 ## Sight line sits at the model origin, so ADS puts it on the camera axis.
 const HIP_POS := Vector3(0.15, -0.13, -0.3)
 const ADS_POS := Vector3(0.0, 0.0, -0.22)
 const SPRINT_POS := Vector3(0.12, -0.2, -0.26)
 const SPRINT_ROT := Vector3(-12, 35, 8)
+## Arms + every rifle, baked by tools/art/build_characters.py (viewmodel).
+const VIEWMODEL := "res://assets/characters/viewmodel_horizon.glb"
+## How far in front of the eye the rear sight sits when aiming (m).
+const EYE_RELIEF := 0.16
+## With arms the rig already sits where a shooter's body is: the poses only
+## nudge it (pushing it forward like the bare gun would show the shoulders).
+const VM_HIP_POS := Vector3(0.13, -0.1, -0.06)
+const VM_ADS_POS := Vector3.ZERO
+const VM_SPRINT_POS := Vector3(0.1, -0.16, -0.04)
 
 var data: WeaponData
 var state: WeaponState
@@ -30,6 +41,11 @@ var _wall_push := 0.0
 var _reload_total := 1.0
 var _reload_cues := {}
 var _time := 0.0
+var _muzzle := Vector3.ZERO
+var _anim: AnimationPlayer
+var _hip := HIP_POS
+var _ads := ADS_POS
+var _sprint := SPRINT_POS
 
 const SFX := {
 	"dry_fire": preload("res://assets/audio/sfx/dry_fire.wav"),
@@ -70,7 +86,7 @@ func is_scoped() -> bool:
 
 
 func muzzle_position() -> Vector3:
-	return _model.to_global(Vector3(0, -0.03, -(data.receiver_length * 0.5 + data.barrel_length)))
+	return _model.to_global(_muzzle)
 
 
 func play_mech(sound: String) -> void:
@@ -91,6 +107,10 @@ func on_fired(recoil_strength: float) -> void:
 
 func on_reload_started() -> void:
 	_reload_total = maxf(state.reload_left, 0.01)
+	if _anim and _anim.has_animation("fp_reload_" + data.id):
+		var clip := _anim.get_animation("fp_reload_" + data.id)
+		_anim.play("fp_reload_" + data.id, 0.1, clip.length / _reload_total)
+		_anim.queue("fp_idle_" + data.id)
 	_reload_cues = {0.2: "mag_out", 0.65: "mag_in"}
 	if not state.chambered:
 		_reload_cues[0.88] = "bolt"
@@ -128,7 +148,7 @@ func animate(delta: float, look_delta: Vector2, move_speed: float, sprinting: bo
 
 	_kick = move_toward(_kick, 0.0, delta * 6.0)
 
-	var pos := HIP_POS.lerp(ADS_POS, aim_amount).lerp(SPRINT_POS, _sprint_blend)
+	var pos := _hip.lerp(_ads, aim_amount).lerp(_sprint, _sprint_blend)
 	pos += bob
 	pos.z += _kick * 0.035 + _wall_push
 	pos.y -= _wall_push * 0.3
@@ -140,7 +160,7 @@ func animate(delta: float, look_delta: Vector2, move_speed: float, sprinting: bo
 
 	if state.is_reloading:
 		var p := 1.0 - state.reload_left / _reload_total
-		var r := sin(clampf(p, 0.0, 1.0) * PI)
+		var r := sin(clampf(p, 0.0, 1.0) * PI) * (0.35 if _anim else 1.0)  # the clip does the hand work
 		pos += Vector3(-0.03, -0.07, 0.03) * r
 		rot += Vector3(-10.0, 8.0, 28.0) * r
 
@@ -159,6 +179,94 @@ func _build_model() -> void:
 	_model = Node3D.new()
 	_model.name = "Model"
 	add_child(_model)
+	if _build_viewmodel():
+		_hip = VM_HIP_POS
+		_ads = VM_ADS_POS
+		_sprint = VM_SPRINT_POS
+		position = _hip
+	else:
+		_build_procedural()
+	# Muzzle flash
+	var muzzle := _muzzle + Vector3(0, 0, -0.03)
+	_flash = OmniLight3D.new()
+	_flash.light_color = Color(1.0, 0.75, 0.45)
+	_flash.omni_range = 4.0
+	_flash.light_energy = 0.0
+	_flash.position = muzzle
+	_model.add_child(_flash)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.09, 0.09)
+	_flash_mesh = MeshInstance3D.new()
+	_flash_mesh.mesh = quad
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.albedo_color = Color(1.0, 0.8, 0.5, 0.9)
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_flash_mesh.material_override = fm
+	_flash_mesh.position = muzzle
+	_flash_mesh.visible = false
+	_flash_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_model.add_child(_flash_mesh)
+
+
+## Arms and rifle model; false when there is no art for this weapon.
+func _build_viewmodel() -> bool:
+	if not ResourceLoader.exists(VIEWMODEL):
+		return false
+	var vm := (load(VIEWMODEL) as PackedScene).instantiate() as Node3D
+	var gun := vm.find_child("Weapon_" + data.id, true, false)
+	var eye := vm.find_child("Eye", true, false) as Node3D
+	var muzzle := vm.find_child("Muzzle_" + data.id, true, false) as Node3D
+	if gun == null or eye == null or muzzle == null:
+		vm.free()
+		return false
+	vm.name = "Viewmodel"
+	vm.rotation.y = PI  # the art pipeline exports characters facing +Z
+	vm.position = -(vm.basis * eye.position) + Vector3(0, 0, -EYE_RELIEF)
+	_model.add_child(vm)
+	_muzzle = vm.transform * muzzle.position
+	for n in vm.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var nm := String(mi.name)
+		if nm.begins_with("Weapon_") or nm.begins_with("Magazine_"):
+			mi.visible = nm.ends_with("_" + data.id)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_clear_lenses(mi)
+	_anim = vm.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if _anim:
+		for a in _anim.get_animation_list():
+			_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR if a.begins_with("fp_idle") else Animation.LOOP_NONE
+		_anim.play("fp_idle_" + data.id)
+	return true
+
+
+## Optic glass is exported opaque; make it a faint tinted pane so the sight can be looked through.
+func _clear_lenses(mi: MeshInstance3D) -> void:
+	if mi.mesh == null:
+		return
+	for i in mi.mesh.get_surface_count():
+		var m := mi.mesh.surface_get_material(i)
+		if m and m.resource_name.ends_with("_glass"):
+			var glass := StandardMaterial3D.new()
+			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			glass.albedo_color = Color(0.35, 0.5, 0.45, 0.12)
+			glass.roughness = 0.05
+			glass.metallic_specular = 0.8
+			glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mi.set_surface_override_material(i, glass)
+
+
+## True when aiming through a 1x red-dot sight on the arms model (the HUD draws the dot).
+func shows_red_dot() -> bool:
+	return has_viewmodel() and not data.has_scope and aim_amount > 0.85
+
+
+func has_viewmodel() -> bool:
+	return _model != null and _model.has_node("Viewmodel")
+
+
+func _build_procedural() -> void:
 	var body := _mat(data.body_color, 0.45, 0.6)
 	var furn := _mat(data.furniture_color, 0.8, 0.0)
 	var l := data.receiver_length
@@ -201,28 +309,7 @@ func _build_model() -> void:
 		_part(Vector3(0.03, 0.022, 0.02), Vector3(0, -0.01, l * 0.38), body)
 		_part(Vector3(0.006, 0.03, 0.006), Vector3(0, -0.006, -(l * 0.5 + data.barrel_length * 0.6)), body)
 	_model.position = Vector3.ZERO
-	# Muzzle flash
-	var muzzle := Vector3(0, -0.045, -(l * 0.5 + data.barrel_length + 0.03))
-	_flash = OmniLight3D.new()
-	_flash.light_color = Color(1.0, 0.75, 0.45)
-	_flash.omni_range = 4.0
-	_flash.light_energy = 0.0
-	_flash.position = muzzle
-	_model.add_child(_flash)
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.09, 0.09)
-	_flash_mesh = MeshInstance3D.new()
-	_flash_mesh.mesh = quad
-	var fm := StandardMaterial3D.new()
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fm.albedo_color = Color(1.0, 0.8, 0.5, 0.9)
-	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	_flash_mesh.material_override = fm
-	_flash_mesh.position = muzzle
-	_flash_mesh.visible = false
-	_flash_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_model.add_child(_flash_mesh)
+	_muzzle = Vector3(0, -0.045, -(l * 0.5 + data.barrel_length))
 
 
 func _part(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:

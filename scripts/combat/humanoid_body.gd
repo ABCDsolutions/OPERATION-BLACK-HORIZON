@@ -103,6 +103,13 @@ func set_crouch(amount: float) -> void:
 		zones[i].position.y = _base_y[i] - CROUCH_DROP * _crouch
 
 
+## Hides the greybox meshes when a rigged model represents the character.
+func set_meshes_visible(value: bool) -> void:
+	for z in zones:
+		for c in z.find_children("*", "MeshInstance3D", true, false):
+			(c as MeshInstance3D).visible = value
+
+
 func set_zones_enabled(enabled: bool) -> void:
 	for z in zones:
 		z.collision_layer = zone_layer if enabled else 0

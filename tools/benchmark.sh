@@ -5,6 +5,7 @@
 #   tools/benchmark.sh                 # full matrix, 40 s per run
 #   DURATION=20 tools/benchmark.sh     # shorter runs
 #   MAP=valley tools/benchmark.sh      # the 400x400 m vertical slice map
+#   MAP=slice tools/benchmark.sh       # the 60x60 m visual overhaul zone
 #
 # Results: one JSON per run in ~/.local/share/godot/app_userdata/Operation Black Horizon/benchmarks
 # and a summary table at the end. Close other GPU-heavy apps first.
@@ -14,6 +15,7 @@ DURATION="${DURATION:-40}"
 MAP="${MAP:-range}"
 MAP_ARGS=()
 [ "$MAP" = "valley" ] && MAP_ARGS=(--mission=operacion_valle_seco --seed=1)
+[ "$MAP" = "slice" ] && MAP_ARGS=(--map=slice)
 cd "$(dirname "$0")/.."
 mkdir -p tests/_output
 OUT=tests/_output/benchmark_$(date +%Y%m%d_%H%M%S).txt

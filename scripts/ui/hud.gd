@@ -1,7 +1,8 @@
 class_name Hud
 extends CanvasLayer
 ## Minimal HUD: centre dot, compass tape, stamina (only when not full),
-## stance/pace indicator and an F3 debug overlay.
+## stance/pace indicator and an F3 debug overlay. Text sits on dark,
+## translucent panels with an outline so it reads over a bright sky (A11).
 
 @export var player_path: NodePath
 
@@ -11,6 +12,7 @@ var _stamina_bar: ProgressBar
 var _stance_label: Label
 var _debug_label: Label
 var _crosshair: Control
+var _red_dot: Control
 var _debug_visible := false
 var _weapon_label: Label
 var _message_label: Label
@@ -27,6 +29,11 @@ var _objectives_label: Label
 var _message_time := 0.0
 var _hurt := 0.0
 var _last_health := 100.0
+## Label -> PanelContainer that frames it (hidden while the label is empty).
+var _panels := {}
+
+const PANEL_BG := Color(0.04, 0.05, 0.06, 0.62)
+const ACCENT := Color(0.86, 0.72, 0.36)
 
 
 func _ready() -> void:
@@ -51,6 +58,14 @@ func _build() -> void:
 		_crosshair.draw_circle(Vector2.ZERO, 2.0, Color(1, 1, 1, 0.75))
 		_crosshair.draw_arc(Vector2.ZERO, 2.5, 0, TAU, 12, Color(0, 0, 0, 0.5), 1.0))
 	root.add_child(_crosshair)
+	_red_dot = Control.new()
+	_red_dot.set_anchors_preset(Control.PRESET_CENTER)
+	_red_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_red_dot.visible = false
+	_red_dot.draw.connect(func() -> void:
+		_red_dot.draw_circle(Vector2.ZERO, 3.0, Color(1.0, 0.25, 0.15, 0.35))
+		_red_dot.draw_circle(Vector2.ZERO, 1.6, Color(1.0, 0.2, 0.1, 0.95)))
+	root.add_child(_red_dot)
 
 	_compass = CompassTape.new()
 	_compass.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -72,40 +87,26 @@ func _build() -> void:
 	_stamina_bar.add_theme_stylebox_override("fill", fg)
 	root.add_child(_stamina_bar)
 
-	_stance_label = _make_label(18, Color(0.9, 0.9, 0.85, 0.8))
-	_stance_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_stance_label.position = Vector2(32, -64)
-	root.add_child(_stance_label)
+	_stance_label = _make_label(20, Color(0.93, 0.93, 0.9))
+	_panel(root, _stance_label, Control.PRESET_BOTTOM_LEFT, Vector2(32, -32), false, true)
 
-	_debug_label = _make_label(15, Color(0.7, 1.0, 0.7))
-	_debug_label.position = Vector2(16, 16)
-	root.add_child(_debug_label)
+	_debug_label = _make_label(16, Color(0.7, 1.0, 0.7))
+	_panel(root, _debug_label, Control.PRESET_CENTER_TOP, Vector2(-330, 92), false, false)
 
-	_weapon_label = _make_label(17, Color(0.9, 0.9, 0.85, 0.8))
-	_weapon_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_weapon_label = _make_label(22, Color(0.95, 0.95, 0.92))
 	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_weapon_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_weapon_label.position = Vector2(-32, -88)
-	root.add_child(_weapon_label)
+	_panel(root, _weapon_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-32, -32), true, true)
 
-	_prompt_label = _make_label(18, Color(1, 1, 1, 0.9))
-	_prompt_label.set_anchors_preset(Control.PRESET_CENTER)
+	_prompt_label = _make_label(21, Color(1, 1, 1))
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label.position = Vector2(-200, 40)
-	_prompt_label.size = Vector2(400, 30)
-	root.add_child(_prompt_label)
+	_panel(root, _prompt_label, Control.PRESET_CENTER, Vector2(0, 48), false, false, true)
 
-	_message_label = _make_label(18, Color(0.95, 0.9, 0.75))
-	_message_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_message_label = _make_label(21, Color(0.97, 0.93, 0.8))
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_message_label.position = Vector2(-400, -130)
-	_message_label.size = Vector2(800, 30)
-	root.add_child(_message_label)
+	_panel(root, _message_label, Control.PRESET_CENTER_BOTTOM, Vector2(0, -150), false, true, true)
 
-	_status_label = _make_label(17, Color(1.0, 0.45, 0.35))
-	_status_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_status_label.position = Vector2(32, -96)
-	root.add_child(_status_label)
+	_status_label = _make_label(20, Color(1.0, 0.5, 0.4))
+	_panel(root, _status_label, Control.PRESET_BOTTOM_LEFT, Vector2(32, -86), false, true)
 
 	_vignette = ColorRect.new()
 	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -135,12 +136,8 @@ func _build() -> void:
 	_death_label.visible = false
 	root.add_child(_death_label)
 
-	_squad_label = _make_label(15, Color(0.75, 0.9, 1.0, 0.85))
-	_squad_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_squad_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_squad_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_squad_label.position = Vector2(-24, 20)
-	root.add_child(_squad_label)
+	_squad_label = _make_label(18, Color(0.8, 0.92, 1.0))
+	_panel(root, _squad_label, Control.PRESET_TOP_RIGHT, Vector2(-24, 24), true, false)
 
 	_wheel = OrderWheel.new()
 	_wheel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -148,9 +145,8 @@ func _build() -> void:
 	_wheel.visible = false
 	root.add_child(_wheel)
 
-	_objectives_label = _make_label(16, Color(0.95, 0.9, 0.75, 0.9))
-	_objectives_label.position = Vector2(24, 150)
-	root.add_child(_objectives_label)
+	_objectives_label = _make_label(19, Color(0.97, 0.94, 0.84))
+	_panel(root, _objectives_label, Control.PRESET_TOP_LEFT, Vector2(24, 24), false, false)
 	_connect_mission.call_deferred()
 
 	if player:
@@ -207,13 +203,66 @@ func show_message(text: String) -> void:
 	_message_time = 2.5
 
 
+## Frames [param label] in a dark panel anchored at [param preset] with offset [param pos]; it grows
+## left/up when [param grow_left]/[param grow_up], and stays centred on pos when [param centred].
+func _panel(root: Control, label: Label, preset: Control.LayoutPreset, pos: Vector2, grow_left: bool, grow_up: bool, centred := false) -> void:
+	var pc := PanelContainer.new()
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = PANEL_BG
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	if not centred:
+		if grow_left:
+			sb.border_width_right = 3
+		else:
+			sb.border_width_left = 3
+		sb.border_color = Color(ACCENT, 0.85)
+	pc.add_theme_stylebox_override("panel", sb)
+	pc.set_anchors_preset(preset)
+	pc.grow_horizontal = Control.GROW_DIRECTION_BOTH if centred else (Control.GROW_DIRECTION_BEGIN if grow_left else Control.GROW_DIRECTION_END)
+	pc.grow_vertical = Control.GROW_DIRECTION_BEGIN if grow_up else Control.GROW_DIRECTION_END
+	pc.position = pos
+	pc.add_child(label)
+	root.add_child(pc)
+	_panels[label] = [pc, preset, pos, grow_left, grow_up, centred]
+
+
+## Keeps a panel's anchor corner fixed while its size follows the text.
+func _place_panel(pc: Control, pos: Vector2, grow_left: bool, grow_up: bool, centred: bool) -> void:
+	var o := pos
+	if centred:
+		o.x -= pc.size.x * 0.5
+	elif grow_left:
+		o.x -= pc.size.x
+	if grow_up:
+		o.y -= pc.size.y
+	pc.offset_left = o.x
+	pc.offset_top = o.y
+	pc.offset_right = o.x + pc.size.x
+	pc.offset_bottom = o.y + pc.size.y
+
+
+func _sync_panels() -> void:
+	for l: Label in _panels:
+		var e: Array = _panels[l]
+		var pc: Control = e[0]
+		pc.visible = l.visible and l.text != "" and l.modulate.a > 0.01
+		pc.modulate.a = l.modulate.a
+		if pc.visible:
+			pc.size = pc.get_combined_minimum_size()
+			_place_panel(pc, e[2], e[3], e[4], e[5])
+
+
 func _make_label(size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
-	l.add_theme_constant_override("shadow_offset_x", 1)
-	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("outline_size", 4)
 	return l
 
 
@@ -268,6 +317,7 @@ func _process(delta: float) -> void:
 	_stance_label.text = text
 	_crosshair.queue_redraw()
 	_update_squad_label()
+	_sync_panels()
 
 	_debug_label.visible = _debug_visible
 	if _debug_visible:
@@ -364,6 +414,7 @@ func _update_combat_hud(delta: float) -> void:
 			status.append("Brazo herido")
 		_status_label.text = "\n".join(status)
 	_crosshair.visible = not player.is_sprinting and not eq.is_aiming and player.alive
+	_red_dot.visible = eq.weapon != null and eq.weapon.shows_red_dot() and player.alive
 	_compass.visible = not scoped
 
 
@@ -380,7 +431,7 @@ class CompassTape:
 		var cx := w * 0.5
 		var px_per_deg := w / visible_degrees
 		var font := get_theme_default_font()
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.22))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.05, 0.5))
 		var start := int(floor((heading - visible_degrees * 0.5) / 5.0)) * 5
 		var d := start
 		while d <= heading + visible_degrees * 0.5:
@@ -391,13 +442,14 @@ class CompassTape:
 			if deg % 45 == 0:
 				draw_line(Vector2(x, 0), Vector2(x, 12), col, 2.0)
 				var s := Compass.cardinal(deg)
-				var sw := font.get_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, -1, 16).x
-				draw_string(font, Vector2(x - sw * 0.5, 32), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, col)
+				var sw := font.get_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, -1, 18).x
+				draw_string_outline(font, Vector2(x - sw * 0.5, 34), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 3, Color(0, 0, 0, col.a * 0.8))
+				draw_string(font, Vector2(x - sw * 0.5, 34), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, col)
 			elif deg % 15 == 0:
 				draw_line(Vector2(x, 0), Vector2(x, 8), col, 1.0)
 				var n := str(deg)
-				var nw := font.get_string_size(n, HORIZONTAL_ALIGNMENT_CENTER, -1, 11).x
-				draw_string(font, Vector2(x - nw * 0.5, 28), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, col * Color(1, 1, 1, 0.7))
+				var nw := font.get_string_size(n, HORIZONTAL_ALIGNMENT_CENTER, -1, 13).x
+				draw_string(font, Vector2(x - nw * 0.5, 30), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col * Color(1, 1, 1, 0.8))
 			else:
 				draw_line(Vector2(x, 0), Vector2(x, 4), col * Color(1, 1, 1, 0.6), 1.0)
 			d += 5
@@ -408,5 +460,6 @@ class CompassTape:
 			draw_colored_polygon(PackedVector2Array([Vector2(mx - 6, size.y), Vector2(mx + 6, size.y), Vector2(mx, size.y - 9)]), mc)
 		draw_line(Vector2(cx, 0), Vector2(cx, 16), Color(0.95, 0.75, 0.3), 2.0)
 		var hs := "%03d" % (int(round(heading)) % 360)
-		var hw := font.get_string_size(hs, HORIZONTAL_ALIGNMENT_CENTER, -1, 12).x
-		draw_string(font, Vector2(cx - hw * 0.5, size.y + 12), hs, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.75, 0.3))
+		var hw := font.get_string_size(hs, HORIZONTAL_ALIGNMENT_CENTER, -1, 15).x
+		draw_string_outline(font, Vector2(cx - hw * 0.5, size.y + 16), hs, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color(0, 0, 0, 0.8))
+		draw_string(font, Vector2(cx - hw * 0.5, size.y + 16), hs, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.95, 0.75, 0.3))

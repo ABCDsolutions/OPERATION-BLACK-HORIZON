@@ -127,6 +127,21 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [ ] [Build] Exportación en la CI (requiere cachear ~1 GB de plantillas)
 - [ ] [Performance] LOD de IA o de sombras sólo si el benchmark real lo pide
 
+## Reconstrucción visual (overhaul, rama `overhaul/visual-quality`)
+- [x] [Art] Auditoría visual (`docs/VISUAL_AUDIT.md`)
+- [x] [Architect] ADR-0022 Terrain3D y ADR-0023 pipeline de arte, NPC y arma con brazos
+- [x] [Art] Pipeline offline con Blender por línea de comandos (`tools/art/`)
+- [x] [Level] Zona de prueba 60×60 m (`tools/generate_slice.gd`): terreno con relieve, calle, 2 casas, pozo, muros, props, vegetación
+- [x] [AI] `NpcVisual`: modelos con esqueleto y `AnimationTree` separados de la IA (aliado, centinela, civil)
+- [x] [Gameplay] Arma en primera persona con brazos, reposo y recarga animados por arma
+- [x] [Art] Cielo HDRI, AgX, sol neutro; `WorldConditions` escala los valores del mapa
+- [x] [UI] HUD con paneles legibles
+- [ ] [Director] **Aprobación visual del usuario** de la zona de prueba (bloquea todo lo siguiente)
+- [ ] [Performance] Benchmark de la zona de prueba en la GTX 1650 (`MAP=slice`)
+- [ ] [Level] Extender al valle y al campo de pruebas tras la aprobación
+- [ ] [Art] Brazos: la manga cortada asoma abajo a la izquierda; mejor cerrar el corte en el modelo
+- [ ] [Build] Compilar Terrain3D para Windows si se exporta a Windows
+
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
 - [ ] Escaleras con rampa de colisión invisible (no hay *step-up* en CharacterBody3D)
@@ -139,7 +154,7 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [ ] Los NPC reconocen los ruidos de aliados sin verlos (simplificación)
 - [ ] La hora no avanza durante una operación; sin visión nocturna ni bengalas (M9)
 - [ ] Ejecutar sólo `tools/run_tests.sh conditions` (unitarias + escena juntas) avisa de que `conditions.gd` sigue en uso al salir; la suite completa sale limpia. Causa sin identificar
-- [ ] Modelos de armas greybox y sin manos; animación procedural sin esqueleto (M11)
+- [ ] Modelos de armas greybox y sin manos en los mapas antiguos (la zona de prueba ya los tiene)
 - [ ] Mira telescópica como superposición 2D (sin imagen ampliada real con paralaje)
 - [ ] Sonidos sintetizados propios (sin grabaciones reales); oclusión sólo para disparos de NPC
 - [ ] Sin arma secundaria, granadas ni slots de chaleco

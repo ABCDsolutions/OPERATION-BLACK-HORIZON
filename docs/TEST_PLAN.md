@@ -167,6 +167,15 @@
 | M12-03 | Cambiar de preset en el valle | La vegetación aparece con fundido, sin saltos molestos |
 | M12-04 | Activar "Interpolación de física" en un monitor >60 Hz | Cámara y armas más suaves, sin temblores |
 
+## 14b. Pruebas manuales pendientes (reconstrucción visual) — requieren al usuario
+| # | Prueba | Criterio |
+|---|---|---|
+| OV-01 | `godot --path . -- --map=slice` y recorrer la zona | El usuario aprueba el aspecto (terreno, casas, vegetación, luz) |
+| OV-02 | Mirar al aliado, al centinela y al civil moverse | Andan, corren y se agachan sin deslizarse ni posturas raras |
+| OV-03 | Arma en primera persona: reposo, apuntar, recargar, correr, pegarse a un muro | Brazos coherentes, sin atravesar paredes, mira alineada |
+| OV-04 | HUD a 1920×1080 | Legible sobre cielo y suelo |
+| OV-05 | `MAP=slice tools/benchmark.sh` en la GTX 1650 | ≥60 FPS de media en Alta |
+
 ## 15. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.
 
