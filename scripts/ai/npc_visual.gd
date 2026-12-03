@@ -14,6 +14,10 @@ var model: Node3D
 var tree: AnimationTree
 var armed := true
 var _skeleton: Skeleton3D
+const Flash := preload("res://scripts/combat/muzzle_flash.gd")
+const ShotRecoil := preload("res://scripts/ai/npc_shot_recoil.gd")
+var _flash: Flash
+var _recoil: ShotRecoil
 var _last_shot := -100.0
 var _aim := 0.0
 var _behavior := ""
@@ -34,9 +38,21 @@ func setup(npc: NpcAgent, scene: PackedScene, weapon_id: String) -> void:
 		var nm := String(mi.name)
 		if nm.begins_with("Weapon_") or nm.begins_with("Magazine_"):
 			mi.visible = armed and nm.ends_with("_" + weapon_id)
+		if armed and nm == "Weapon_" + weapon_id:
+			_flash = Flash.new()
+			_flash.position = Vector3(0, 0.053, mi.get_aabb().end.z + 0.025)
+			mi.add_child(_flash)
+	if armed and _skeleton:
+		_recoil = ShotRecoil.new()
+		_skeleton.add_child(_recoil)
 	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if player == null:
 		return
+	if _recoil and player.has_animation("rifle_aim"):
+		player.play("rifle_aim")
+		player.advance(0.0)
+		_recoil.capture_grip()
+		player.stop()
 	for anim_name in player.get_animation_list():
 		var a := player.get_animation(anim_name)
 		var once := anim_name in ["death", "hit_chest", "hit_head", "rifle_hit", "rifle_reload", "interact"]
@@ -47,8 +63,10 @@ func setup(npc: NpcAgent, scene: PackedScene, weapon_id: String) -> void:
 	tree.anim_player = tree.get_path_to(player)
 	tree.tree_root = _build_tree()
 	tree.active = true
+	if armed:
+		tree.set("parameters/crouch_hold/blend_amount", 1.0)
 	tree.set("parameters/life/transition_request", "alive")  # a Transition starts with no state
-	npc.fired.connect(func(_o: Vector3) -> void: _last_shot = npc.clock)
+	npc.fired.connect(_on_fired)
 	npc.behavior_changed.connect(func(_n: NpcAgent, b: String) -> void: _behavior = b)
 	npc.died.connect(_on_died)
 
@@ -66,20 +84,24 @@ func _build_tree() -> AnimationNodeBlendTree:
 	crouch.add_blend_point(_clip(p + "crouch_walk"), 1.4)
 	crouch.max_space = 3.0
 	bt.add_node("crouch", crouch, Vector2(0, 200))
+	var crouched_pose := "crouch"
+	if armed:
+		# The baked crouch clips reach for a standing-height rifle.
+		bt.add_node("low_hold", _clip("rifle_idle"), Vector2(0, 300))
+		bt.add_node("crouch_hold", _upper_blend(), Vector2(180, 260))
+		bt.connect_node("crouch_hold", 0, "crouch")
+		bt.connect_node("crouch_hold", 1, "low_hold")
+		crouched_pose = "crouch_hold"
 	var cb := AnimationNodeBlend2.new()
 	bt.add_node("crouch_blend", cb, Vector2(250, 100))
 	bt.connect_node("crouch_blend", 0, "loco")
-	bt.connect_node("crouch_blend", 1, "crouch")
+	bt.connect_node("crouch_blend", 1, crouched_pose)
 	var last := "crouch_blend"
 	if armed:
 		bt.add_node("aim_stand", _clip("rifle_aim"), Vector2(0, 400))
-		bt.add_node("aim_crouch", _clip("rifle_crouch_aim"), Vector2(0, 500))
-		bt.add_node("aim_stand_or_crouch", AnimationNodeBlend2.new(), Vector2(250, 450))
-		bt.connect_node("aim_stand_or_crouch", 0, "aim_stand")
-		bt.connect_node("aim_stand_or_crouch", 1, "aim_crouch")
 		bt.add_node("aim_blend", _upper_blend(), Vector2(500, 150))
 		bt.connect_node("aim_blend", 0, last)
-		bt.connect_node("aim_blend", 1, "aim_stand_or_crouch")
+		bt.connect_node("aim_blend", 1, "aim_stand")
 		last = "aim_blend"
 		var reload := AnimationNodeOneShot.new()
 		reload.filter_enabled = true
@@ -141,6 +163,8 @@ func _process(delta: float) -> void:
 	tree.set("parameters/loco/blend_position", speed)
 	tree.set("parameters/crouch/blend_position", speed)
 	tree.set("parameters/crouch_blend/blend_amount", crouch)
+	if _recoil:
+		_recoil.crouch_weight = crouch
 	# Clips are authored in place: scale playback with ground speed so feet don't slide much.
 	var nominal := 1.5 if speed < 2.4 else (3.4 if speed < 4.5 else 5.5)
 	var ts := 1.0 if speed < 0.2 else clampf(speed / nominal, 0.7, 1.4)
@@ -150,11 +174,18 @@ func _process(delta: float) -> void:
 	var wants_aim := _behavior in AIM_BEHAVIORS or agent.clock - _last_shot < 2.5
 	_aim = move_toward(_aim, 1.0 if wants_aim and speed < 3.0 else 0.0, delta * 4.0)
 	tree.set("parameters/aim_blend/blend_amount", _aim)
-	tree.set("parameters/aim_stand_or_crouch/blend_amount", crouch)
 	var reloading := agent.weapon_state.is_reloading
 	if reloading and not _was_reloading:
 		tree.set("parameters/reload/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	_was_reloading = reloading
+
+
+func _on_fired(_origin: Vector3) -> void:
+	_last_shot = agent.clock
+	if _recoil:
+		_recoil.kick()
+	if _flash:
+		_flash.pulse()
 
 
 func play_hit() -> void:
@@ -163,5 +194,7 @@ func play_hit() -> void:
 
 
 func _on_died(_npc: NpcAgent) -> void:
+	if _recoil:
+		_recoil.active = false
 	if tree:
 		tree.set("parameters/life/transition_request", "dead")

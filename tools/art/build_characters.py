@@ -22,6 +22,7 @@ import numpy as np  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 from PIL import Image  # noqa: E402
 
+from fit_character_clothing import fit_clothing
 import retarget  # noqa: E402
 from bpy_common import export_glb, image_from_array, import_gltf, reset  # noqa: E402
 
@@ -729,8 +730,10 @@ def build(faction: str, hair: list) -> None:
         for e in empt:
             bpy.data.objects.remove(e)
     os.makedirs(OUT, exist_ok=True)
-    export_glb(os.path.join(OUT, {"horizon": "soldier_horizon", "dorrak": "soldier_dorrak",
-                                  "civilian": "civilian"}[faction] + ".glb"), keep)
+    path = os.path.join(OUT, {"horizon": "soldier_horizon", "dorrak": "soldier_dorrak",
+                                  "civilian": "civilian"}[faction] + ".glb")
+    export_glb(path, keep)
+    fit_clothing(path)
     print("built", faction, len(bpy.data.actions), "actions")
 
 
@@ -878,7 +881,9 @@ def build_viewmodel() -> None:
         if o.type == "MESH" and o not in keep:
             bpy.data.objects.remove(o)
     os.makedirs(OUT, exist_ok=True)
-    export_glb(os.path.join(OUT, "viewmodel_horizon.glb"), keep)
+    path = os.path.join(OUT, "viewmodel_horizon.glb")
+    export_glb(path, keep)
+    fit_clothing(path)
     print("built viewmodel", [a.name for a in bpy.data.actions])
 
 
