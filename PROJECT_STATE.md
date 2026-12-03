@@ -48,6 +48,7 @@
 | Zona de prueba `scenes/maps/slice.tscn` (`tools/generate_slice.gd`) | Terreno Terrain3D con valle, calle de tierra, cunetas; 2 casas con interior, pozo, muros, props, árboles, rocas, hierba. Capturas revisadas (render por software) |
 | Personajes con esqueleto (aliado Horizon, centinela Dorrak, civil) | Andan y miran con `AnimationTree`; capturas. Suite de IA sin cambios de comportamiento |
 | Brazos y arma en primera persona | Reposo y recarga horneados por arma, punto rojo en el HUD al apuntar; capturas cadera/apuntado |
+| Correcciones de personajes y disparos | Capturas en la GT 1030 con pantalla virtual y audio desactivado: civil, muñeca en primera persona, aliado agachado y secuencias de disparo propio y del aliado. 189 pruebas aprobadas en tres ejecuciones (177 + 5 + 7). Pendiente valoración al jugar. |
 | Luz | HDRI + AgX + sol neutro; `WorldConditions` escala lo que define el mapa |
 | HUD | Paneles con fondo; capturas |
 | Rendimiento | **Sin medir** en la GTX 1650 (`MAP=slice tools/benchmark.sh`) |

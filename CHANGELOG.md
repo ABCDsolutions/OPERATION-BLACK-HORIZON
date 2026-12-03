@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `0.<hito>.<parche>`.
 
+## Cambios locales pendientes de versión
+
+- Ajustados los bajos de la ropa, los puños y el volumen de la mochila Horizon. La pose agachada conserva el fusil en las manos.
+- Cada tiro muestra un fogonazo en el cañón y un impulso de retroceso en primera y tercera persona.
+
 ## [0.13.0-overhaul] — 2026-12-03
 ### Cambiado (reconstrucción visual; aceptación visual de M11/M12 revocada por el usuario)
 - **Auditoría visual** en `docs/VISUAL_AUDIT.md`.

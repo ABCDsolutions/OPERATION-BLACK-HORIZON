@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#fff5a2" stop-opacity=".85"/>
+      <stop offset=".34" stop-color="#ffc653" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#fc7923" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flame">
+      <stop stop-color="#fffef0"/>
+      <stop offset=".4" stop-color="#fff2a1"/>
+      <stop offset=".75" stop-color="#ffbb49" stop-opacity=".83"/>
+      <stop offset="1" stop-color="#ff9234" stop-opacity=".12"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="64" cy="64" rx="52" ry="48" fill="url(#halo)"/>
+  <path fill="url(#flame)" d="M66 8 Q65 44 71 50 Q82 49 103 34 Q86 53 79 60 Q83 66 122 73 Q87 72 77 77 Q76 83 88 107 Q73 89 65 84 Q56 85 43 118 Q50 89 52 77 Q42 70 12 77 Q39 66 48 59 Q46 49 27 30 Q49 45 56 48 Z"/>
+</svg>

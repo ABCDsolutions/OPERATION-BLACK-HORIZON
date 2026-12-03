@@ -9,6 +9,7 @@ Registrar **cada** recurso externo antes del commit. Recursos propios también s
 | `assets/textures/*.png` | Texturas (albedo + normal, 512 px, repetibles) | Propio, generado por `tools/generate_textures.py` (semilla fija) | Proyecto OBH | Misma que el proyecto | — | Hoy sólo las hojas (`leaves_*`); el resto se sustituyó por texturas CC0 (M11b) |
 | `default_bus_layout.tres` | Buses de audio (reverberación) | Propio | Proyecto OBH | Misma que el proyecto | — | SFX, Interior, Ambient (M11) |
 | `resources/weapons/*.tres` | Datos de armas | Propio | Proyecto OBH | Misma que el proyecto | — | Armas y calibres (K5, K7) ficticios |
+| `assets/effects/muzzle_flash.svg` | Fogonazo | Propio | Proyecto OBH | Misma que el proyecto | — | Destello compartido por armas de jugador y NPC |
 | `icon.svg` | Icono | Propio | Proyecto OBH | Misma que el proyecto | — | Provisional |
 | Geometría de `scenes/maps/test_range.tscn` y `scenes/maps/valley.tscn` | Mallas primitivas | Generada por `tools/generate_test_range.gd` y `tools/generate_valley.gd` | Proyecto OBH | Misma que el proyecto | — | BoxMesh/PrismMesh/Cylinder/Sphere de Godot |
 

@@ -175,6 +175,8 @@
 | OV-03 | Arma en primera persona: reposo, apuntar, recargar, correr, pegarse a un muro | Brazos coherentes, sin atravesar paredes, mira alineada |
 | OV-04 | HUD a 1920×1080 | Legible sobre cielo y suelo |
 | OV-05 | `MAP=slice tools/benchmark.sh` en la GTX 1650 | ≥60 FPS de media en Alta |
+| OV-06 | Con el audio silenciado, observar un tiro propio y otro de un NPC a plena luz | Se aprecia el impulso de cada arma, el destello y la vuelta a la postura previa |
+| OV-07 | Seguir al civil y al aliado de cerca al cambiar de postura | Camiseta y cinturón se solapan, el guante cubre la muñeca y el fusil acompaña las manos al agacharse |
 
 ## 15. Regresión
 Cada PR: CI completa. Antes de cerrar hito: suite + capturas + benchmark en máquina objetivo + checklist manual del hito.

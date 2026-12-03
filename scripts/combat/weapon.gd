@@ -29,8 +29,7 @@ var aim_amount := 0.0
 var sway_deg := Vector2.ZERO
 
 var _model: Node3D
-var _flash: OmniLight3D
-var _flash_mesh: MeshInstance3D
+var _flash := preload("res://scripts/combat/muzzle_flash.gd").new()
 var _shot_audio: AudioStreamPlayer3D
 var _mech_audio: AudioStreamPlayer3D
 var _kick := 0.0
@@ -96,13 +95,12 @@ func play_mech(sound: String) -> void:
 
 
 func on_fired(recoil_strength: float) -> void:
-	_kick = minf(_kick + 0.6 * recoil_strength, 1.5)
+	_kick = minf(_kick + recoil_strength, 1.5)
 	_kick_side = randf_range(-1.0, 1.0)
 	if _shot_audio:
 		_shot_audio.pitch_scale = data.shot_pitch * randf_range(0.96, 1.04)
 		_shot_audio.play()
-	_flash.light_energy = 3.0
-	_flash_mesh.visible = true
+	_flash.pulse()
 
 
 func on_reload_started() -> void:
@@ -146,15 +144,14 @@ func animate(delta: float, look_delta: Vector2, move_speed: float, sprinting: bo
 	var push := clampf(reach - wall_distance, 0.0, 0.45)
 	_wall_push = lerpf(_wall_push, push, 1.0 - exp(-15.0 * delta))
 
-	_kick = move_toward(_kick, 0.0, delta * 6.0)
 
 	var pos := _hip.lerp(_ads, aim_amount).lerp(_sprint, _sprint_blend)
 	pos += bob
-	pos.z += _kick * 0.035 + _wall_push
+	pos.z += _wall_push
 	pos.y -= _wall_push * 0.3
 	var rot := Vector3(
-		_lag.y + sway_deg.y + _kick * 3.0 - _wall_push * 40.0,
-		_lag.x + sway_deg.x + _kick_side * _kick * 0.6,
+		_lag.y + sway_deg.y - _wall_push * 40.0,
+		_lag.x + sway_deg.x,
 		0.0)
 	rot = rot.lerp(SPRINT_ROT, _sprint_blend)
 
@@ -170,9 +167,9 @@ func animate(delta: float, look_delta: Vector2, move_speed: float, sprinting: bo
 	# Through a magnified optic the HUD draws the scope picture instead.
 	_model.visible = not is_scoped()
 
-	_flash.light_energy = move_toward(_flash.light_energy, 0.0, delta * 60.0)
-	if _flash.light_energy <= 0.01:
-		_flash_mesh.visible = false
+	_model.position.z = _kick * 0.055
+	_model.rotation_degrees = Vector3(_kick * 5.0, _kick_side * _kick, 0.0)
+	_kick = move_toward(_kick, 0.0, delta * 6.5)
 
 
 func _build_model() -> void:
@@ -186,28 +183,8 @@ func _build_model() -> void:
 		position = _hip
 	else:
 		_build_procedural()
-	# Muzzle flash
-	var muzzle := _muzzle + Vector3(0, 0, -0.03)
-	_flash = OmniLight3D.new()
-	_flash.light_color = Color(1.0, 0.75, 0.45)
-	_flash.omni_range = 4.0
-	_flash.light_energy = 0.0
-	_flash.position = muzzle
+	_flash.position = _muzzle + Vector3.FORWARD * 0.03
 	_model.add_child(_flash)
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.09, 0.09)
-	_flash_mesh = MeshInstance3D.new()
-	_flash_mesh.mesh = quad
-	var fm := StandardMaterial3D.new()
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fm.albedo_color = Color(1.0, 0.8, 0.5, 0.9)
-	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	_flash_mesh.material_override = fm
-	_flash_mesh.position = muzzle
-	_flash_mesh.visible = false
-	_flash_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_model.add_child(_flash_mesh)
 
 
 ## Arms and rifle model; false when there is no art for this weapon.

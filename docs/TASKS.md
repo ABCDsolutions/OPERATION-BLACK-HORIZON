@@ -142,6 +142,8 @@ Formato: `- [ ] [Rol] descripción (hito)`. Marcar `[x]` sólo con verificación
 - [ ] [Art] Brazos: la manga cortada asoma abajo a la izquierda; mejor cerrar el corte en el modelo
 - [ ] [Build] Compilar Terrain3D para Windows si se exporta a Windows
 
+- [x] [Arte / IA / Gameplay / QA] Ajustar uniones de personajes y respuesta visual por disparo. Propiedad: Arte (assets/characters, assets/effects, tools/art, docs/ASSET_LICENSES.md), IA (scripts/ai), Gameplay (scripts/combat), QA (docs/TEST_PLAN.md).
+
 ## Deuda técnica conocida
 - [ ] Colisión tumbado = cápsula vertical de 0.6 m (debería ser alargada) → revisar en M2/M4
 - [ ] Escaleras con rampa de colisión invisible (no hay *step-up* en CharacterBody3D)
